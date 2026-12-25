@@ -30,14 +30,14 @@ def piece (x y : Word n) (u : ℂ) : Op n := (1/24:ℝ) •
   (dyad x x + dyad y y + off x y u + off y x (conj u))
 
 theorem positive (x y : Word n) (d : Dial) : (piece x y (tick d)).PosSemidef := by
-  let v : Matrix (Word n) Unit ℂ := fun i _ =>
+  let v : Matrix (Word n) Unit ℂ := Matrix.of fun i _ =>
     (if i=x then 1 else 0) + (if i=y then conj (tick d) else 0)
   have e : piece x y (tick d) = (1/24:ℝ) • (v * vᴴ) := by
     unfold piece
     congr 1
     ext i j
     simp only [off,dyad,Matrix.add_apply,Matrix.smul_apply,smul_eq_mul,Matrix.mul_apply,
-      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,v,map_add,
+      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,v,Matrix.of_apply,map_add,
       map_one,map_zero,starRingEnd_self_apply]
     have h := unit_tick d
     split_ifs <;> simp only [map_zero,map_one,starRingEnd_self_apply] <;>

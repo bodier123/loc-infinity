@@ -23,5 +23,8 @@ public import Merge.Neighbours
 public import Merge.Twirl
 public import Merge.HaarComparison
 public import Merge.Ancilla
+public import Merge.RayAverage
+public import Merge.Shift
+public import Merge.Critical
 
 @[expose] public section

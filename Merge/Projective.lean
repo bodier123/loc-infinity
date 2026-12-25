@@ -19,13 +19,13 @@ open Probe (dyad)
 variable {n : ℕ}
 
 /-- The partner's phase has to be the negative conjugate. -/
-private def turn (d : Dial) : Dial := (-d.1,2-d.2)
+def turn (d : Dial) : Dial := (-d.1,2-d.2)
 
-private theorem turn_turn : ∀ d, turn (turn d) = d := by decide +kernel
+theorem turn_turn : ∀ d, turn (turn d) = d := by decide +kernel
 
-private def reflected : Equiv.Perm Dial := ⟨turn,turn,turn_turn,turn_turn⟩
+def reflected : Equiv.Perm Dial := ⟨turn,turn,turn_turn,turn_turn⟩
 
-private theorem tick_reflected (d : Dial) : tick (reflected d) = -conj (tick d) := by
+theorem tick_reflected (d : Dial) : tick (reflected d) = -conj (tick d) := by
   have a (k : Six.Axis) : Six.third (-k) = conj (Six.third k) := by
     fin_cases k <;> apply Complex.ext <;> simp +decide [Six.third,Six.Axis,neg_div]
   have b (k : Fin 4) : Six.ph (2-k) = -conj (Six.ph k) := by
@@ -33,22 +33,22 @@ private theorem tick_reflected (d : Dial) : tick (reflected d) = -conj (tick d) 
   change Six.third (-d.1) * Six.ph (2-d.2) = _
   rw [a,b,tick,map_mul,mul_neg]
 
-private def orient (i : Fin n) (x : Word n) : Equiv.Perm Dial :=
+def orient (i : Fin n) (x : Word n) : Equiv.Perm Dial :=
   if (x i).val % 2 = 0 then Equiv.refl _ else reflected
 
-private theorem partner (i : Fin n) (x : Word n) (d : Dial) :
+theorem partner (i : Fin n) (x : Word n) (d : Dial) :
     tick (orient i (other x) d) = -conj (tick (orient i x d)) := by
   have e : ∀ a, (step a).val % 2 = 0 ↔ ¬ a.val % 2 = 0 := by decide
   simp only [orient,other,e]
   split_ifs <;> first | contradiction | simp [tick_reflected]
 
-private theorem other_other (x : Word n) : other (other x) = x :=
+theorem other_other (x : Word n) : other (other x) = x :=
   funext fun _ => step_step _
 
-private def arm (i : Fin n) (d : Dial) (x : Word n) :=
+def arm (i : Fin n) (d : Dial) (x : Word n) :=
   (12:ℝ) • (measure n).effects (x,orient i x d)
 
-private theorem arm_eq (i : Fin n) (d : Dial) (x : Word n) :
+theorem arm_eq (i : Fin n) (d : Dial) (x : Word n) :
     arm i d x = (1/2:ℝ) • (dyad x x + dyad (other x) (other x) +
       off x (other x) (tick (orient i x d)) +
       off (other x) x (conj (tick (orient i x d)))) := by
@@ -56,7 +56,7 @@ private theorem arm_eq (i : Fin n) (d : Dial) (x : Word n) :
   rw [piece, smul_smul]
   norm_num
 
-private theorem one_pair (i : Fin n) (d : Dial) (x : Word n) :
+theorem one_pair (i : Fin n) (d : Dial) (x : Word n) :
     arm i d x + arm i d (other x) = dyad x x + dyad (other x) (other x) := by
   rw [arm_eq,arm_eq,other_other,partner]
   ext a b
