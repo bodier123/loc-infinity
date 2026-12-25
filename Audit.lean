@@ -98,6 +98,9 @@ example (s : ℕ → ℝ) : SomeWerner s ↔ Certified s ∧ 0 < limsup s atTop 
 example (s : ℕ → ℝ) : FixedW s ↔ Certified s ∧ 1 ≤ limsup s atTop := Iff.rfl
 example : (∃ s, SomeWerner s) ↔ ∃ t ∈ Set.Ioc (0:ℝ) 1, localParameter t := someWerner_iff
 example : (∃ s, FixedW s) ↔ localPowers wernerState := fixedW_iff
+example : localPowers wernerState ↔
+    ∀ t ∈ Set.Ioo (0:ℝ) (1/181), ∀ m : ℕ, 120 ≤ m → ∃ n ≥ m, LocalAt n t :=
+  cofinal_below_iff
 example {s : ℕ → ℝ} (h : SomeWerner s) : ¬ LocEqSep8 := h.refutes
 example {ρ : MState Pair} (h : localPowers ρ) (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep8 :=
   refute_of_state h e

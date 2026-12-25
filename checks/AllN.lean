@@ -13,7 +13,7 @@ open Filter Werner Werner.Merge Werner.AllN
 -- The inverse example really is safe at every positive length.
 example : Certified inverse := inverse_certified
 example : ¬ Scaling inverse := inverse_rejected
-example (n : ℕ) (hn : n ≤ 50) : Safe n 1 := safe_one.mpr (Alignment.through_fifty hn)
+example (n : ℕ) (hn : n ≤ 119) : Safe n 1 := safe_one.mpr (Pairs.through_119 hn)
 
 -- Pure scalar tests. Nothing here presumes a model for these curves.
 example : BeatsInverse (fun n => 1 / Real.sqrt n) ∧
@@ -55,6 +55,11 @@ private meta def classify (env : Environment) (ty : Expr) : Option Gate := Id.ru
   let eq := Kernel.isDefEqGuarded env {}
   if eq ty (mkApp (mkConst ``Not) (mkConst ``LocEqSep8)) then return some Gate.n12
   if eq ty (mkApp (mkConst ``localPowers) (mkConst ``wernerState)) then return some Gate.w
+  -- The exact state formulations used for the independent questions.
+  -- Read only the conclusions of the proved equivalences.
+  for (gate, name) in [(Gate.scale, ``scaling_iff_states), (Gate.werner, ``someWerner_iff)] do
+    if let some lemmaInfo := env.find? name then
+      if lemmaInfo.type.isAppOfArity ``Iff 2 && eq ty lemmaInfo.type.appArg! then return some gate
   for (gate, name) in [(Gate.w, ``FixedW), (Gate.werner, ``SomeWerner), (Gate.scale, ``Scaling)] do
     if ty.isAppOfArity name 1 ||
         (ty.isAppOfArity ``Exists 2 && eq ty.appArg! (mkConst name)) then return some gate
@@ -72,6 +77,8 @@ private meta def targetGate : String → Option Gate
 private meta def checkedType (name : Name) : CommandElabM Expr := do
   let some info := (← getEnv).find? name
     | throwError "Expected a theorem imported by Goal, got '{name}'"
+  if info.isUnsafe || info.isPartial then
+    throwError "Expected a safe proof, got '{name}'"
   for ax in ← collectAxioms name do
     unless [`propext,`Classical.choice,`Quot.sound].contains ax do
       throwError "Unexpected transitive axiom {ax} in {name}"
@@ -89,8 +96,12 @@ run_cmd do
     let iffType := (← getConstInfo name).type
     unless classify env iffType.appFn!.appArg! == some gate do
       throwError "Failed existential check for {name}"
-  for name in [``inverse_certified, ``Alignment.through_fifty, ``refute_of_state,
-      ``FixedW.localPowers, ``fixedW_iff, ``SomeWerner.refutes] do
+  for (name, gate) in [(``scaling_iff_states, Gate.scale), (``someWerner_iff, Gate.werner)] do
+    let iffType := (← getConstInfo name).type
+    unless classify env iffType.appArg! == some gate do
+      throwError "Wrong direct conclusion for {name}"
+  for name in [``scaling_iff_states, ``cofinal_below_iff, ``inverse_certified,
+      ``Alignment.through_fifty, ``Pairs.through_119, ``refute_of_state, ``FixedW.localPowers, ``fixedW_iff, ``SomeWerner.refutes] do
     unless classify env (← checkedType name) == none do
       throwError "False positive for {name}"
   unless Gate.meets Gate.werner Gate.n12 && !Gate.meets Gate.n12 Gate.w && !Gate.meets Gate.werner Gate.w &&
