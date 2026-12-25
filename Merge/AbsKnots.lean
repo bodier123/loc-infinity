@@ -83,7 +83,7 @@ theorem knots_slope (w t : ι → ℝ) (a b : ι) (ne : t a ≠ t b)
 theorem distinct_knots (w t : ι → ℝ) (a b : ι) (ne : t a ≠ t b)
     (h : ∀ j, 0 ≤ ∑ i, w i * |t j - t i|) (x : ℝ) :
     0 ≤ ∑ i, w i * |x - t i| := by
-  letI : Nonempty ι := ⟨a⟩
+  let _ : Nonempty ι := ⟨a⟩
   have q (j : ι) : 0 ≤ ∑ i, w i * |t i - t j| := by
     simpa only [abs_sub_comm (t j)] using h j
   simpa only [abs_sub_comm x] using knots w t (knots_slope w t a b ne h) q x

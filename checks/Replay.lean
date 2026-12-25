@@ -9,17 +9,23 @@ these separately and check that every safe project declaration was restored.
 
 open Lean
 
+-- Derive the structural comparisons missing in Lean 4.33 for this script.
+deriving instance BEq for Lean.QuotKind, Lean.QuotVal, Lean.InductiveVal
+deriving instance BEq for Lean.ConstantInfo
+
 private def project (n : Name) : Bool :=
   [`Werner, `Dichotomy, `Merge, `Goal].any (·.isPrefixOf n)
 
--- Lean 4.33's public replay checks postponed constructors and recursors.
--- Also check that nothing safe was silently omitted.
+-- Lean's kernel replayer compares regenerated constructors and recursors.
+-- Also require every safe, nonpartial entry to be present with its original type.
 private def recheck (cs : Std.HashMap Name ConstantInfo) (env : Environment) : IO Unit := do
   let checked := (← Environment.replay cs env).toKernelEnv
   for (n, c) in cs do
     unless c.isUnsafe || c.isPartial do
-      unless (checked.find? n).isSome do
-        throw <| IO.userError s!"Missing after replay: {n}"
+      let some rebuilt := checked.find? n
+        | throw <| IO.userError s!"Missing after replay: {n}"
+      unless c.type == rebuilt.type && c.levelParams == rebuilt.levelParams do
+        throw <| IO.userError s!"Type mismatch after replay: {n}"
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
@@ -30,6 +36,7 @@ def main : IO Unit := do
   let mut imports : Array Import := #[]
   let mut constants : Std.HashMap Name ConstantInfo := {}
   let mut modules : Nat := 0
+  let mut repeats : Nat := 0
   while !todo.isEmpty do
     let mod := todo.head!
     todo := todo.tail!
@@ -48,7 +55,12 @@ def main : IO Unit := do
       for c in data.constants do
         if let .axiomInfo a := c then
           unless a.isUnsafe do throw <| IO.userError s!"Project axiom {c.name}"
-        constants := constants.insert c.name c
+        -- Repeated generated declarations must agree before de-duplication.
+        if let some prev := constants[c.name]? then
+          unless prev == c do throw <| IO.userError s!"Conflicting declarations: {c.name}"
+          repeats := repeats + 1
+        else
+          constants := constants.insert c.name c
   unless modules > 0 && constants.contains `Werner.Merge.Lending.Pooled do
     throw <| IO.userError "Missing project declarations"
   let external ← importModules imports {}
@@ -66,6 +78,7 @@ def main : IO Unit := do
       if (external.toKernelEnv.find? name).isSome then
         throw <| IO.userError s!"Declaration already present before replay: {name}"
       if c matches .thmInfo _ then thms := thms + 1
+  IO.println s!"Checked {repeats} repeated declarations for equality."
   IO.println s!"Excluded {skipped} unsafe or partial entries including {unsafeAxioms} unsafe axioms."
   IO.println s!"Rechecking {modules} project modules over {imports.size} direct external imports."
   recheck constants external

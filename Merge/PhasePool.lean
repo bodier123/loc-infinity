@@ -39,7 +39,7 @@ theorem conditional_sum {C : ℝ} (s : Fin n) (a b : Seeds n → ℝ)
     funext j
     by_cases t : j=s
     · subst j; simp [e,Equiv.piSplitAt_symm_apply]
-    · simp [Function.update_of_ne t,z,e,Equiv.piSplitAt_symm_apply,t]
+    · simp [z,e,Equiv.piSplitAt_symm_apply,t]
   have eqm (p : Hex) : mass (Function.update z s (c,p)) = r := by
     unfold mass r
     rw [← mul_prod_erase _ _ (mem_univ s),Function.update_self]

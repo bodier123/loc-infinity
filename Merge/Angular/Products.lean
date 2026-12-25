@@ -16,24 +16,22 @@ variable {n : ℕ}
 def wordOp (M : Fin n → Op 1) : Op n :=
   fun i j => ∏ k, M k (fun _ => i k) (fun _ => j k)
 
-open scoped MatrixOrder in
 theorem word_pos (M : Fin n → Op 1) (h : ∀ k, (M k).PosSemidef) :
     (wordOp M).PosSemidef := by
-  choose B e using fun k => CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (h k).nonneg
-  apply Matrix.nonneg_iff_posSemidef.mp
-  apply CStarAlgebra.nonneg_iff_eq_star_mul_self.mpr
+  choose B e using fun k => psd_iff_gram.mp (h k)
+  apply psd_iff_gram.mpr
   refine ⟨wordOp B,?_⟩
   ext i j : 1
   have p (k : Fin n) : M k (fun _ => i k) (fun _ => j k) =
       ∑ a : Letter, star (B k (fun _ => a) (fun _ => i k)) * B k (fun _ => a) (fun _ => j k) := by
-    rw [e k,Matrix.star_eq_conjTranspose,Matrix.mul_apply]
+    rw [e k,Matrix.mul_apply]
     apply Fintype.sum_equiv (Equiv.funUnique (Fin 1) Letter)
     intro a
     have z : (fun _ : Fin 1 => a 0) = a := funext fun i => congrArg a (Subsingleton.elim _ i)
     change star (B k a _) * B k a _ =
       star (B k (fun _ => a 0) _) * B k (fun _ => a 0) _
     rw [z]
-  rw [Matrix.star_eq_conjTranspose,Matrix.mul_apply]
+  rw [Matrix.mul_apply]
   simp only [wordOp,p,Fintype.prod_sum,Matrix.conjTranspose_apply,star_prod,prod_mul_distrib]
 
 private theorem word_sum (M : WordPOVM 1 Bool) (n : ℕ) :
@@ -65,7 +63,7 @@ def allYes (M : WordPOVM 1 Bool) (n : ℕ) : WordPOVM n Bool :=
         rw [← eq_sub_of_add_eq e]
         exact Matrix.posSemidef_sum _ fun g _ => word_pos _ fun k => M.pos (g k)
       · exact word_pos _ fun _ => M.pos true)
-    (by simp [Fintype.sum_bool])
+    (by simp)
 
 variable {S : Type} [TopologicalSpace S]
 

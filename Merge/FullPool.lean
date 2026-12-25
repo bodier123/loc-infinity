@@ -23,7 +23,7 @@ theorem rotated_sum (x y : Word n) (z : Seeds n) (h : ∀ j, active (z j) ≠ 0)
   exact (r x (fun t => ∑ e, kernel (G z) t.re (tick e).re)).trans (dial_sum _)
 
 theorem count_scale (n : ℕ) : (Fintype.card (Word n) : ℝ) * scale n = 1 := by
-  simp [Word,Letter,Fintype.card_fun,scale,div_pow]
+  simp [Word,Letter,scale]
 
 theorem live_total (z : Seeds n) (h : ∀ j, active (z j) ≠ 0) :
     signedTotal (signedRow (measure n)) (scores n) z =

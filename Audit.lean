@@ -37,22 +37,26 @@ run_cmd do
         | _ => pure ()
   let mut used : NameSet := ∅
   for n in roots do
+    unless (env.toKernelEnv.find? n).isSome do
+      throwError "Missing project declaration {n}"
     for a in ← collectAxioms n do
       unless [`propext, `Classical.choice, `Quot.sound].contains a do
         throwError "Unexpected transitive axiom {a} in {n}"
       used := used.insert a
   logInfo m!"Checked {thms} theorem declarations. Axioms {used.toList}"
 
--- In the paper use full Werner names or names relative to Werner.Merge.
+-- Resolve full names and the namespace local to each note.
 run_cmd do
   let env ← getEnv
-  for path in ["paper/main.tex", "paper/pairs.tex"] do
+  for (path, ns) in [("paper/main.tex", "Werner.Merge."),
+                     ("paper/pairs.tex", "Werner.Merge."),
+                     ("paper/Alignment.tex", "Werner.Alignment.")] do
     let paper ← IO.FS.readFile path
     let refs := (paper.splitOn "\\lean{").drop 1
     if refs.isEmpty then throwError "No Lean references in {path}"
     for ref in refs do
       let raw := ref.takeWhile (· != '}')
-      let name := (if raw.startsWith "Werner." then raw else "Werner.Merge." ++ raw).toName
+      let name := (if raw.startsWith "Werner." then raw else ns ++ raw).toName
       unless env.contains name do throwError "Unknown declaration in {path}: {name}"
     logInfo m!"Checked {refs.length} references in {path}"
 
@@ -60,6 +64,19 @@ run_cmd do
 open Werner Werner.Merge
 
 example : wernerState.m = candidate ∧ swapMean candidate = -1/181 ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState := witness
+example : ¬ MState.IsSeparable wernerState := entangled_physlib
+
+-- Check the original conjecture and the finite reduction on raw matrices.
+open scoped ComplexOrder Kronecker in
+example : LocEqSep8 ↔ ∀ R : PairMatrix, R.PosSemidef ∧ R.trace = 1 →
+    (matrixLocalPowers R ↔ R ∈ convexHull ℝ
+      {T | ∃ P Q : Single, (P.PosSemidef ∧ P.trace = 1) ∧
+        (Q.PosSemidef ∧ Q.trace = 1) ∧ T = P ⊗ₖ Q}) := locEqSep8_iff_matrices
+example (t : ℝ) (lo : 0 ≤ t) (hi : t ≤ 1) :
+    localParameter t ↔ matrixLocalPowers (family t) := localParameter_iff_matrices lo hi
+example : matrixLocalPowers candidate ↔ ∀ n, 120 ≤ n → AllMeasurementsLocal n := by
+  rw [← wernerState_matrix, matrixLocalPowers_iff, Lending.from_120_iff]
+
 example (n : ℕ) (hn : n ≤ 5) : AllMeasurementsLocal n := Lending.through_five hn
 example (n : ℕ) (hn : n ≤ 5) : Lending.Pooled n := Lending.pooled_through_five hn
 example (n : ℕ) (hn : 27 ≤ n) : ¬ Lending.PairSafe n := Lending.Probe.pair_failure hn
@@ -326,11 +343,12 @@ example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
   step_of_alignment M D f u hu k hk aligned pos hit
 
 open Werner.Alignment Finset in
-example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+example {X Y A B C : Type} [Fintype C] [DecidableEq C] [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
-    (f : Behavior X Y A B) (hM : respects splitSix M)
+    (f : Behavior X Y A B) (c : Letter → C) (r : Letter → Fin 6)
+    (inj : Function.Injective (fun i => (c i,r i))) (hM : respects c M)
     (u : ℝ) (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u)
     (m : ℕ) (low : ∀ j ∈ range (n+1), orderScore M D f j ≠ 0 → m ≤ j)
     (pos : ∀ j ∈ range (n+1), 0 ≤ orderScore M D f j) :
     score (experiment M D) f - baseline M D f ≤ (47/362)^m * (u - baseline M D f) :=
-  sector_gain M D f hM u hu m low pos
+  fixed_sector_gain M D f c r inj hM u hu m low pos

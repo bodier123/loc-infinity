@@ -37,7 +37,7 @@ private theorem wave_values {c : ℂ} (hc : ‖c‖ ≤ 1) :
     nlinarith [norm_nonneg c]
   have s : (Real.sqrt 3)^2 * c.im^2 = 3 * c.im^2 := by
     rw [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
-  simp +decide [third,Axis,Complex.mul_re]
+  simp +decide [third,Complex.mul_re]
   linarith only [s,d]
 
 private theorem wave_zero (c : ℂ) :

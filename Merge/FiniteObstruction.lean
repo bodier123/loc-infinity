@@ -79,7 +79,7 @@ private theorem sign_choice (F : Frame S 1) (z : S) :
     change response (kernel F.v) ((1-t) • P F z + t • (1 : Op 1)) i = _
     rw [at_one,gap,y_eq]
     simp only [Matrix.add_mul,Matrix.smul_mul,Matrix.one_mul,Matrix.trace_add,Matrix.trace_smul,
-      Matrix.trace_one,tr,Complex.real_smul,smul_eq_mul,Complex.add_re,Complex.mul_re,
+      Matrix.trace_one,tr,Complex.real_smul,Complex.add_re,Complex.mul_re,
       Complex.ofReal_re,Complex.ofReal_im,Complex.one_re,zero_mul,sub_zero]
     norm_num [Word, Letter,Fintype.card_fun,t]
     field_simp
@@ -169,8 +169,8 @@ theorem eventual (F : Frame S 1) (z : S) (w : S → ℝ) (hw : ∀ s, 0 < w s) :
     rw [Fintype.sum_bool] at tot
     have f : q false t = 1 - q true t := by linarith
     simp only [signedTotal,Fintype.sum_bool,ContinuousMap.add_apply,ContinuousMap.mul_apply,
-      ContinuousMap.abs_apply,ContinuousMap.sub_apply,ContinuousMap.smul_apply,smul_eq_mul,
-      r,if_true,Bool.false_eq_true,if_false,ContinuousMap.zero_apply,sub_self,abs_zero,
+      ContinuousMap.abs_apply,ContinuousMap.smul_apply,smul_eq_mul,
+      r,if_true,Bool.false_eq_true,if_false,sub_self,abs_zero,
       mul_zero,zero_add,add_zero,sub_zero,zero_sub,abs_neg,f]
     linarith only [mul_nonneg (sq_nonneg (q true t)) (abs_nonneg (observable G D t))]
   apply lt_of_le_of_lt (G.μ.mono bound)

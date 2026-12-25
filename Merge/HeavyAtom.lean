@@ -87,7 +87,7 @@ def binary : WordPOVM 1 Bool :=
       · have e := posSemidef_self_mul_conjTranspose (P F z)
         rw [adjoint,idem] at e
         exact e)
-    (by simp [Fintype.sum_bool])
+    (by simp)
 
 def a := signed F (binary F z) true
 def y := observable F (P F z)

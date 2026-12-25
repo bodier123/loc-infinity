@@ -56,13 +56,13 @@ theorem pure_u (c : Scene) (z : ℂ) (hz : ‖z‖ = 1) : ∑ i, pr (u c z) i i 
   rcases c with ⟨a,r⟩|⟨a,b⟩
   · simp only [u,flat_diag _ _ _ (by simpa using hz : ‖-z‖=1),sum_const,card_univ,nsmul_eq_mul]
     norm_num [Letter]
-  · simp [u,pr,unitEntry,ite_mul]
+  · simp [u,pr,unitEntry]
 
 theorem pure_w (c : Scene) (z : ℂ) (hz : ‖z‖ = 1) : ∑ i, pr (w c z) i i = 1 := by
   rcases c with ⟨a,r⟩|⟨a,b⟩
   · simp only [w,flat_diag _ _ _ hz,sum_const,card_univ,nsmul_eq_mul]
     norm_num [Letter]
-  · simp [w,pr,unitEntry,ite_mul]
+  · simp [w,pr,unitEntry]
 
 theorem K_unit (s : SiteSeed) : ∑ i, K s i i = 1 := by
   unfold K rayAt
@@ -94,7 +94,7 @@ theorem scene_sum : ∑ c, sceneWeight c = 1 := by
       3/1448 - (if i=j then 3/1448 else 0) := by simp only [sceneWeight]; split <;> ring
   rw [Fintype.sum_sum_type,Fintype.sum_prod_type,Fintype.sum_prod_type]
   simp only [r]
-  simp only [r,sceneWeight,sum_const,sum_sub_distrib,card_univ,nsmul_eq_mul,sum_ite_eq,
+  simp only [sceneWeight,sum_const,sum_sub_distrib,card_univ,nsmul_eq_mul,sum_ite_eq,
     mem_univ,ite_true]
   have hn : (Fintype.card Six.Noise:ℝ) ≠ 0 := by positivity
   norm_num [Cut,Letter]

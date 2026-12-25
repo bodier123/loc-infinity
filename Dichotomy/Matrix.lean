@@ -83,8 +83,7 @@ theorem loss {A E H : M ι} (ha : A.PosSemidef) (he : eff E) (hh : eff H)
       trace_add,trace_sub,trace_sub,id1]
   unfold pay tr at d k ⊢
   rw [eq] at k
-  simp only [Matrix.mul_sub,Matrix.mul_one,Matrix.sub_mul,trace_sub,trace_add,
-    Complex.sub_re,Complex.add_re] at d k
+  simp only [Matrix.mul_sub,Matrix.mul_one,Matrix.sub_mul,trace_sub,Complex.sub_re,Complex.add_re] at d k
   linarith
 
 /-- No commutation between response, target and separator is required.

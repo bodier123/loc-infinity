@@ -118,9 +118,9 @@ theorem accept_integral {s : Sample μ n} (full : Full s) (x : C(Ω,ℝ)) (a b :
     by_cases hv : 1 ≤ bet a b v
     · simpa only [g,if_pos hv,mass] using (mom v).1
     · simp [g,hv]
-  refine ⟨integrable_finset_sum _ hg,?_⟩
+  refine ⟨integrable_finsetSum _ hg,?_⟩
   change (∫ z, ∑ v, g v z ∂s.ν) = _
-  rw [integral_finset_sum _ hg]
+  rw [integral_finsetSum _ hg]
   apply sum_congr rfl
   intro v _
   by_cases hv : 1 ≤ bet a b v

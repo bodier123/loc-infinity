@@ -13,7 +13,7 @@ namespace Werner.Merge.Sphere
 set_option maxHeartbeats 800000 in
 private theorem second : ∑ i, ((direction i).z:ℂ)^2 = 16 := by
   have e : ∑ i : Index, ((point i).z)^2 = (524176:ℤ) := by
-    simp +decide [Index,point,coord,Fin.sum_univ_succ]
+    simp +decide
   have u : ∑ i : Index, ((point i).z:ℂ)^2 = 524176 := by exact_mod_cast e
   simp only [direction,node,V.scale,V.real,Complex.ofReal_mul,Complex.ofReal_div,
     Complex.ofReal_one,Complex.ofReal_ofNat,Complex.ofReal_intCast,mul_pow,← mul_sum,u]

@@ -58,17 +58,17 @@ theorem sector_endpoint {C : Type} [Fintype C] [DecidableEq C] (c : Letter → C
 
 def splitSix (i : Letter) : Bool := decide (i.val < 6)
 
-theorem sector_gain (hM : respects splitSix M)
+/-- The same gain estimate applies to every fixed coordinate partition
+into sectors of size at most six. The code r may be reused across sectors. -/
+theorem fixed_sector_gain {C : Type} [Fintype C] [DecidableEq C] (c : Letter → C)
+    (r : Letter → Fin 6) (inj : Function.Injective (fun i => (c i,r i)))
+    (hM : respects c M)
     (u : ℝ) (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u)
     (m : ℕ) (low : ∀ j ∈ range (n+1), orderScore M D f j ≠ 0 → m ≤ j)
     (pos : ∀ j ∈ range (n+1), 0 ≤ orderScore M D f j) :
     score (experiment M D) f - baseline M D f ≤
       (47/362)^m * (u - baseline M D f) := by
-  let r : Letter → Fin 6 := fun i => ⟨i.val % 6, Nat.mod_lt _ (by decide)⟩
-  have inj : Function.Injective (fun i => (splitSix i,r i)) := by
-    unfold Function.Injective r splitSix Letter
-    decide
-  have H := ceiling (sector_local splitSix r M D inj hM) hu
+  have H := ceiling (sector_local c r M D inj hM) hu
   rw [show (2/47:ℝ) = (362/47)/181 by norm_num, line_score] at H
   let J := (range (n+1)).filter fun j => orderScore M D f j ≠ 0
   have eg (z : ℝ) : gain (range (n+1)) (orderScore M D f) z =
@@ -86,5 +86,18 @@ theorem sector_gain (hM : respects splitSix M)
   rw [eg] at H
   exact six_bound (fun j hj => low j (mem_filter.mp hj).1 (mem_filter.mp hj).2)
       (fun j hj => pos j (mem_filter.mp hj).1) H
+
+/-- The 6+2 split of the two control experiments. -/
+theorem sector_gain (hM : respects splitSix M)
+    (u : ℝ) (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u)
+    (m : ℕ) (low : ∀ j ∈ range (n+1), orderScore M D f j ≠ 0 → m ≤ j)
+    (pos : ∀ j ∈ range (n+1), 0 ≤ orderScore M D f j) :
+    score (experiment M D) f - baseline M D f ≤
+      (47/362)^m * (u - baseline M D f) := by
+  let r : Letter → Fin 6 := fun i => ⟨i.val % 6, Nat.mod_lt _ (by decide)⟩
+  have inj : Function.Injective (fun i => (splitSix i,r i)) := by
+    unfold Function.Injective r splitSix Letter
+    decide
+  exact fixed_sector_gain M D f splitSix r inj hM u hu m low pos
 
 end Werner.Alignment

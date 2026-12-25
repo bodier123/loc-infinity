@@ -37,8 +37,7 @@ theorem positive (x y : Word n) (d : Dial) : (piece x y (tick d)).PosSemidef := 
     congr 1
     ext i j
     simp only [off,dyad,Matrix.add_apply,Matrix.smul_apply,smul_eq_mul,Matrix.mul_apply,
-      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,v,Matrix.of_apply,map_add,
-      map_one,map_zero,starRingEnd_self_apply]
+      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,v,Matrix.of_apply,map_add]
     have h := unit_tick d
     split_ifs <;> simp only [map_zero,map_one,starRingEnd_self_apply] <;>
       first | ring1 | linear_combination -h
@@ -52,7 +51,7 @@ theorem sum_piece (x y : Word n) :
     ← map_sum,zero_ticks,map_zero,zero_smul,add_zero,sum_const,card_univ,c]
   ext i j
   simp only [Matrix.add_apply,Matrix.smul_apply]
-  simp only [Complex.real_smul,nsmul_eq_mul,smul_eq_mul]
+  simp only [Complex.real_smul,nsmul_eq_mul]
   push_cast
   ring
 

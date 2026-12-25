@@ -96,7 +96,7 @@ private theorem average {C : Type} [Fintype C] (s : Fin n) (F : (Fin n → C × 
     funext j
     by_cases t : j=s
     · subst j; simp [e,Equiv.piSplitAt_symm_apply]
-    · simp [Function.update_of_ne t,z,e,Equiv.piSplitAt_symm_apply,t]
+    · simp [z,e,Equiv.piSplitAt_symm_apply,t]
   simp only [eq]
   exact h z c
 

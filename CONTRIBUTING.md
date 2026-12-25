@@ -15,19 +15,21 @@ Use one branch per claim. Give the exact statement, its hypotheses and the step 
 
 * Label results **Lean**, **paper** or **open**. State whether the claim concerns the state, a particular law, or a conditional estimate. Report numerical tests separately.
 * Put proofs beside their dependencies. Import them through the library roots so that `Goal` reaches them. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms off main.
-* For a change in scope add an explicit type check in [Audit.lean](Audit.lean). In [the formal proof guide](paper/main.tex) and [the paired comparison](paper/pairs.tex), use e.g. `\lean{Lending.through_thirty}` for names relative to `Werner.Merge`. Reference resolution only checks names.
+* For a change in scope add an explicit type check in [Audit.lean](Audit.lean). Use `\lean{...}` in the proof guides. Names are relative to `Werner.Merge` in [main](paper/main.tex) and [pairs](paper/pairs.tex), and to `Werner.Alignment` in [Alignment](paper/Alignment.tex). Fully qualified `Werner.` names work in all three. Resolution checks names only.
 * For a computational bound give exact inputs, directed-rounding arguments and a reproducible checker. Test limiting cases. Keep the pinned original checker and its hash intact when extending a schedule. Commit TeX sources only, leaving generated files under `build/`.
 
 ## Checks
 
-Use Lean 4.33.0 and the revisions in [lake-manifest.json](lake-manifest.json). Run `lake exe cache get` if available. A build from source also works. Use `lake build Merge.Sphere` to build one import tree.
+Use [Lean 4.33.0](lean-toolchain) and the Mathlib, Physlib and QuantumLib revisions in [lake-manifest.json](lake-manifest.json). Run `lake exe cache get` if available. A build from source also works. Use `lake build Merge.Sphere` to build one import tree.
+
+Start each library file with `module`. Use `public import` for public dependencies and `import` for proof-only dependencies. Mark exported declarations `public` and follow the surrounding files for `@[expose]` where clients unfold a definition. The replay driver loads the private parts of the project modules to check their proof bodies.
 
 | Command | Scope |
 | --- | --- |
 | `make test` | Standard-library Python, exact regressions and byte comparison of the generated tail polynomial |
 | `make audit` | Build, imports, transitive axioms, named references, theorem types and comparison of compiled schedules against scripts and printed data |
 | `make check` | `audit` and `test` |
-| `make replay` | Kernel replay over direct external imports, with excluded unsafe and partial declarations counted |
+| `make replay` | Replay over external imports, checking repeated declarations, restored types and universe parameters, counting unsafe or partial exclusions |
 | `make meshes` | Both partitions of the 721, 725 and 1,026 calculations |
 | `make full` | `check`, `meshes` and remaining legacy and numerical checks including NumPy and SciPy controls |
 | `make paper` | All notes using pdfLaTeX or Tectonic, with reference checks |

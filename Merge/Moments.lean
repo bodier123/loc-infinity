@@ -124,7 +124,7 @@ theorem mixed (i j l : Letter) (e : j ≠ l) :
   intro z
   rw [diag,diag]
   change (mass z.1.1 i:ℂ) * entry (shift j z) j l = _
-  simp [entry,phase_shift,Ne.symm e,mul_assoc,mul_left_comm,mul_comm]
+  simp [entry,phase_shift,Ne.symm e,mul_assoc,mul_left_comm]
 
 theorem avg_second (i k j l : Letter) :
     avg (fun z => entry z i k * entry z j l) =

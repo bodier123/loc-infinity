@@ -3,6 +3,7 @@ module
 public import Werner
 public import Dichotomy
 public import Merge.Current
+public import Merge.Compatibility
 public import Merge.Tables
 public import Merge.FromTwo
 public import Merge.NineBases

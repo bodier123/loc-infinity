@@ -62,7 +62,7 @@ theorem first_mass (i : Letter) : ∑ u, weight u * mass u i = 1/8 := by
     · subst b; split_ifs <;> norm_num
     · simp only [eq,ite_false]; ring
   rw [Fintype.sum_prod_type]
-  simp only [e,sum_add_distrib,← sum_div,sum_sub_distrib]
+  simp only [e,sum_add_distrib,← sum_div]
   norm_num [Letter,sum_add_distrib,sum_sub_distrib,← sum_div]
 
 theorem second_mass (i j : Letter) :
@@ -77,12 +77,12 @@ theorem second_mass (i j : Letter) :
     · simp only [eq,ite_false]; ring
   have se (x : Letter) : ∑ a, E x a = 1 := by simp [E]
   have sq : ∑ a, E i a * E j a = if i=j then 1 else 0 := by
-    simp [E,ite_mul,eq_comm]
+    simp [E]
   rw [Fintype.sum_prod_type]
-  simp only [e,sum_add_distrib,← sum_div,sum_sub_distrib]
+  simp only [e,sum_add_distrib,← sum_div]
   simp only [sum_ite_eq,mem_univ,ite_true,← mul_sum,← sum_mul,se,sq,sum_const,card_univ,
     Fintype.card_fin,nsmul_eq_mul, Nat.cast_ofNat,mul_one,one_mul,← sum_div,
-    sum_sub_distrib,sum_add_distrib]
+    sum_sub_distrib]
   norm_num [Letter,← sum_mul,← mul_sum,sq]
   ring_nf
   rw [← sum_mul,sq]
@@ -161,5 +161,5 @@ theorem opposite (c : Cell) (i j : Letter) (k : Axis) :
 theorem zero_diffs (c : Cell) (i j : Letter) :
     ∑ k, (entry (c,k,true) i j - entry (c,k,false) i j) = 0 := by
   simp only [entry,ray,map_mul,angle,ite_true,Bool.false_eq_true,ite_false]
-  split_ifs <;> simp [map_neg,sum_add_distrib,sum_sub_distrib,← mul_sum,← sum_mul,← map_sum,third_sum]
+  split_ifs <;> simp [map_neg,sum_add_distrib,← mul_sum,← sum_mul,← map_sum,third_sum]
 end Werner.Merge.Six

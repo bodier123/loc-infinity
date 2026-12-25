@@ -27,7 +27,7 @@ def reflected : Equiv.Perm Dial := ⟨turn,turn,turn_turn,turn_turn⟩
 
 theorem tick_reflected (d : Dial) : tick (reflected d) = -conj (tick d) := by
   have a (k : Six.Axis) : Six.third (-k) = conj (Six.third k) := by
-    fin_cases k <;> apply Complex.ext <;> simp +decide [Six.third,Six.Axis,neg_div]
+    fin_cases k <;> apply Complex.ext <;> simp +decide [Six.third,neg_div]
   have b (k : Fin 4) : Six.ph (2-k) = -conj (Six.ph k) := by
     fin_cases k <;> simp +decide [Six.ph]
   change Six.third (-d.1) * Six.ph (2-d.2) = _
@@ -88,8 +88,8 @@ private theorem dyad_mul (x y z w : Word n) :
   ext i j
   by_cases h : y=z
   · subst z
-    by_cases p : i=x <;> simp [dyad,Matrix.mul_apply,p,ite_mul,mul_ite]
-  · by_cases p : i=x <;> simp [dyad,Matrix.mul_apply,p,h,Ne.symm h,ite_mul,mul_ite]
+    by_cases p : i=x <;> simp [dyad,Matrix.mul_apply,p,mul_ite]
+  · by_cases p : i=x <;> simp [dyad,Matrix.mul_apply,p,h,Ne.symm h,mul_ite]
 
 /-- Every outcome is a projection. -/
 theorem projective (i : Fin n) (d : Dial) (x : Word n) :
@@ -229,7 +229,7 @@ private theorem readout (z : Seeds n) (x : Word n) (d : Dial) :
   let A := off x (other x) (tick d)
   have adj : Aᴴ = off (other x) x (conj (tick d)) := by
     ext a b
-    simp [A,off,dyad,Matrix.conjTranspose_apply,Complex.star_def,and_comm]
+    simp [A,off,dyad,Matrix.conjTranspose_apply]
     split_ifs <;> simp
   have ht : testMap n (off (other x) x (conj (tick d))) = testMap n A := by
     rw [← adj]

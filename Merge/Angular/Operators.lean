@@ -70,7 +70,7 @@ def binary (n : ℕ) : WordPOVM n Bool :=
       · have e := posSemidef_self_mul_conjTranspose (yes n)
         rw [yes_star, yes_sq] at e
         exact e)
-    (by simp [Fintype.sum_bool])
+    (by simp)
 
 theorem pair_proj (L : Letter → Letter → ℂ) (h : conj (L 1 0) = L 0 1) :
     pairing L proj = (L 0 0 + L 1 1 + 2*((conj α * L 1 0).re:ℂ))/2 := by

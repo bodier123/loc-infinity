@@ -41,7 +41,7 @@ theorem noise_moment (a : Cut) (z : ℂ) (hz : ‖z‖ = 1) (i k j l : Letter) :
     apply zero_sum x Six.ii
     intro r
     rw [flat_diag _ _ _ hz,flat_diag _ _ _ hz]
-    simp [pr,flat_turn,Ne.symm t,mul_left_comm,mul_assoc,mul_comm]
+    simp [pr,flat_turn,Ne.symm t,mul_left_comm,mul_assoc]
   by_cases t : i=k
   · subst k
     rw [diag]
@@ -113,7 +113,7 @@ theorem scene_moment (p : Hex) (i k j l : Letter) :
     (∑ c, (sceneWeight c:ℂ) * (K (c,p) i k * Q (c,p) j l)) = W i j k l := by
   rw [Fintype.sum_sum_type,flat_total,Fintype.sum_prod_type]
   simp only [diag_K,diag_Q,mul_ite,ite_mul,mul_zero,zero_mul,sum_ite_eq',mem_univ,
-    ite_true,sum_ite_eq]
+    ite_true]
   simp only [sceneWeight,W,unitEntry]
   split_ifs <;> push_cast <;> first | ring1 | (exfalso; subst_vars; simp_all)
 

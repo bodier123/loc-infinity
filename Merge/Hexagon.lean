@@ -42,7 +42,7 @@ theorem wave_cap {x : ℂ → ℝ} {t : ℝ} {c : ℂ}
   · simpa [h 1 (norm_one),e] using pos 1 norm_one
   let z := -conj c / (‖c‖ : ℂ)
   have hn : ‖c‖ ≠ 0 := norm_ne_zero_iff.mpr e
-  have hz : ‖z‖ = 1 := by simp [z,norm_div,hn]
+  have hz : ‖z‖ = 1 := by simp [z,hn]
   have hz' : z*c = -(‖c‖:ℂ) := by
     rw [show z*c = -(c*conj c)/(‖c‖:ℂ) by unfold z; ring,Complex.mul_conj']
     rw [neg_div, sq, mul_div_cancel_right₀ _ (by exact_mod_cast hn)]

@@ -41,11 +41,11 @@ theorem candidate_eq : candidate = family (1/181) := by
 
 theorem flip_square : flipOp * flipOp = 1 := by
   ext i j : 1
-  simp [Matrix.mul_apply, flipOp, Matrix.one_apply, ite_mul,mul_ite]
+  simp [Matrix.mul_apply, flipOp, Matrix.one_apply, mul_ite]
 
 theorem flip_self : flipOpᴴ = flipOp := by
   ext i j : 1
-  simp [flipOp, Prod.swap_eq_iff_eq_swap, eq_comm]
+  simp [flipOp]
   have e : j = Prod.swap i ↔ i = Prod.swap j := by
     constructor <;> intro h <;> rw [h,Prod.swap_swap]
   simp only [e]
@@ -78,7 +78,7 @@ theorem family_trace (t : ℝ) : (family t).trace = 1 := by
 def swapMean : PairMatrix →ₗ[ℝ] ℝ where
   toFun R := (R * flipOp).trace.re
   map_add' R S := by simp [Matrix.add_mul]
-  map_smul' c R := by simp [Matrix.smul_mul,Complex.real_smul]
+  map_smul' c R := by simp [Complex.real_smul]
 
 theorem swap_family (t : ℝ) : swapMean (family t) = -t := by
   change ((family t * flipOp).trace).re = -t
@@ -91,7 +91,7 @@ theorem product_swap (R S : Single) :
     swapMean (R ⊗ₖ S) = Dichotomy.Mat.pay R S := by
   change (((R ⊗ₖ S) * flipOp).trace).re = (R*S).trace.re
   simp [Matrix.trace, Fintype.sum_prod_type, Matrix.mul_apply,flipOp,
-    Matrix.kronecker_apply,mul_ite]
+    mul_ite]
 
 theorem swap_nonneg {ρ : MState Pair} (hs : QIT.IsSeparable.{0,0,0} ρ) :
     0 ≤ swapMean ρ.m := by

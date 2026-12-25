@@ -34,7 +34,7 @@ theorem positive {M : Op n} (h : M.PosSemidef) : (op M).PosSemidef := by
     rw [e]
     exact hp
   ext i j : 1
-  simp [op, Matrix.kronecker_apply, Matrix.one_apply, ite_mul]
+  simp [op, Matrix.one_apply, ite_mul]
 
 def measurement (M : WordPOVM n A) : WordPOVM (n+1) A :=
   POVM.ofMatrices (fun a => op (M.effects a))
@@ -53,7 +53,7 @@ def measurement (M : WordPOVM n A) : WordPOVM (n+1) A :=
           · rintro rfl; rfl
         simp only [op,if_pos e,← Matrix.sum_apply,M.sum_eq_one,Matrix.one_apply,k]
       · have ne : i ≠ j := by rintro rfl; exact e rfl
-        simp [op,e,Matrix.one_apply,ne])
+        simp [op,e,ne])
 
 private def eval (L : SiteSeed → Letter → Letter → ℂ) (M : Op n) (z : Seeds n) :=
   ∑ i, ∑ j, M i j * ∏ k, L (z k) (j k) (i k)

@@ -18,6 +18,11 @@ abbrev Letter := Fin 8
 abbrev Word (n : ℕ) := Fin n → Letter
 abbrev Op (n : ℕ) := Matrix (Word n) (Word n) ℂ
 
+open scoped Matrix MatrixOrder in
+theorem psd_iff_gram {n : ℕ} {A : Op n} :
+    A.PosSemidef ↔ ∃ B : Op n, A = Bᴴ * B :=
+  Matrix.nonneg_iff_posSemidef.symm.trans CStarAlgebra.nonneg_iff_eq_star_mul_self
+
 def unitEntry (i j : Letter) : ℂ := if i = j then 1 else 0
 /-- Matrix entry (i,j),(k,l) of (23 I - 3 F)/1448. -/
 def W (i j k l : Letter) : ℂ :=
@@ -187,9 +192,7 @@ def responseMap (L : Site Ω n) : Op n →ₗ[ℝ] C(Ω,ℝ) where
     simp [response,evalC,add_smul,sum_add_distrib]
   map_smul' c H := by
     ext z
-    simp only [response,reC_eval,evalC,Matrix.smul_apply,smul_assoc,← Finset.smul_sum,
-      ContinuousMap.smul_apply, RingHom.id_apply, Complex.real_smul,Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im,zero_mul,sub_zero, smul_eq_mul]
+    simp only [response,reC_eval,evalC,Matrix.smul_apply,ContinuousMap.smul_apply, RingHom.id_apply, Complex.real_smul,smul_eq_mul]
     simp only [mul_smul, ← Finset.smul_sum, ContinuousMap.smul_apply, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
 theorem reproduce_of_moments (μ : Mean Ω) (L R : Site Ω n)

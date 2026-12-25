@@ -26,7 +26,7 @@ theorem probability (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z) (hs : ∑ z, p z = 1
 theorem discrete_integral (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z) (hs : ∑ z, p z = 1)
     (f : Z → ℝ) :
     Integrable f (measureOf p) ∧ (∫ z, f z ∂measureOf p) = ∑ z, p z * f z := by
-  letI : IsProbabilityMeasure (measureOf p) := probability p hn hs
+  let _ : IsProbabilityMeasure (measureOf p) := probability p hn hs
   have hf : Integrable f (measureOf p) := integrableOn_univ.mp
     (IntegrableOn.of_finite (Set.finite_univ))
   refine ⟨hf,?_⟩
@@ -36,7 +36,7 @@ theorem discrete_integral (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z) (hs : ∑ z, p
   have e : measureOf p {z} = ENNReal.ofReal (p z) := by
     classical
     rw [measureOf,Measure.sum_apply _ (measurableSet_singleton z),tsum_fintype]
-    simp [Measure.smul_apply,Measure.dirac_apply,Set.indicator,Set.mem_singleton_iff]
+    simp [Measure.smul_apply,Set.indicator,Set.mem_singleton_iff]
   rw [smul_eq_mul,measureReal_def,e,ENNReal.toReal_ofReal (hn z)]
 
 theorem discrete_sampling [TopologicalSpace Z] (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z)

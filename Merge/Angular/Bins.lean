@@ -47,7 +47,7 @@ theorem push_product {S T : Type} [Fintype S] [Fintype T]
         g ∘ Fin.consEquiv (fun _ : Fin (n+1) => U) (a,z) = Fin.cons (g a) (g ∘ z) :=
       Fin.comp_cons g a z
     simp only [cons, Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
-      Fin.comp_cons, mul_assoc, ← mul_sum]
+      mul_assoc, ← mul_sum]
     rw [h (fun a => ∑ z : Fin n → S, (∏ i, w (z i)) * F (Fin.cons a (x ∘ z)))]
     exact sum_congr rfl fun i _ => congrArg (v i * ·) (ih fun z => F (Fin.cons (t i) z))
 

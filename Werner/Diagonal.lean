@@ -72,7 +72,7 @@ theorem diagonal_entry (i j l : Word n) :
     obtain ⟨s,hs⟩ := Function.ne_iff.mp h
     apply prod_eq_zero (mem_univ s)
     by_cases hh : i s = j s
-    · simp [W,unitEntry,hh,hs,Ne.symm hs]
+    · simp [W,unitEntry,hh,Ne.symm hs]
     · simp [W,unitEntry,hh,Ne.symm hs]
 
 theorem diag_pos {M : Op n} (hm : M.PosSemidef) (i : Word n) : 0 ≤ (M i i).re := by

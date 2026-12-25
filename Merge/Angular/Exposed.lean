@@ -1,7 +1,7 @@
 module
 
 public import Merge.Angular.Variation
-public import Mathlib.Data.Real.Archimedean
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 @[expose] public section
 /-! A qualitative form of the finite product obstruction. A single

@@ -28,7 +28,7 @@ private theorem orth {v : V ℝ} (h : UnitV v) :
   simp +decide only [Q₀,pr,block,Letter,Fin.sum_univ_succ,Fin.sum_univ_zero,if_true,if_false,
     north_sq h,south_sq h,north_sq (unit_opp h),south_sq (unit_opp h),
     mixed h,mixed (unit_opp h),reverse_mix h,reverse_mix (unit_opp h),
-    map_zero,mul_zero,zero_mul,add_zero,zero_add,u,map_neg]
+    map_zero,mul_zero,zero_mul,add_zero,u,map_neg]
   simp only [opp,Complex.ofReal_neg]
   linear_combination -18*c
 

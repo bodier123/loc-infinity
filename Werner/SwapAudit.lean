@@ -30,14 +30,14 @@ theorem trials_of_scalar (t : ℝ)
   let q : ℕ → ℝ := fun _ => t
   have live (k : ℕ) (a z : Unit) : safe r q u v k a z := by
     intro j _
-    simp [acc,q,r,show t-(t-u)-u = 0 by ring]
+    simp [acc,q,r]
   have on (k : ℕ) (z : Unit) : active r q u v k z = 1 := by
     simp only [active,if_pos (live _ _ _)]
     simp [r]
   have off (k : ℕ) (a z : Unit) : exitAt r q u v k a z = 0 := by
     simp [exitAt,live]
   let μ := Measure.dirac ()
-  letI : IsProbabilityMeasure μ := by unfold μ; infer_instance
+  let _ : IsProbabilityMeasure μ := by unfold μ; infer_instance
   intro δ hδ threshold
   refine ⟨Unit,Unit,inferInstance,inferInstance,μ,inferInstance,r,q,threshold+1,
     by linarith,?_,⟨?_⟩⟩
@@ -57,12 +57,12 @@ theorem trials_of_scalar (t : ℝ)
       int_moment := by simp
       int_bad := integrable_const _
       weight := by simp
-      sq := by simp [Real.exp_pos, Real.exp_nonneg]
+      sq := by simp [Real.exp_nonneg]
       gate_prob := by simp
       gate_tail := fun _ _ _ => (Real.exp_pos _).le
       flag := fun _ => le_rfl
       mark := by simp [acc,r]
-      tail := by simp [Real.exp_pos, Real.exp_nonneg] }
+      tail := by simp [Real.exp_nonneg] }
   · intro a z _
     dsimp only [r]
     rw [total_const,total_const]

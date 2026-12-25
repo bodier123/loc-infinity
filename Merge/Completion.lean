@@ -35,7 +35,7 @@ private theorem gram (a b : Color) :
   norm_num [Color]
   by_cases u : a=b
   · subst b; simp; linarith
-  · simp [u,Ne.symm u]; linarith
+  · simp [u]; linarith
 
 private def component (c : Letter → Color) (j : Color) (s : SiteSeed) : Vec :=
   match s.1 with

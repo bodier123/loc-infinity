@@ -55,8 +55,7 @@ private theorem form (hn : 0 < n) (t : ℝ) (z : Seeds n) :
   have e : payout hn t z =
       2*|a-b| *(row hn z 0*row hn z 1 +
         row hn z 2*(row hn z 0*|t|+row hn z 1*|1-t|)) := by
-    simp only [payout, signedTotal, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-      ContinuousMap.abs_apply, ContinuousMap.sub_apply, Fin.sum_univ_three]
+    simp only [payout, signedTotal, Fin.sum_univ_three]
     exact (by simpa only [Fin.sum_univ_three] using! three (row hn z) a b t)
   rw [e, d]
   by_cases h : ∀ i, active (z i) ≠ 0
@@ -360,11 +359,11 @@ theorem probe_admissible (hn : 0 < n) (a : Fin 3) :
   have u : i=lo n ∨ i=hi n := by
     by_contra! bad
     apply h
-    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,Matrix.one_apply,e]
+    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,e]
   have v : j=lo n ∨ j=hi n := by
     by_contra! bad
     apply h
-    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,Matrix.one_apply,e]
+    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,e]
   rcases u with rfl|rfl <;> rcases v with rfl|rfl <;> simp [lo,hi]
 
 end Werner.Merge.Lending.Probe

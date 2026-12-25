@@ -68,7 +68,7 @@ def measurement (hn : 0 < n) : WordPOVM n (Fin 3) :=
 
 theorem dyad_eval {Ω : Type} [TopologicalSpace Ω] (R : Site Ω n)
     (i j : Word n) (z : Ω) : evalC R (dyad i j) z = tensor R j i z := by
-  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,dyad,ite_mul,zero_mul,one_mul,sum_ite_eq',mem_univ,ite_true]
+  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,dyad,ite_mul,zero_mul,one_mul]
   simp
 
 theorem effect_eval {Ω : Type} [TopologicalSpace Ω] (R : Site Ω n) (z : Ω)

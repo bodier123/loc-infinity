@@ -68,7 +68,7 @@ theorem recorded_average (perm : W → Equiv.Perm D) (p r : W × D → ℝ)
     simp [Fintype.sum_prod_type,f,hq]
   have avg (a : W × D) : ∑ d, f d a = Fintype.card D * p a := by
     obtain ⟨x,u⟩ := a
-    simp [f,Equiv.apply_eq_iff_eq_symm_apply,hm]
+    simp [f,← Equiv.eq_symm_apply,hm]
   refine le_trans (le_of_eq ?_) (concave_total f p r total hp avg)
   apply sum_congr rfl
   intro d _
