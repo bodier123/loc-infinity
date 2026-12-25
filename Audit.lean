@@ -70,6 +70,20 @@ example (n : ℕ) (hn : 0 < n) (z : Lending.Seeds n) :
 example (h : ∀ n, 6 ≤ n → Lending.Pooled n) : ¬ LocEqSep8 :=
   (Lending.via_pooling h).2.2.2
 
+-- Pin the physical target, rate, endpoints and the independent direct route.
+section
+open Werner.AllN Filter
+example (s : ℕ → ℝ) : Scaling s ↔ (∀ n, 0 < n → Safe n (s n)) ∧
+    ∀ C : ℝ, ∃ n : ℕ, 0 < n ∧ C ≤ (n:ℝ)*s n := Iff.rfl
+example (s : ℕ → ℝ) : SomeWerner s ↔ Certified s ∧ 0 < limsup s atTop := Iff.rfl
+example (s : ℕ → ℝ) : FixedW s ↔ Certified s ∧ 1 ≤ limsup s atTop := Iff.rfl
+example : (∃ s, SomeWerner s) ↔ ∃ t ∈ Set.Ioc (0:ℝ) 1, localParameter t := someWerner_iff
+example : (∃ s, FixedW s) ↔ localPowers wernerState := fixedW_iff
+example {s : ℕ → ℝ} (h : SomeWerner s) : ¬ LocEqSep8 := h.refutes
+example {ρ : MState Pair} (h : localPowers ρ) (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep8 :=
+  refute_of_state h e
+end
+
 -- Pin the quantifiers and the actual prior, including the complete ordered sum.
 open Werner.Merge.Lending
 

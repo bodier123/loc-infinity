@@ -42,4 +42,4 @@ make full            # includes both certificate meshes and numerical controls, 
 make paper           # LaTeX sources in paper/ to build/ using pdfLaTeX or Tectonic
 ```
 
-[Working on a proof](CONTRIBUTING.md) · [Type checks](Audit.lean) · [Continuous integration](.github/workflows/check.yml)
+[All-copy test](CONTRIBUTING.md#all-copy-test) · [Working on a proof](CONTRIBUTING.md) · [Type checks](Audit.lean) · [Continuous integration](.github/workflows/check.yml)

@@ -9,6 +9,25 @@ Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target
 3. **Open.** What are the first failures of the original `PairSafe` and `Pooled`? Any sharp value needs both a witness and a lower range. See [the windows](Goal.lean). The six-copy case and [constant affine third scores](Merge/AffineThird.lean) have been resolved in Lean.
 4. **Open.** Is there a Bell functional with a rigorously certified violation by this state? Specify every setting, effect and output and prove the classical bound against whole-setting strategies. A counterexample to [pooling](Merge/FullPool.lean) closes that particular route.
 
+## All-copy test
+
+Run `make alln` for regressions. To check a claim, import its proof through `Goal` and pass its **fully qualified theorem name**. For example, `make alln CERT=MyBranch.result GATE=scale`. Omitting `GATE` reports what the theorem establishes. Omitting both inputs makes no research claim.
+
+| Gate | Accepted conclusion | What it proves |
+| --- | --- | --- |
+| `scale` | `Scaling s` | $n s(n)$ is unbounded. The state can still approach separability. |
+| `werner` | `SomeWerner s` | $\limsup s(n)>0$. One fixed entangled Werner state works forever. |
+| `w` | `FixedW s` or `localPowers wernerState` | $\limsup s(n)\ge 1$. W itself works forever. The schedule may approach one from below. |
+| `n12` | `¬ LocEqSep8` | The conjecture fails. Any state in the dimension-eight problem qualifies. |
+
+The first three predicates live in [`Werner.AllN`](Merge/AllN/Test.lean). Each includes a proof of [safety](Merge/AllN/Safety.lean) for every positive length and every finite menu of joint POVMs. Strength is the Werner angle divided by the angle at $t=1/181$, so W has strength one. The checker also accepts the existential form, e.g. `∃ s, Scaling s`. A W proof satisfies every gate. A Werner win also satisfies `scale` and `n12`. A direct refutation alone makes no Werner claim.
+
+* **Working in $t$?** Use `scaling_iff.mpr`. For every real $C$, exhibit a length and a physical local parameter with $nt\ge C$. This avoids choosing a schedule or doing trigonometry.
+* **Working with another state?** Apply `refute_of_state` to all-power locality and entanglement, or prove `¬ LocEqSep8` directly.
+* **Extending a cutoff?** [`finite_record`](Merge/AllN/Test.lean) proves that the speed inequalities allow any consistent finite record to continue with constant total strength. [`inverse_certified`](Merge/AllN/Baseline.lean) proves locality at $t=50/(181n)$ for every positive length. Lean proves this very schedule fails `scale`.
+
+[The checker](checks/AllN.lean) requires a closed theorem and audits its transitive axioms. Lean verifies the implications between gates in `Gate.sound`. A conditional reduction, a rate calculation alone or an unrecognized theorem shape fails. Wrap an equivalent result in one of the types above. Failure says only that this submission lacks the requested certificate.
+
 ## Evidence and review
 
 Use one branch per claim. Give the exact statement, its hypotheses and the step that uses it. Record failed approaches with a counterexample or the precise gap.
@@ -26,7 +45,7 @@ Use Lean 4.33.0 and the revisions in [lake-manifest.json](lake-manifest.json). R
 | --- | --- |
 | `make test` | Standard-library Python, exact regressions and byte comparison of the generated tail polynomial |
 | `make audit` | Build, imports, transitive axioms, named references, theorem types and comparison of compiled schedules against scripts and printed data |
-| `make check` | `audit` and `test` |
+| `make check` | `audit`, `test` and `alln` |
 | `make replay` | Kernel replay over direct external imports, with excluded unsafe and partial declarations counted |
 | `make meshes` | Both partitions of the 721, 725 and 1,026 calculations |
 | `make full` | `check`, `meshes` and remaining legacy and numerical checks including NumPy and SciPy controls |
