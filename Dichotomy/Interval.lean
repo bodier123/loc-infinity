@@ -1,7 +1,9 @@
-import Dichotomy.Law
+module
+
+public import Dichotomy.Law
 
 /-! Anti-concentration by a clipped ramp. No CLT or regularity of the support needed. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Filter Topology Real
 namespace Dichotomy.Law
 variable (L : Law)

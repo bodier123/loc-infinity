@@ -1,4 +1,6 @@
-import Merge.Angular.Distribution
+module
+
+public import Merge.Angular.Distribution
 
 /-!
 Realize the two scalar functions in the matrix model. Alice uses an
@@ -6,7 +8,7 @@ orthogonal projector and its complement. Bob's score matrix is a sum of
 products, with one factor replaced in each summand.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexConjugate ComplexOrder
 namespace Werner.Merge.Lending.Angular

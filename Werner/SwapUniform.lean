@@ -1,9 +1,11 @@
-import Werner.SwapBounds
+module
+
+public import Werner.SwapBounds
 
 /-! Explicit support price at every scale. The row's question probability
 has been absorbed in `mass`. For overlap, the weights in Trials are the
 sorted site oscillation bounds, rather than the original term weights. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Swap
 

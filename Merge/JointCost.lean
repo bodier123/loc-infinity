@@ -1,12 +1,14 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-! A simultaneous bound for the two possible changes at one site.
 The three axes are recorded together. Their deviations sum to zero
 and their squared norms are at most 3/2 after normalizing the waves. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Merge.Lending.JointCost
 
 structure AxisData where

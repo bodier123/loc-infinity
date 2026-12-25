@@ -1,9 +1,11 @@
-import Merge.WordMeasure
+module
+
+public import Merge.WordMeasure
 
 /-! On every flat draw, the signed amplitude is the unsigned amplitude
 multiplied by the same real number for every word. A single coordinate
 atom makes every score zero. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Wheel

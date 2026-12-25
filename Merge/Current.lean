@@ -1,10 +1,12 @@
-import Merge.Majority
-import Merge.Finite
-import Merge.State
+module
+
+public import Merge.Majority
+public import Merge.Finite
+public import Merge.State
 
 /-! Public proof endpoints. All open inputs are propositions or explicit
 arguments. There is no declaration asserting that those inputs are true. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Merge
 
 /-- Each measurement can use its own argument. All measurements at a

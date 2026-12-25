@@ -1,11 +1,13 @@
-import Dichotomy.Conclusion
-import Dichotomy.Matrix
+module
+
+public import Dichotomy.Conclusion
+public import Dichotomy.Matrix
 
 /-!
 Freezing the shared matrix to the scalar bank detects exactly the same
 failure with an exponential bound, relative to the SOFT spectral baseline.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Filter Topology Finset Real
 open scoped ComplexOrder
 namespace Dichotomy.Game

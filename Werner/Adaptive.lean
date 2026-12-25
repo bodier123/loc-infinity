@@ -1,4 +1,6 @@
-import Werner.Bell
+module
+
+public import Werner.Bell
 
 /-!
 Fresh adaptive blocks. This is a score-level composition theorem.
@@ -6,7 +8,7 @@ Every split must disintegrate the *same* root prior. A branch's signed
 score is evaluated only after averaging its continuations over the rest.
 The induction must not multiply a continuation inequality by a signed p.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner
 

@@ -1,12 +1,14 @@
-import Werner.Recurrence
-import Mathlib.Algebra.Order.Ring.Pow
+module
+
+public import Werner.Recurrence
+public import Mathlib.Algebra.Order.Ring.Pow
 
 /-!
 An exact optimization result about the scalar recurrence, with the fixed
 constants tau, delta and fee of this project. No upper bound on Bell locality
 is inferred. The proof gives even the hypothetical best reserve to every step.
 -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Schedule
 
 def ceilingP : ℝ := tau + (1-tau)*(4/7)

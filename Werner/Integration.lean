@@ -1,12 +1,14 @@
-import Werner.Reserve
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import Werner.Reserve
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 Integrate the scalar reserve estimate against an arbitrary probability
 measure. In an application the density relative to Haar is the normalized
 score weight. The moment and concentration assumptions are named below.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open MeasureTheory
 namespace Werner.Orthogonal
 

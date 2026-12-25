@@ -1,8 +1,10 @@
-import Merge.ProbeTotals
+module
+
+public import Merge.ProbeTotals
 
 /-! A complete dial of twelve phases. Each flat word supplies an
 unknown rotation of this dial. Summing all labels removes the rotation. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Wheel

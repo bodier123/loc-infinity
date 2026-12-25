@@ -1,8 +1,10 @@
-import Merge.Angular.Variation
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic.FinCases
+module
+
+public import Merge.Angular.Variation
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FinCases
 
 /-!
 Seven real values suffice for the chosen test. The weight at zero is
@@ -10,7 +12,7 @@ negative. Multiplication by x and rescaling produce a true probability.
 The variance, including the centering term, is computed exactly.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real
 namespace Werner.Merge.Lending.Angular
 

@@ -1,13 +1,15 @@
-import Werner.Transfer
-import Mathlib.Analysis.NormedSpace.HahnBanach.Separation
-import Mathlib.Analysis.Convex.Topology
+module
+
+public import Werner.Transfer
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.Topology
 
 /-!
 Finite Bell locality as membership in the convex hull of full deterministic
 tables. No table law is fixed in advance. Separation uses arbitrary real
 scores, with the question weights absorbed into the scores.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner
 

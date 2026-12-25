@@ -1,11 +1,13 @@
-import Merge.Sphere.Factor
+module
+
+public import Merge.Sphere.Factor
 
 /-!
 Unconditional locality at arbitrary total length for adaptive measurements
 on fresh blocks of at most thirty sites. The sphere prior is the same
 for every tree, including trees which split the sites differently.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Sphere

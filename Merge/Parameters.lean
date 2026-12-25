@@ -1,8 +1,10 @@
-import Merge.State
+module
+
+public import Merge.State
 /-! Scalar reconciliation with NPT Werner states and collective Bell
 tests, pp. 1 and 10. This does not prove the analytic realignment or
 dimension-transfer theorems. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Merge.Archive
 
 def negSwap (d t : ℝ) := (d*t-1)/(d-t)

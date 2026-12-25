@@ -1,5 +1,7 @@
-import Merge.Damped
-import Mathlib.Data.Fintype.Pigeonhole
+module
+
+public import Merge.Damped
+public import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
 An all-length class of local experiments. At a site we may identify any two
@@ -8,7 +10,7 @@ of an effect may make a different choice. The seven-letter correlation matrix
 has diagonal 1, off-diagonal −3/20 and eigenvalues 23/20 and 1/10.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Lending.Damped

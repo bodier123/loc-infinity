@@ -1,8 +1,10 @@
-import Werner.Transfer
+module
+
+public import Werner.Transfer
 
 /-! A signed product is negative only if a negative factor has positive
 complement. This argument takes place in a *single* correlated law. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner
 

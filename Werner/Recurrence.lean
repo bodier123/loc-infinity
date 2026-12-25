@@ -1,15 +1,17 @@
-import Mathlib.Tactic.LinearCombination
-import Werner.Arithmetic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Tactic.LinearCombination
+public import Werner.Arithmetic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-! From integer certificates to the *real* coefficients of the one-site transfer. -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner
 
 def tau : ℝ := 3/625

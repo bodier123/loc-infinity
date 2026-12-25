@@ -1,8 +1,10 @@
-import Werner.Amplification
+module
+
+public import Werner.Amplification
 
 /-! No *uniformity in the fixed cap* is needed. A separate asymptotic
 estimate for each fixed block works by choosing that block before repeating. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner
 
 def AtFixedCap (games : Games) (b : ℕ) : Prop :=

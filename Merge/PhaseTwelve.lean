@@ -1,8 +1,10 @@
-import Merge.FixedCut
+module
+
+public import Merge.FixedCut
 
 /-! With the cut and all coordinate phases fixed, this physical probe
 has strictly negative phase sum from twelve copies on. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Probe

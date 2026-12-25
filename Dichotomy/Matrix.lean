@@ -1,8 +1,10 @@
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Linarith
 /-! Concrete complex matrix inequalities for the fixed scalar bank. -/
-noncomputable section
+@[expose] public noncomputable section
 open Matrix Finset
 open scoped Matrix ComplexOrder
 namespace Dichotomy.Mat

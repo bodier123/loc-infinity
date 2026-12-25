@@ -1,5 +1,7 @@
-import Merge.Angular.Bins
-import Merge.ProbeTotals
+module
+
+public import Merge.Angular.Bins
+public import Merge.ProbeTotals
 
 /-!
 The seven bins are the full signed marginal, not a conditioning on flat sites.
@@ -8,7 +10,7 @@ then give one such sum on three cuts and three such sums on the other four.
 The ordered coordinate pairs give an additional mass at 1.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Angular

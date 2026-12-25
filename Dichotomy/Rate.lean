@@ -1,6 +1,8 @@
-import Dichotomy.Amplify
+module
+
+public import Dichotomy.Amplify
 /-! Finite bound uniform over centered thresholds, with a logarithmic prefix. -/
-noncomputable section
+@[expose] public noncomputable section
 open Real Filter Topology
 namespace Dichotomy.Game
 variable {L : Law} (G : Game L)

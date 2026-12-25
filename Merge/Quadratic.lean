@@ -1,9 +1,11 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-! A shared three-variable quadratic test for the dodecagon and the sphere. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Merge.Lending.Twelve
 
 def form (A B C D E F a b t : ℝ) :=

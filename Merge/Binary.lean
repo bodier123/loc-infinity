@@ -1,10 +1,12 @@
-import Merge.Affinity
-import Merge.Rows
+module
+
+public import Merge.Affinity
+public import Merge.Rows
 
 /-! A finite test on N binary results. Even if an answer is chosen after
 seeing every hidden input, the majorant for acceptance is independent of
 that answer. Only one one-block list is needed. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge
 namespace Binary

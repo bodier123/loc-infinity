@@ -1,8 +1,10 @@
-import Merge.TwelfthRoots
+module
+
+public import Merge.TwelfthRoots
 
 /-! The two coordinates of the probe and their moments under the
 entire prior, including the extra diagonal atoms. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Probe

@@ -1,12 +1,14 @@
-import Werner.Bell
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Werner.Bell
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 Asymptotic bookkeeping, with every physical and repetition hypothesis visible.
 The unbounded-cap theorem needs only arbitrarily late large caps if a block
 experiment can be repeated and the unused systems can be ignored.
 -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner
 
 /-- One-sided little-o bound for a log cost in natural units. -/

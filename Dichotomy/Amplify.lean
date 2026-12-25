@@ -1,6 +1,8 @@
-import Dichotomy.Game
+module
+
+public import Dichotomy.Game
 /-! Explicit two-outcome amplification with no threshold theorem as input. -/
-noncomputable section
+@[expose] public noncomputable section
 open Real Filter Topology
 namespace Dichotomy.Game
 variable {L : Law} (G : Game L)

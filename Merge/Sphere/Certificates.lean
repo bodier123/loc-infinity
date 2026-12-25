@@ -1,9 +1,13 @@
-import Merge.Sphere.Numbers
-import Mathlib.Tactic.FinCases
+module
+
+public import Merge.Sphere.Numbers
+public import Mathlib.Tactic.FinCases
 
 /-! The stabilizer calculation is unnecessary. Signed coordinate
 permutations put the first zero at vertex 0. Check every choice of the
 other two in increasing order. These reductions run in the kernel. -/
+
+@[expose] public section
 
 namespace Werner.Merge.Sphere
 

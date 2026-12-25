@@ -1,12 +1,14 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-! Positivity of a signed sum of distances can be checked at its
 knots and at infinity. This reduces the dodecagon estimate twice. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Lending.Twelve
 

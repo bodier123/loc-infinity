@@ -1,8 +1,10 @@
-import Merge.PhaseBase
+module
+
+public import Merge.PhaseBase
 
 /-! Freeze all coordinates but one. Arbitrary joint effects on the full
 word space give affine functions of that single phase. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate ComplexOrder
 namespace Werner.Merge.Lending

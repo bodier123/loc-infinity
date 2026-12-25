@@ -1,10 +1,12 @@
-import Werner.GameCost
+module
+
+public import Werner.GameCost
 
 /-!
 Page 5. All comparisons are at the score level. Inputs are a common law
 and bounds on the individual terms, with no joint optimizer assumed.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Swap
 

@@ -1,6 +1,8 @@
-import Dichotomy.Rate
+module
+
+public import Dichotomy.Rate
 /-! The dichotomy at zero, and the uniform rate below exponent 1/2. -/
-noncomputable section
+@[expose] public noncomputable section
 open Real Filter Topology
 namespace Dichotomy.Game
 variable {L : Law} (G : Game L)

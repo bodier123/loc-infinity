@@ -1,6 +1,8 @@
-import Merge.Moments
+module
+
+public import Merge.Moments
 /-! Explicit frames with finite, setting-independent priors. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Six
 

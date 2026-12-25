@@ -1,7 +1,9 @@
-import Merge.PhaseBase
+module
+
+public import Merge.PhaseBase
 
 /-! Exact entrywise verification of the new signed representation. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending

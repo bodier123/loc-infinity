@@ -1,9 +1,11 @@
-import Merge.Sphere.Mesh
+module
+
+public import Merge.Sphere.Mesh
 
 /-! A sign change followed by a coordinate permutation moves any vertex to 0
 in the index set and preserves all dot products. -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Merge.Sphere
 
 def move {R : Type} [Neg R] (i : Index) (u : V R) : V R :=

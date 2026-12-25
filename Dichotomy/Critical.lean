@@ -1,6 +1,8 @@
-import Dichotomy.Flat
+module
+
+public import Dichotomy.Flat
 /-! Equivalence at the one fixed critical budget. -/
-noncomputable section
+@[expose] public noncomputable section
 open Filter Topology Real
 namespace Dichotomy.Game
 variable {L : Law} (G : Game L)

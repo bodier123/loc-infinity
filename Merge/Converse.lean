@@ -1,10 +1,12 @@
-import Merge.Union
+module
+
+public import Merge.Union
 
 /-! Converse. If there are ordinary samples realizing product moments,
 one exact dual row yields a positive signed-test certificate with weight
 one. This needs no inverse theorem for measures. Optimize one binary list
 at a time by interpolating the smallest and largest hidden scores. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset MeasureTheory Filter
 namespace Werner.Merge
 open Binary

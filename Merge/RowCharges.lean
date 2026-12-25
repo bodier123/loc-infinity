@@ -1,10 +1,12 @@
-import Merge.RowWave
-import Merge.JointCharges
+module
+
+public import Merge.RowWave
+public import Merge.JointCharges
 
 /-! Equal masks allow the normalized estimate of RowWave. For unequal
 parents there are at least two mismatches in either child, so a half
 charge to the parent is enough. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Lending

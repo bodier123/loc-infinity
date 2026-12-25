@@ -1,9 +1,11 @@
-import Merge.Sphere.Rotations
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import Merge.Sphere.Rotations
+public import Mathlib.Data.Fintype.Powerset
 
 /-! Reduction of arbitrary affine tests to the checked planes. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Sphere
 

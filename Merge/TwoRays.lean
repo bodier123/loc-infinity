@@ -1,8 +1,10 @@
-import Merge.PhaseSlice
+module
+
+public import Merge.PhaseSlice
 
 /-! Two identities used by the phase, damped and sphere priors.
 No assumption of positivity is made about the one-site Alice kernel. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge
 open Lending (Mask Vec pr)

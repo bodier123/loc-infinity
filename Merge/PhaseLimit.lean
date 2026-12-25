@@ -1,11 +1,13 @@
-import Merge.Charges
+module
+
+public import Merge.Charges
 
 /-!
 What can follow from scalar comparisons alone? A common two-valued
 table shows the limitations of the single-flip, joint and row estimates.
 The tables have no asserted realization by physical effects.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Lending
 variable {n : ℕ}

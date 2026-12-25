@@ -1,4 +1,6 @@
-import Werner.Partitions
+module
+
+public import Werner.Partitions
 
 /-!
 Two forms of sign control. A one-sided estimate can have different
@@ -6,7 +8,7 @@ costs on the two factors. An opposite-sign estimate already concerns
 their product. Convert both to ratios of negative and positive mass
 so disjoint groups can be combined by crossing_rates.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner
 variable {Ω I : Type} [TopologicalSpace Ω] [Fintype I] [DecidableEq I]

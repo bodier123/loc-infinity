@@ -1,4 +1,6 @@
-import Merge
+module
+
+public import Merge
 
 /-!
 **Lean.** The candidate W is entangled. Arbitrary finite joint POVMs are
@@ -12,6 +14,8 @@ paper/haar.tex and Merge/Haar.lean.
 
 **Open.** Does the same state remain local at every length?
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ComplexOrder

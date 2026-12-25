@@ -1,11 +1,13 @@
-import Merge.PhaseLaw
-import Merge.PhaseLimit
-import Merge.State
-import Merge.Repair
+module
+
+public import Merge.PhaseLaw
+public import Merge.PhaseLimit
+public import Merge.State
+public import Merge.Repair
 
 /-! The same scalar rule proves Bell locality through five copies.
 All effects may act on the entire word space of their laboratory. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Lending

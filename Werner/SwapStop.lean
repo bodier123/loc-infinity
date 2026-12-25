@@ -1,12 +1,14 @@
-import Werner.SwapMenu
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import Werner.SwapMenu
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 A first-failure argument with a signed density. The bounds at time k are
 only for its projection onto that prefix. The density itself may have huge
 absolute mass. The proof does not apply a union bound to a signed measure.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset MeasureTheory
 namespace Werner.Swap
 

@@ -1,7 +1,9 @@
-import Merge.Balance
+module
+
+public import Merge.Balance
 /-! All finite POVMs on both sides at one copy. The response below
 uses one prior for all settings and one probability row per Alice POVM. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Six
 variable {A : Type} [Fintype A] (M : POVM 1 A)

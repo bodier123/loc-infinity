@@ -1,5 +1,7 @@
-import Merge.Normalize
-import Merge.Lending
+module
+
+public import Merge.Normalize
+public import Merge.Lending
 
 /-!
 Every list of allowed scores has the same pair differences as the
@@ -7,7 +9,7 @@ probabilities of a single Bob POVM up to a common positive factor.
 The signed total is homogeneous in those differences. Consequently
 a negative pooled sum survives the restriction to unit reward for a match.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder Matrix
 namespace Werner.Merge

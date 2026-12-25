@@ -1,11 +1,13 @@
-import Merge.Angular.Variation
-import Mathlib.Data.Real.Archimedean
+module
+
+public import Merge.Angular.Variation
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-! A qualitative form of the finite product obstruction. A single
 negative level of the score is enough if it is exposed by x = 0 and
 every other level has a positive weight. The tilt is constructed here. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Lending.Angular
 variable {S : Type} [Fintype S]

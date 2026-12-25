@@ -1,10 +1,12 @@
-import Merge.Schedule725
-import Merge.Repair
+module
+
+public import Merge.Schedule725
+public import Merge.Repair
 
 /-! The 725 schedule acts on opposite-sign pairs, independently of the
 older 231 reserve schedule. A Slice records the two orders of integration
 used on p. 6 of Correcting Werner probabilities. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge
 open WernerAudit725 (error passes schedule725 update)

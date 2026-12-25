@@ -1,11 +1,13 @@
-import Werner.Bell
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import Werner.Bell
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-! Complex-valued matrices, POVMs and a normalized shared ray law.
 Only the single-site two-design moments and a product identity are inputs.
 The signed representation of W^n follows by a calculation, not an axiom. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate ComplexOrder
 namespace Werner

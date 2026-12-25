@@ -1,7 +1,9 @@
-import Merge.Design
+module
+
+public import Merge.Design
 /-! Coordinate phase averaging kills all unmatched moments. The resulting
 finite prior is common to all measurements. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Six

@@ -1,9 +1,11 @@
-import Werner.SwapRay
+module
+
+public import Werner.SwapRay
 
 /-! A one-draw Hoeffding bound from elementary exponential inequalities.
 The discrete neighboring-moment ratio avoids differentiating an integral.
 Only the positive parameter direction is needed for the two prefix tests. -/
-noncomputable section
+@[expose] public noncomputable section
 open MeasureTheory Real
 namespace Werner.Swap
 

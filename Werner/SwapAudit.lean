@@ -1,4 +1,6 @@
-import Werner.SwapLimit
+module
+
+public import Werner.SwapLimit
 
 /-!
 What do the abstract stopping and approximation hypotheses require?
@@ -7,7 +9,7 @@ Constant data on a singleton attain the scalar bounds. In particular
 These converses audit the scope of the interfaces. They do not supply a
 bound for a sequence coming from the physical swap game.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset MeasureTheory
 namespace Werner.Swap
 

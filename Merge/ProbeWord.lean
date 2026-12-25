@@ -1,8 +1,10 @@
-import Merge.ProbeSite
+module
+
+public import Merge.ProbeSite
 
 /-! Evaluate the two signed responses and Bob's score difference
 on the full product space. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Probe

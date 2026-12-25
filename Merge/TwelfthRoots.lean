@@ -1,8 +1,10 @@
-import Merge.PhaseTwelve
+module
+
+public import Merge.PhaseTwelve
 
 /-! On twelfth roots, two scalar functions have degree-four formulas
 after averaging over a quarter turn. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Probe

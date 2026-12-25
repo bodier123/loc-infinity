@@ -1,10 +1,12 @@
-import Merge.Angular.Operators
-import Merge.Completion
+module
+
+public import Merge.Angular.Operators
+public import Merge.Completion
 
 /-! The angular example uses letters 0 and 1 in its off-diagonal entries.
 The common completion gives the explicit product response for this example. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Angular

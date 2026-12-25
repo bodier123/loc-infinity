@@ -1,10 +1,12 @@
-import Merge.Angular.Operators
+module
+
+public import Merge.Angular.Operators
 
 /-! Independent one-site measurements can be coarse-grained to the event
 that every site answered true. These lemmas use an arbitrary finite seed
 type, so they also apply to the older Frame construction. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Lending.Angular

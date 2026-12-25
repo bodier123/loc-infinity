@@ -1,5 +1,7 @@
-import Dichotomy.Product
-import Dichotomy.Qubit
-import Dichotomy.BellEdge
-import Dichotomy.Diagnostic
-import Dichotomy.Examples
+module
+
+public import Dichotomy.Product
+public import Dichotomy.Qubit
+public import Dichotomy.BellEdge
+public import Dichotomy.Diagnostic
+public import Dichotomy.Examples

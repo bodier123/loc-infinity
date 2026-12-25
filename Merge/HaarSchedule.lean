@@ -1,4 +1,6 @@
-import Merge.Schedule725
+module
+
+public import Merge.Schedule725
 
 /-!
 Exact scalar part of the independent Haar comparison. The rows are also
@@ -40,7 +42,7 @@ set_option maxHeartbeats 22000000 in
 theorem scheduleChecked : ErrorSchedule.checkFrom rows 41452 41453 1024 0 ⟨0,1⟩ = true :=
   by decide +kernel
 
-noncomputable section
+@[expose] public noncomputable section
 
 abbrev error := ErrorSchedule.error rows
 

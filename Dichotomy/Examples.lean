@@ -1,5 +1,7 @@
-import Dichotomy.Controls
-noncomputable section
+module
+
+public import Dichotomy.Controls
+@[expose] public noncomputable section
 open Real Finset Topology Filter
 namespace Dichotomy.Controls
 

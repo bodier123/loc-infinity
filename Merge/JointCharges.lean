@@ -1,10 +1,12 @@
-import Merge.TwelvePool
-import Merge.Lending
+module
+
+public import Merge.TwelvePool
+public import Merge.Lending
 
 /-! A negative term must have a mismatch between the two masks.
 For each site, combine the costs of the 10 and 01 children of a 00
 parent. If several sites differ, two half charges suffice. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Lending
 variable {n : ℕ}

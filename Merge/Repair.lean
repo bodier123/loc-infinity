@@ -1,9 +1,11 @@
-import Merge.Rows
+module
+
+public import Merge.Rows
 
 /-! The whole-row inequality of Correcting Werner probabilities, pp. 2–3.
 The absolute comparison is required only AFTER summing ordered pairs.
 Clipping and its error are handled pointwise with signed entries and ties. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge
 variable {Ω A : Type} [TopologicalSpace Ω] [Fintype A] [Nonempty A]

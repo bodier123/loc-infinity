@@ -1,8 +1,10 @@
-import Merge.WordPhases
+module
+
+public import Merge.WordPhases
 
 /-! Exact full sum. No pair or seed is discarded. This calculation uses
 one joint POVM with 12 · 8^n outcomes and one allowed score per outcome. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Lending.Wheel
 open Probe (active scale R G)

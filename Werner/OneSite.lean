@@ -1,5 +1,7 @@
-import Werner.Integration
-import Werner.Tail
+module
+
+public import Werner.Integration
+public import Werner.Tail
 
 /-!
 Normalized positive-mean case of the one-site comparison. This module
@@ -7,7 +9,7 @@ connects the cap polynomial and the integrated reserve to Comparison.
 Concentration, geometry and the small-cap input are deliberately fields,
 not global constants or assertions of existence.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open MeasureTheory
 namespace Werner.Orthogonal
 

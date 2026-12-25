@@ -1,9 +1,11 @@
-import Merge.Dial
+module
+
+public import Merge.Dial
 
 /-! Pair each word with the word obtained by flipping the low bit at
 every position. We keep both orders of each pair and all twelve phases.
 The factor 1/24 pays for both conventions and normalizes the POVM. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Lending.Wheel

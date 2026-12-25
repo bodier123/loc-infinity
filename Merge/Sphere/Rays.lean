@@ -1,12 +1,14 @@
-import Merge.Sphere.Amplitudes
-import Merge.PhaseMoments
-import Mathlib.Data.Fintype.Perm
+module
+
+public import Merge.Sphere.Amplitudes
+public import Merge.PhaseMoments
+public import Mathlib.Data.Fintype.Perm
 
 /-! The two qubit amplitudes occupy disjoint triples in the eight-letter
 alphabet. A common permutation and fourth-root noise act on both rays.
 The pure state at the opposite Bloch vector is the positive Alice ray. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Sphere

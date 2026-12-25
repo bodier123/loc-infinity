@@ -1,9 +1,11 @@
-import Werner.Amplification
+module
+
+public import Werner.Amplification
 
 /-! A game-level route to the cost bound. A single scalar square gives
 q² ≤ cK from a second moment K for every Alice row. This avoids dividing by
 any simulated event probability and handles classical value zero. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner
 

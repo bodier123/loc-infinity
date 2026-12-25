@@ -1,10 +1,12 @@
-import Merge.Angular.Positive
+module
+
+public import Merge.Angular.Positive
 
 /-! A binary obstruction to the pooled inequality for the actual Lending prior.
 It uses the product projection of a *single* two-coordinate vector. This
 differs from the two-word projection in Probe. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Lending.Angular
 variable {n : ℕ}

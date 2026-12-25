@@ -1,6 +1,8 @@
-import Werner.Quantum
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Werner.Quantum
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 A finite protocol on unused copies. Each node chooses any subset, makes
@@ -9,7 +11,7 @@ on the complement according to the outcome. The type is indexed by its
 actual POVM on the entire input. The choice of subset and the outcome
 alphabet can change at every node.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder
 namespace Werner.Merge.Fresh

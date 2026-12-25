@@ -1,8 +1,10 @@
-import Merge.PhaseProbe
+module
+
+public import Merge.PhaseProbe
 
 /-! Conditional responses on a single fixed choice of cut and coordinate
 phases. This is only one part of the mixture reproducing W. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Probe

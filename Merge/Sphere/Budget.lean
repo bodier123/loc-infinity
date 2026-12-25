@@ -1,12 +1,14 @@
-import Merge.Charges
-import Mathlib.Tactic.FinCases
+module
+
+public import Merge.Charges
+public import Mathlib.Tactic.FinCases
 
 /-! The loss from one mismatch can also be charged to configurations
 with two mismatches. There is enough slack to
 retain a uniform part of the absolute mass through thirty copies.
 All coefficients are shared except the first forward charge. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Sphere
 open Lending (Mask toggle at_toggle away_toggle)

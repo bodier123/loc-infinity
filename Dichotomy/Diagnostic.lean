@@ -1,7 +1,9 @@
-import Dichotomy.Critical
+module
+
+public import Dichotomy.Critical
 /-! Turn a finite lower certificate for the frozen score into a bound on
 every normalized one-block separator. -/
-noncomputable section
+@[expose] public noncomputable section
 open Filter Topology Real
 namespace Dichotomy.Game
 variable {L : Law} (G : Game L)

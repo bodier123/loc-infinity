@@ -1,4 +1,6 @@
-import Merge.Finite
+module
+
+public import Merge.Finite
 
 /-! Exact strength of Replay at positive lengths within the schedule.
 Slice stores equalities of means and a pointwise inequality. Nothing
@@ -6,7 +8,7 @@ in its type requires a physical origin for those means. Singleton
 slices therefore witness the converse of Replay.compare. The actual
 inequality for the physical integrals is still required. -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Merge
 open WernerAudit725 (error)
 

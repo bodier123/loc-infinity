@@ -1,11 +1,13 @@
-import Merge.Sphere
-import Merge.Fresh
-import Werner.Adaptive
+module
+
+public import Merge.Sphere
+public import Merge.Fresh
+public import Werner.Adaptive
 
 /-! Split the sphere prior along any choice of fresh sites. A joint Bob
 test restricted in either set of variables is still a matrix test on the
 other set. No restriction is placed on the matrix. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Sphere

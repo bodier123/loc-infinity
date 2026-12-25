@@ -1,8 +1,10 @@
-import Merge.Rows
+module
+
+public import Merge.Rows
 /-! Why the uniform 72-ray proposal cannot itself solve the common-row
 condition. We assume the equal weights and the defining unbiased
 overlaps with one of the nine bases. No classification is used. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder
 namespace Werner.Merge

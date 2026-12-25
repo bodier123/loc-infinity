@@ -1,12 +1,14 @@
-import Werner.Combine
-import Merge.HaarSchedule
+module
+
+public import Werner.Combine
+public import Merge.HaarSchedule
 
 /-!
 An example combining both schedules. The analytic hypotheses are stated
 in terms of the actual signed functions. The application to physical
 measurements and the disintegration of their common law are on paper.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Grouped
 variable {Ω I : Type} [TopologicalSpace Ω] [Fintype I]

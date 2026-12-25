@@ -1,7 +1,9 @@
-import Dichotomy.Controls
-import Mathlib.Tactic.FinCases
+module
+
+public import Dichotomy.Controls
+public import Mathlib.Tactic.FinCases
 /-! Reduction on one qubit is a unitary conjugate of transpose. -/
-noncomputable section
+@[expose] public noncomputable section
 open Matrix Filter Topology
 open scoped ComplexOrder
 namespace Dichotomy.Qubit

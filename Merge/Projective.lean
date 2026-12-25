@@ -1,6 +1,8 @@
-import Merge.WheelRow
-import Merge.Concavity
-import Merge.Matching
+module
+
+public import Merge.WheelRow
+public import Merge.Concavity
+public import Merge.Matching
 
 /-!
 The redundant measurement on words and phases is a recorded uniform
@@ -8,7 +10,7 @@ mixture of twelve projective measurements. At least one component has a
 pooled value no larger than the mixture. This argument does not give a
 negative Bell value for any of the components.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Lending.Wheel

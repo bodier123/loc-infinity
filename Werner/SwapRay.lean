@@ -1,10 +1,12 @@
-import Werner.SwapUniform
+module
+
+public import Werner.SwapUniform
 
 /-! Linear identities in the two-ray proof. The beta integral is not
 assumed implicitly: the conditional first moment (dP + I)/(d+8) is
 inserted in each computation. Also includes the scalar comparison for
 the absolute pair moment and the algebra behind the two martingales. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Swap
 

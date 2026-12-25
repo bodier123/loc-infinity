@@ -1,8 +1,10 @@
-import Merge.OneCopy
+module
+
+public import Merge.OneCopy
 
 /-! A local estimate on a phase circle.  Products of two affine tests
 have no alternating component on the regular hexagon. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending

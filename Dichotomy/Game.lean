@@ -1,4 +1,6 @@
-import Dichotomy.Half
+module
+
+public import Dichotomy.Half
 
 /-!
 A test formulation of the score. Variables in the supremum are an entire
@@ -11,7 +13,7 @@ scores. H and B are upper envelopes for the two alternatives. The structure
 records the physical input to the Lean theorem, not conclusions about limits.
 See the companion note for the dictionary for quantum measurements.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Real Filter Topology
 namespace Dichotomy
 

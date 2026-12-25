@@ -1,9 +1,11 @@
-import Merge.Rows
+module
+
+public import Merge.Rows
 
 /-! Finite complex projective design. An ordered pair selects either a
 flat vector on eight coordinates or a flat vector on two coordinates.
 The two halves of its support each carry half the squared mass. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real
 open scoped ComplexConjugate
 namespace Werner.Merge.Six

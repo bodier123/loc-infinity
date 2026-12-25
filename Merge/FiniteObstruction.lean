@@ -1,7 +1,9 @@
-import Merge.Angular.Exposed
-import Merge.Angular.Products
-import Merge.HeavyAtom
-import Merge.Normalize
+module
+
+public import Merge.Angular.Exposed
+public import Merge.Angular.Products
+public import Merge.HeavyAtom
+public import Merge.Normalize
 
 /-!
 The older frame construction uses K = (26 I − 27 Q)/181. With any
@@ -11,7 +13,7 @@ a small coin so that only the rays exactly aligned with a chosen ray
 contribute negatively. No lower bound on the atom weights is needed.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.FiniteObstruction

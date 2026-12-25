@@ -1,4 +1,6 @@
-import Werner.OneSite
+module
+
+public import Werner.OneSite
 
 /-!
 The measurable assembly step. The one-site witness is homogeneous in
@@ -6,7 +8,7 @@ the weight. For nonpositive trace its reserve and positive mean can both
 be zero. Integration needs just three integrable auxiliary functions,
 with no measurability requirement on the proof objects.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open MeasureTheory
 namespace Werner
 

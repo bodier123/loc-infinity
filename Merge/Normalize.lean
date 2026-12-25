@@ -1,10 +1,12 @@
-import Merge.Rows
-import Dichotomy.Matrix
+module
+
+public import Merge.Rows
+public import Dichotomy.Matrix
 
 /-! The support test in Rows can be reduced to genuine effects with an
 interior binary gap. The normalizing constant is chosen after fixing the
 one-block list and before choosing the number of repetitions. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexConjugate ComplexOrder Matrix
 namespace Werner.Merge

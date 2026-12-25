@@ -1,8 +1,10 @@
-import Merge.Completion
-import Merge.FullPool
+module
+
+public import Merge.Completion
+public import Merge.FullPool
 
 /-! The wheel and the angular obstruction share one positive response rule. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Lending.Wheel

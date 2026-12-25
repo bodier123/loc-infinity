@@ -1,12 +1,14 @@
-import Werner.Transfer
-import Mathlib.Algebra.Order.Ring.Pow
+module
+
+public import Werner.Transfer
+public import Mathlib.Algebra.Order.Ring.Pow
 
 /-!
 Deterministic scalar estimates on pp. 15-16. Inputs are real numbers.
 The geometric input (4) from integration over the orthogonal sphere is
 explicit here. The bounds below are pointwise, before averaging over z.
 -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Orthogonal
 
 def d : ℝ := 8/189

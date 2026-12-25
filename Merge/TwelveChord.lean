@@ -1,11 +1,13 @@
-import Merge.AbsKnots
-import Merge.Dial
-import Merge.TwelveForms
+module
+
+public import Merge.AbsKnots
+public import Merge.Dial
+public import Merge.TwelveForms
 
 /-! First reduction to knots. An affine wave vanishing at 1 is a
 linear combination of 1 - cos θ and sin θ. Its possible second zeros
 give exactly the chord certificates of TwelveForms. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Twelve

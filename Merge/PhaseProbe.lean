@@ -1,8 +1,10 @@
-import Merge.Lending
+module
+
+public import Merge.Lending
 
 /-! A genuine three-outcome measurement for testing the cost of
 conditioning on a single cut and fixed coordinate phases. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Lending.Probe

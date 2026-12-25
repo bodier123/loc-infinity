@@ -1,10 +1,12 @@
-import Merge.CutSum
-import Merge.TwelveWave
+module
+
+public import Merge.CutSum
+public import Merge.TwelveWave
 
 /-! An improvement available only for the full sum. All effects in a
 single POVM give a balanced family of first harmonics. Across every cut
 of its labels the additional signed kernel has nonnegative total. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Twelve

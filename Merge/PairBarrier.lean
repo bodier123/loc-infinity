@@ -1,8 +1,10 @@
-import Merge.ProbeTotals
+module
+
+public import Merge.ProbeTotals
 
 /-! An obstruction in the full prior. It defeats the sufficient
 pairwise criterion for this representation. It is not a Bell violation. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Lending.Probe

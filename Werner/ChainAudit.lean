@@ -1,11 +1,13 @@
-import Werner.Transfer
+module
+
+public import Werner.Transfer
 
 /-! At the scheduled lengths, the abstract comparison chain on
 nonnegative masses has exactly the strength of its final scalar bound.
 The converse below uses freely chosen intermediate masses. It gives
 no estimate on the final integrals in WeightedPairs. -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner
 
 private theorem invert_move {a b Kp Kn : ℝ} {l : ℕ} (m : Move a b l)

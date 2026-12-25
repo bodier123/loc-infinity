@@ -1,9 +1,11 @@
-import Werner.SwapLimit
+module
+
+public import Werner.SwapLimit
 /-! The audit, pp. 11–12. A finite coupling gives two complete Alice
 tables against the same Bob table on every draw. The classical gain
 offsets the row error from the prefix estimate. No assertion of
 optimality of this coupling, nor an existence claim about good tables. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge
 variable {X Y A B I Ω : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]

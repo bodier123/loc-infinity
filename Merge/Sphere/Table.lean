@@ -1,12 +1,14 @@
-import Merge.Sphere.Rays
-import Merge.Sphere.Budget
-import Merge.PhaseSlice
+module
+
+public import Merge.Sphere.Rays
+public import Merge.Sphere.Budget
+public import Merge.PhaseSlice
 
 /-! A joint measurement still depends affinely on one Bloch vector
 when the other sites are frozen. Flipping a bit negates this vector.
 The table can be unnormalized since the prior is uniform. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Sphere

@@ -1,7 +1,9 @@
-import Merge.Frame
-import Dichotomy.Matrix
+module
+
+public import Merge.Frame
+public import Dichotomy.Matrix
 /-! Pair averages of arbitrary matrix tests on the six rays. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexConjugate ComplexOrder Matrix
 namespace Werner.Merge.Six

@@ -1,11 +1,13 @@
-import Werner.SwapUniform
+module
+
+public import Werner.SwapUniform
 
 /-!
 A quantitative route from approximate rows at arbitrarily late sizes to a
 fixed positive state parameter. The reduction identifying the game limit
 and the near-minimizer approximation remain explicit assumptions.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Swap
 

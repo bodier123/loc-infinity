@@ -1,11 +1,13 @@
-import Merge.Angular
-import Merge.Matching
+module
+
+public import Merge.Angular
+public import Merge.Matching
 
 /-! Both lists in the obstruction can be obtained from actual binary
 measurements. Bob uses a positive rescaling and a common shift. This is
 still a test of the signed criterion, without a Bell-inequality claim. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Lending.Angular

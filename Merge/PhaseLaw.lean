@@ -1,10 +1,12 @@
-import Merge.TwoRays
-import Merge.PhaseMoments
-import Merge.PhasePool
+module
+
+public import Merge.TwoRays
+public import Merge.PhaseMoments
+public import Merge.PhasePool
 
 /-! A finite signed representation for every tensor power of W.
 The second laboratory uses ordinary product rays throughout. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Lending

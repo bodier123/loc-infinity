@@ -1,4 +1,6 @@
-import Merge.ErrorSchedule
+module
+
+public import Merge.ErrorSchedule
 
 /-!
 Independent scalar replay for the addendum to Correcting Werner probabilities.
@@ -45,7 +47,7 @@ set_option maxHeartbeats 16000000 in
 theorem scheduleChecked : ErrorSchedule.checkFrom rows 44898 44899 725 0 ⟨0,1⟩ = true :=
   by decide +kernel
 
-noncomputable section
+@[expose] public noncomputable section
 
 def update (r : Stage) (e : ℝ) :=
   (1 + (r.rate : ℝ)/10000)*e + (r.fee : ℝ)/10000000000000

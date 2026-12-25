@@ -1,14 +1,16 @@
-import Merge.AbsKnots
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Nat.Find
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Merge.AbsKnots
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Tactic.FieldSimp
 
 /-! For a linear space of functions on a finite set, a signed weighted
 sum of absolute values is nonnegative if it is so on the functions with
 minimal nonempty support. The argument splits a putative counterexample
 into two shorter ones without cancellation at any coordinate. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Sphere
 variable {ι : Type} [Fintype ι]

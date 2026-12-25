@@ -1,7 +1,9 @@
-import Merge.Orbit
+module
+
+public import Merge.Orbit
 /-! A nonnegative response is obtained by changing only the three
 pair midpoints for each outcome. The half-differences stay fixed. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Six

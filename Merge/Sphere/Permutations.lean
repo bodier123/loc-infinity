@@ -1,9 +1,11 @@
-import Merge.Sphere.Rays
+module
+
+public import Merge.Sphere.Rays
 
 /-! Twirling the two indices over all permutations has one diagonal
 orbit and one orbit of ordered unequal pairs. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Sphere
 

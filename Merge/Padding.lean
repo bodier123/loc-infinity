@@ -1,10 +1,12 @@
-import Merge.Lending
+module
+
+public import Merge.Lending
 
 /-! Tensoring the two labs' effects and Bob's tests with an identity
 ignores the first site. The pooled and pairwise expressions and the
 observed behavior are unchanged. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder
 namespace Werner.Merge.Lending.Padding

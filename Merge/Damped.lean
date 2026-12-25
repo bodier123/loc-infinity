@@ -1,9 +1,11 @@
-import Merge.Lending
+module
+
+public import Merge.Lending
 
 /-! Replace the cut-dependent off-diagonal multiplier by its average.
 The result still reproduces every linear test on the same Bob prior.
 Positivity on partially specified matrices is proved in Completion. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Damped

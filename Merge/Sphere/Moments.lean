@@ -1,9 +1,11 @@
-import Merge.Sphere.Permutations
+module
+
+public import Merge.Sphere.Permutations
 
 /-! Before permutation, the two traces are one and the mixed trace
 is −1/181. The same-coordinate contribution depends only on z². -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Sphere

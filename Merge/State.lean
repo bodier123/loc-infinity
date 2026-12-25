@@ -1,10 +1,12 @@
-import Werner.Targets
-import Dichotomy.Matrix
+module
+
+public import Werner.Targets
+public import Dichotomy.Matrix
 
 /-! The eight-dimensional instance of the conjecture, on the actual matrix
 in Werner.Quantum. Separability means convex combinations of products of
 local density matrices. All tensor powers use the same word order as born. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Matrix
 open scoped ComplexOrder Matrix
 namespace Werner.Merge

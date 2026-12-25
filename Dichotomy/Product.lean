@@ -1,7 +1,9 @@
-import Dichotomy.Controls
+module
+
+public import Dichotomy.Controls
 /-! The eight-dimensional product row. Haar integration enters only
 through the ordinary first moment and the moment of the minimum rule. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Filter Topology
 namespace Dichotomy.Product
 abbrev J := Fin 8

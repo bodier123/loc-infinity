@@ -1,9 +1,11 @@
-import Merge.JointCost
-import Merge.PhasePool
+module
+
+public import Merge.JointCost
+public import Merge.PhasePool
 
 /-! Simultaneous comparison on the actual phase table.
 The same nonnegative x and y occur in both terms on the left. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Lending

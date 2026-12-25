@@ -1,8 +1,10 @@
-import Dichotomy.Reflection
+module
+
+public import Dichotomy.Reflection
 
 /-! At the mean, the CDF of any bounded, nonconstant finite iid sum tends to 1/2.
 This proof handles atoms and uses no distributional convergence assumptions. -/
-noncomputable section
+@[expose] public noncomputable section
 open Filter Topology Real
 namespace Dichotomy.Law
 variable (L : Law)

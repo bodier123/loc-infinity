@@ -1,9 +1,11 @@
-import Merge.Sphere.Moments
+module
+
+public import Merge.Sphere.Moments
 
 /-! Uniform independent sampling of a layout and a Bloch index exactly
 reproduces a single copy of the target matrix. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Sphere
 

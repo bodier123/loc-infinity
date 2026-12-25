@@ -1,10 +1,12 @@
-import Merge.PhaseLimit
-import Merge.Sphere.Budget
+module
+
+public import Merge.PhaseLimit
+public import Merge.Sphere.Budget
 
 /-! The two scalar comparisons suffice through 30. At every larger length
 they admit an abstract negative table, even with the forward constant
 strengthened to 6.18. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Sphere
 open Lending (Mask toggle)

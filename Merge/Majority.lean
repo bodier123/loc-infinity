@@ -1,11 +1,13 @@
-import Merge.Converse
-import Merge.State
+module
+
+public import Merge.Converse
+public import Merge.State
 
 /-! The decision can be fixed once for all measurements. Bring both
 scores equally close to 1/2 and mix every effect with a scalar coin.
 Every positive reciprocal pair of odds with win factor greater than
 one now accepts the very same paths, including ties. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real Filter
 open scoped ComplexOrder
 namespace Werner.Merge

@@ -1,8 +1,10 @@
-import Merge.PhaseSlice
+module
+
+public import Merge.PhaseSlice
 
 /-! Pass from a conditional six-phase inequality to the complete
 nonnegative table indexed by the two masks. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Lending

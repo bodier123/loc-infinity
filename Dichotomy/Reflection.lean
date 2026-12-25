@@ -1,6 +1,8 @@
-import Dichotomy.Interval
+module
+
+public import Dichotomy.Interval
 /-! A direct central limit calculation at zero by replacement with reflected increments. -/
-noncomputable section
+@[expose] public noncomputable section
 open Filter Topology Real
 namespace Dichotomy.Law
 variable (L : Law)

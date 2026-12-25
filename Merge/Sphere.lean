@@ -1,12 +1,14 @@
-import Merge.Sphere.Table
-import Merge.Sphere.Site
-import Merge.Lending
+module
+
+public import Merge.Sphere.Table
+public import Merge.Sphere.Site
+public import Merge.Lending
 
 /-! A second, independent finite representation of W. This follows the
 tensor expansion in PhaseLaw with a uniform prior and different rays
 and coefficients. The first signed criterion in Goal still uses Lending.law. -/
 
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexOrder ComplexConjugate
 namespace Werner.Merge.Sphere

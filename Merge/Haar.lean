@@ -1,11 +1,13 @@
-import Merge.HaarSchedule
-import Merge.ReplayAudit
-import Merge.Current
+module
+
+public import Merge.HaarSchedule
+public import Merge.ReplayAudit
+public import Merge.Current
 
 /-! The schedule is a theorem. The estimate for the physical Haar frame is
 an input here. Its proof, including the integer certificates, is in paper/haar.tex. -/
 
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Merge.Haar
 variable {n : ℕ} {Ω A : Type} [TopologicalSpace Ω] [Fintype A] [Nonempty A]
 

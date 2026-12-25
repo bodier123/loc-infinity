@@ -1,11 +1,13 @@
-import Werner.Recurrence
+module
+
+public import Werner.Recurrence
 
 /-!
 The scalar end of the rank-one obstruction on p. 20. The input inequality
 is explicit. The geometry that yields it is separate. Neither conclusion is
 a statement of nonlocality.
 -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Obstruction
 
 def err : ℝ := 450/7 * (26/27-1/15)^2 / (181*27^7)

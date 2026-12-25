@@ -1,9 +1,11 @@
-import Merge.TwelveChord
-import Merge.JointWave
+module
+
+public import Merge.TwelveChord
+public import Merge.JointWave
 
 /-! The second reduction to knots, followed by a two-dimensional
 identity. We use the same argument for a pair and for the normalized row. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset Real
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Twelve

@@ -1,10 +1,12 @@
-import Werner.Threshold
+module
+
+public import Werner.Threshold
 
 /-! The sign induction separates the two analytic inequalities from every
 subsequent algebraic and logical step. All numbers can be unnormalized.
 The variables P,N are the positive and negative masses after replacing a
 site. Kp,Kn are the original masses. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner
 

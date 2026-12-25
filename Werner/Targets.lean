@@ -1,12 +1,14 @@
-import Werner.Quantum
-import Werner.GameCost
-import Werner.ConstantCap
+module
+
+public import Werner.Quantum
+public import Werner.GameCost
+public import Werner.ConstantCap
 
 /-!
 Interfaces for further research. These are propositions to inhabit, not
 assertions that the remaining analysis has been mechanized.
 -/
-noncomputable section
+@[expose] public noncomputable section
 open scoped ComplexOrder
 namespace Werner
 

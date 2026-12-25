@@ -1,8 +1,10 @@
-import Merge.ProbeWord
+module
+
+public import Merge.ProbeWord
 
 /-! Product averages and a measure-preserving quarter turn in a
 single input coordinate. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Probe

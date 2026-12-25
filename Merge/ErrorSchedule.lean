@@ -1,9 +1,11 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-!
 The same affine error update occurs in the two ray comparisons.
@@ -39,7 +41,7 @@ def checkFrom : ℕ → ℕ → Fr → Bool
     decide (2*(advance (rows i) x).num < 100000000*(advance (rows i) x).den) &&
     checkFrom n (i+1) (advance (rows i) x)
 
-noncomputable section
+@[expose] public noncomputable section
 
 def value (x : Fr) : ℝ := x.num / (100000000 * (x.den : ℝ))
 

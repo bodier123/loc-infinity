@@ -1,9 +1,11 @@
-import Merge.Grouped
+module
+
+public import Merge.Grouped
 
 /-! A second way to pay for the factors that meet one block. The analytic
 spectral estimate and the bound on each negative event are paper inputs.
 Here we check the scalar loss, the union bound and two concrete budgets. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 namespace Werner.Merge.Neighbours
 

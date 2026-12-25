@@ -1,10 +1,12 @@
-import Merge.Binary
-import Werner.SwapBounds
+module
+
+public import Merge.Binary
+public import Werner.SwapBounds
 
 /-! A weighted version of the page 22 signed-row argument. The r's can
 depend on the test and need not be positive. The ambient probability
 space may include auxiliary randomness. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset MeasureTheory
 namespace Werner.Merge
 open Binary

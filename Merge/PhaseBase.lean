@@ -1,9 +1,11 @@
-import Merge.Hexagon
-import Merge.Charges
+module
+
+public import Merge.Hexagon
+public import Merge.Charges
 
 /-! Flat rays and seven cuts.  At a flat input the two Alice rays
 are antipodal in phase. On the extra diagonal atoms they coincide. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending

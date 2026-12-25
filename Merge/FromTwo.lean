@@ -1,10 +1,12 @@
-import Merge.Current
-import Merge.OneCopy
-import Merge.Samples
+module
+
+public import Merge.Current
+public import Merge.OneCopy
+public import Merge.Samples
 
 /-! The one-copy construction closes the first block of the merged
 program. The finite-frame obstruction below needs no supplied frame. -/
-noncomputable section
+@[expose] public noncomputable section
 namespace Werner.Merge
 
 theorem one_majority {A : Type} [Fintype A] [Nonempty A] (M : POVM 1 A) :

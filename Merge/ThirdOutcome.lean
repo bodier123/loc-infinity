@@ -1,8 +1,10 @@
-import Merge.PairBarrier
+module
+
+public import Merge.PairBarrier
 
 /-! The two other pairs cover the failed pair for this particular
 score list, pointwise and at all positive lengths. -/
-noncomputable section
+@[expose] public noncomputable section
 open Finset
 open scoped ComplexConjugate
 namespace Werner.Merge.Lending.Probe
