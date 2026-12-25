@@ -56,7 +56,7 @@ theorem stable_ph (i : Fin 4) : Stable (ph i) := by
 
 private theorem next_third (i : Axis) : third (i+1) = third i * third 1 := by
   have e := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
-  fin_cases i <;> apply Complex.ext <;> simp +decide [third,Axis,Complex.mul_re,Complex.mul_im] <;>
+  fin_cases i <;> apply Complex.ext <;> simp +decide [third,Complex.mul_re,Complex.mul_im] <;>
     linarith
 
 theorem stable_third (i : Axis) : Stable (third i) := by

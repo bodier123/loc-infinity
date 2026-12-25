@@ -12,7 +12,7 @@ namespace Werner.Merge.Sphere
 set_option maxHeartbeats 800000 in
 private theorem second : ∑ i, ((direction i).z:ℂ)^2 = 16 := by
   have e : ∑ i : Index, ((point i).z)^2 = (524176:ℤ) := by
-    simp +decide [Index,point,coord,Fin.sum_univ_succ]
+    decide +kernel
   have u : ∑ i : Index, ((point i).z:ℂ)^2 = 524176 := by exact_mod_cast e
   simp only [direction,node,V.scale,V.real,Complex.ofReal_mul,Complex.ofReal_div,
     Complex.ofReal_one,Complex.ofReal_ofNat,Complex.ofReal_intCast,mul_pow,← mul_sum,u]
@@ -28,18 +28,18 @@ theorem profile_total (i k j l : Letter) :
   · obtain ⟨rfl,rfl⟩ := e
     by_cases a : i=j
     · subst j
-      simp only [profile, W,unitEntry,and_self,if_true,← sum_div,total_same]
+      simp only [profile, W,unitEntry,and_self,ite_true,← sum_div,total_same]
       norm_num
-    simp only [profile,W,unitEntry,and_self,if_true,if_neg a,if_neg (Ne.symm a),← sum_div,
+    simp only [profile,W,unitEntry,and_self,ite_true,ite_eq_right a,ite_eq_right (Ne.symm a),← sum_div,
       sum_sub_distrib, total_same,sum_const,card_univ,nsmul_eq_mul]
     norm_num [Index]
   by_cases u : i=l ∧ j=k
   · obtain ⟨rfl,rfl⟩ := u
     have a : i ≠ j := fun t => e ⟨t,t.symm⟩
-    simp only [profile, if_neg e, W,unitEntry,and_self,if_true,if_neg a,if_neg (Ne.symm a),
+    simp only [profile, ite_eq_right e, W,unitEntry,and_self,ite_true,ite_eq_right a,ite_eq_right (Ne.symm a),
       ← sum_div,sum_sub_distrib,total_same,sum_const,card_univ,nsmul_eq_mul]
     norm_num [Index]
-  simp only [profile,if_neg e,if_neg u,sum_const_zero,W,unitEntry]
+  simp only [profile,ite_eq_right e,ite_eq_right u,sum_const_zero,W,unitEntry]
   split_ifs <;> first | ring1 | tauto
 
 def weight : ℝ := 1 / Fintype.card Seed

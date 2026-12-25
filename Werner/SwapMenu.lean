@@ -29,7 +29,7 @@ theorem conflict_nonneg (μ : Mean Ω) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j)
     rw [top,ContinuousMap.sup'_apply]
     apply sup'_le
     intro a _
-    simp only [split,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul]
+    simp only [split,sum_apply,smul_apply,smul_eq_mul]
     apply sum_le_sum
     intro j _
     apply mul_le_mul_of_nonneg_left _ (hw _)
@@ -64,7 +64,7 @@ theorem game_bound (P g : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     apply μ.mono
     apply ContinuousMap.le_def.mpr
     intro z
-    rw [ContinuousMap.sum_apply]
+    rw [sum_apply]
     exact best_le R g c classical z
   have hh := sum_le_sum (s:=univ) (fun x _ => rows x)
   rw [sum_sub_distrib] at hh

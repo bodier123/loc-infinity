@@ -86,7 +86,7 @@ def logCost (m k : ℕ) : ℝ := m*Real.log 4+k*Real.log C
 theorem penalty_identity (m k : ℕ) :
     Real.exp (logCost m k) = (4:ℝ)^m*C^k := by
   have hp : 0 < C := by norm_num [C]
-  rw [logCost,Real.exp_add,Real.exp_nat_mul,Real.exp_nat_mul,
+  rw [logCost,Real.exp_add,Real.exp_natCast_mul,Real.exp_natCast_mul,
     Real.exp_log (by norm_num : (0:ℝ) < 4),Real.exp_log hp]
 
 theorem small_cost (m k : ℕ → ℕ)

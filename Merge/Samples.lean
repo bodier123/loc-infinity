@@ -16,7 +16,7 @@ def measureOf (p : Z → ℝ) : Measure Z :=
 theorem probability (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z) (hs : ∑ z, p z = 1) :
     IsProbabilityMeasure (measureOf p) := by
   constructor
-  simp only [measureOf,Measure.sum_apply _ MeasurableSet.univ,Measure.smul_apply,
+  simp only [measureOf,Measure.sum_apply _ MeasurableSet.univ,smul_apply,
     Measure.dirac_apply,Set.indicator_of_mem (Set.mem_univ _),Pi.one_apply,smul_eq_mul,
     mul_one,tsum_fintype,← ENNReal.ofReal_sum_of_nonneg (fun z _ => hn z),hs,
     ENNReal.ofReal_one]
@@ -24,17 +24,17 @@ theorem probability (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z) (hs : ∑ z, p z = 1
 theorem discrete_integral (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z) (hs : ∑ z, p z = 1)
     (f : Z → ℝ) :
     Integrable f (measureOf p) ∧ (∫ z, f z ∂measureOf p) = ∑ z, p z * f z := by
-  letI : IsProbabilityMeasure (measureOf p) := probability p hn hs
+  let _ : IsProbabilityMeasure (measureOf p) := probability p hn hs
   have hf : Integrable f (measureOf p) := integrableOn_univ.mp
     (IntegrableOn.of_finite (Set.finite_univ))
   refine ⟨hf,?_⟩
-  rw [integral_fintype f hf]
+  rw [integral_fintype hf]
   apply sum_congr rfl
   intro z _
   have e : measureOf p {z} = ENNReal.ofReal (p z) := by
     classical
     rw [measureOf,Measure.sum_apply _ (measurableSet_singleton z),tsum_fintype]
-    simp [Measure.smul_apply,Measure.dirac_apply,Set.indicator,Set.mem_singleton_iff]
+    simp [smul_apply,Set.indicator,Set.mem_singleton_iff]
   rw [smul_eq_mul,measureReal_def,e,ENNReal.toReal_ofReal (hn z)]
 
 theorem discrete_sampling [TopologicalSpace Z] (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z)

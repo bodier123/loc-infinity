@@ -49,7 +49,7 @@ theorem mixed {v : V ℝ} (h : UnitV v) :
 theorem south_sq {v : V ℝ} (h : UnitV v) :
     south v * conj (south v) = (1-v.z)/6 := by
   by_cases e : north v = 0
-  · rw [south, if_pos e, Complex.conj_ofReal, ← Complex.ofReal_mul,
+  · rw [south, ite_eq_left e, Complex.conj_ofReal, ← Complex.ofReal_mul,
       Real.mul_self_sqrt (by norm_num), (pole h e).1]
     norm_num
   apply mul_right_cancel₀ (mul_ne_zero e (show conj (north v) ≠ 0 by simpa))

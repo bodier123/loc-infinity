@@ -22,7 +22,7 @@ def bob (n : ℕ) := projector (raysB n)
 theorem joint_moment (i k j l : Word n) :
     (law n).complex (tensor (alice n) i k * tensor (bob n) j l) = Wpow i j k l := by
   rw [law,Six.discrete_complex]
-  simp only [tensor,ContinuousMap.mul_apply,ContinuousMap.prod_apply]
+  simp only [tensor,mul_apply,prod_apply]
   exact iid_moment weight K Q moment i k j l
 
 theorem reproduce (M D : Op n) (hm : M.IsHermitian) :
@@ -30,8 +30,8 @@ theorem reproduce (M D : Op n) (hm : M.IsHermitian) :
   reproduce_of_moments (law n) (alice n) (bob n) (fun _ _ _ _ => K_star _ _ _) joint_moment M D hm
 
 theorem beta (D : Op n) (z : Seeds n) : response (bob n) D z = H D z := by
-  simp only [response,reC_eval,evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
-    smul_eq_mul,tensor,ContinuousMap.prod_apply]
+  simp only [response,reC_eval,evalC,sum_apply,smul_apply,
+    smul_eq_mul,tensor,prod_apply]
   rfl
 
 theorem expand_complex (M : Op n) (z : Seeds n) :
@@ -49,7 +49,7 @@ theorem pair_eq (M N D : Op n) :
     (law n).E (response (alice n) M * response (alice n) N * |response (bob n) D|) =
       ∑ f, ∑ g, factor f * factor g * table M N D f g := by
   rw [law,Six.discrete_apply]
-  simp only [ContinuousMap.mul_apply,ContinuousMap.abs_apply,expand,beta,table,integrand]
+  simp only [mul_apply,ContinuousMap.abs_apply,expand,beta,table,integrand]
   have e (z : Seeds n) : mass z * (((∑ f, factor f * X M f z) *
       ∑ g, factor g * X N g z) * |H D z|) =
       ∑ f, ∑ g, factor f * factor g * (mass z * (X M f z * X N g z * |H D z|)) := by

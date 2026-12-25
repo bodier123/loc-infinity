@@ -30,11 +30,11 @@ private theorem gram (a b : Color) :
       Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 23/20)]
   have e : scale^2 = 23/20 := Real.sq_sqrt (by norm_num)
   simp only [vector,add_mul,mul_add,sum_add_distrib,ite_mul,mul_ite,zero_mul,mul_zero,
-    sum_ite_eq,mem_univ,if_true,sum_const,card_univ,nsmul_eq_mul]
+    sum_ite_eq,mem_univ,ite_true,sum_const,card_univ,nsmul_eq_mul]
   norm_num [Color]
   by_cases u : a=b
   · subst b; simp; linarith
-  · simp [u,Ne.symm u]; linarith
+  · simp [u]; linarith
 
 private def component (c : Letter → Color) (j : Color) (s : SiteSeed) : Vec :=
   match s.1 with
@@ -113,8 +113,8 @@ private theorem expand (M : Op n) (c : Fin n → Letter → Color) (h : Supporte
     (z : Seeds n) :
     response (field n) M z =
       ∑ j : Fin n → Color, pureVal M fun s => component (c s) (j s) (z s) := by
-  simp only [pureVal,← Complex.re_sum,response,reC_eval,evalC,ContinuousMap.sum_apply,
-    ContinuousMap.smul_apply,smul_eq_mul,tensor,ContinuousMap.prod_apply]
+  simp only [pureVal,← Complex.re_sum,response,reC_eval,evalC,sum_apply,
+    smul_apply,smul_eq_mul,tensor,prod_apply]
   congr 1
   rw [sum_comm (f:=fun (j : Fin n → Color) (i : Word n) =>
     ∑ k, M i k * ∏ s, pr (component (c s) (j s) (z s)) (k s) (i s))]
@@ -169,7 +169,7 @@ theorem Admissible.nonneg {M : Op n} (h : Admissible M) (z : Seeds n) :
     exact sum_nonneg fun _ _ => pure_nn M hm _
   | @add P Q _ _ a b =>
     change 0 ≤ responseMap (field n) (P+Q) z
-    rw [map_add,ContinuousMap.add_apply]
+    rw [map_add,add_apply]
     exact add_nonneg a b
 
 variable {A B X Y : Type} [Fintype A] [Fintype B] [Fintype X] [Fintype Y]

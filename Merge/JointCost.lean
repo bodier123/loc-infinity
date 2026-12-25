@@ -58,7 +58,6 @@ theorem spaced (g : Good a b c) :
     0 ≤ 2*A a + A b + A c + B a - B b - B c := by
   have H : a.u + a.v = -(b.u+b.v+(c.u+c.v)) := by linarith only [g.su,g.sv]
   have s := congrArg (fun x : ℝ => x^2) H
-  dsimp at s
   unfold A B
   linarith only [g.cu, g.cv, H, s, sq_nonneg (b.u+b.v-(c.u+c.v)),
     mul_nonneg (show 0 ≤ 1+a.u by linarith [a.u_lo]) (show 0 ≤ 1+a.v by linarith [a.v_lo]),

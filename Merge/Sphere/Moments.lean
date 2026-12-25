@@ -24,10 +24,10 @@ private theorem orth {v : V ℝ} (h : UnitV v) :
   have c : crossTerm v * conj (crossTerm v) = (1-(v.z : ℂ)^2)/36 := by
     simp only [crossTerm,map_div₀,map_add,map_mul,Complex.conj_ofReal,Complex.conj_I,map_ofNat]
     linear_combination -e/36 - (v.y:ℂ)^2/36 * Complex.I_sq
-  simp +decide only [Q₀,pr,block,Letter,Fin.sum_univ_succ,Fin.sum_univ_zero,if_true,if_false,
+  simp +decide only [Q₀,pr,block,Letter,Fin.sum_univ_succ,Fin.sum_univ_zero,ite_true,ite_false,
     north_sq h,south_sq h,north_sq (unit_opp h),south_sq (unit_opp h),
     mixed h,mixed (unit_opp h),reverse_mix h,reverse_mix (unit_opp h),
-    map_zero,mul_zero,zero_mul,add_zero,zero_add,u,map_neg]
+    map_zero,mul_zero,zero_mul,add_zero,u,map_neg]
   simp only [opp,Complex.ofReal_neg]
   linear_combination -18*c
 
@@ -94,21 +94,21 @@ theorem layout_sum (t : Index) (i k j l : Letter) :
   by_cases e : i=k ∧ j=l
   · obtain ⟨rfl,rfl⟩ := e
     let f (a b) := K₀ (direction t) a a * Q₀ (direction t) b b
-    simp only [and_self, true_or,if_true, ← mul_sum]
+    simp only [and_self, true_or,ite_true, ← mul_sum]
     by_cases t' : i=j
     · subst j
       have u := shuffle_diag f i
       simp only [f,shuffle,diagonal_sum h] at u
-      rw [u,if_pos rfl]; ring
+      rw [u,ite_eq_left rfl]; ring
     have u := shuffle_off f t'
     simp only [f,shuffle,diagonal_sum h,trace_sum h] at u
-    rw [u,if_neg t']; ring
+    rw [u,ite_eq_right t']; ring
   by_cases a : i=l ∧ j=k
   · obtain ⟨rfl,rfl⟩ := a
     have u := shuffle_off (fun a b => K₀ (direction t) a b * Q₀ (direction t) b a)
       (show i ≠ j from fun ne => e ⟨ne,ne.symm⟩)
     simp only [shuffle,diagonal_sum h,exchange_sum h] at u
-    simp only [if_neg e,and_self,or_true,if_true, ← mul_sum,u]
+    simp only [ite_eq_right e,and_self,or_true,ite_true, ← mul_sum,u]
     ring
   simp [e,a]
 

@@ -7,6 +7,8 @@ Independent scalar replay for the addendum to Correcting Werner probabilities.
 The one-ray inequality (7) is NOT proved here. This file checks its schedule.
 The verifier uses delta in the slice bounds. It does not enter the error update.
 -/
+@[expose] public section
+
 namespace WernerAudit725
 
 structure Stage where
@@ -47,7 +49,7 @@ set_option maxHeartbeats 16000000 in
 theorem scheduleChecked : ErrorSchedule.checkFrom rows 44898 44899 725 0 ⟨0,1⟩ = true :=
   by decide +kernel
 
-@[expose] public noncomputable section
+noncomputable section
 
 def update (r : Stage) (e : ℝ) :=
   (1 + (r.rate : ℝ)/10000)*e + (r.fee : ℝ)/10000000000000
@@ -79,7 +81,10 @@ theorem schedule725 : (∀ i < 725, passes i) ∧ endpoint 725 := by
     simp only [ErrorSchedule.passes,match_error,rows,encode,Nat.cast_mul,Nat.cast_ofNat] at p
     exact ⟨p.1,by linarith only [p.2.1],p.2.2⟩
   · simp only [ErrorSchedule.endpoint,match_error,Nat.cast_ofNat] at e
-    exact ⟨e.1,e.2,(lt_div_iff₀ (by linarith only [e.2])).mpr (by linarith only [e.2])⟩
+    have margin {x : ℝ} (hx : x < 44899/100000) :
+        18515/100000 < (1 - 2*x)/(1 - x) :=
+      (lt_div_iff₀ (by linarith only [hx])).mpr (by linarith only [hx])
+    exact ⟨e.1, e.2, margin e.2⟩
 
 end
 end WernerAudit725

@@ -64,7 +64,7 @@ theorem local_of_tests (P : Behavior X Y A B)
   unfold IsLocal
   by_contra hn
   obtain ⟨L,u,hL,hP⟩ := geometric_hahn_banach_closed_point
-    (convex_convexHull ℝ _) ((Set.finite_range _).isCompact_convexHull.isClosed) hn
+    (convex_convexHull ℝ _) ((Set.finite_range _).isClosed_convexHull ℝ) hn
   obtain ⟨g,hg⟩ := score_linear L
   rw [hg] at hP
   apply (not_le.mpr hP)
@@ -110,7 +110,7 @@ theorem best_le (R : Bob Ω Y B) (g : Behavior X Y A B) (u : ℝ)
   have bound := h (s,t)
   rw [score_det,sum_comm] at bound
   apply le_trans _ bound
-  simp only [hs, answerScore, ContinuousMap.sum_apply, ContinuousMap.smul_apply,smul_eq_mul]
+  simp only [hs, answerScore, sum_apply, smul_apply,smul_eq_mul]
   rw [sum_comm]
   apply sum_le_sum
   intro y _
@@ -138,7 +138,7 @@ theorem local_of_rows (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
       apply μ.mono
       apply ContinuousMap.le_def.mpr
       intro z
-      rw [ContinuousMap.sum_apply]
+      rw [sum_apply]
       exact best_le R g u hu z
     _ = u := μ.const u
 

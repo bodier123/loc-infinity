@@ -18,7 +18,7 @@ variable {Ω A : Type} [TopologicalSpace Ω] [Fintype A] [Nonempty A]
 
 theorem majority_rule (hb : 1 < b) (v : Fin n → Bool) :
     1 ≤ bet b⁻¹ b v ↔ n ≤ 2 * #(univ.filter (fun i => v i = true)) := by
-  have e := filter_card_add_filter_neg_card_eq_card (s:=univ) (fun i => v i = true)
+  have e := card_filter_add_card_filter_not (s:=univ) (fun i => v i = true)
   rw [card_univ,Fintype.card_fin] at e
   unfold bet weight
   rw [prod_ite (fun _ => b) (fun _ => b⁻¹),prod_const,prod_const,inv_pow,
@@ -87,7 +87,7 @@ theorem translate_ceiling (μ : Mean Ω) (h : ListFn Ω A) (d : ℝ) :
     apply le_antisymm
     · rw [hi]
       exact add_le_add (le_refl (d*1)) (le_top h i z)
-    · rw [ContinuousMap.add_apply,hj]
+    · rw [add_apply,hj]
       exact le_top (d • (1 : ListFn Ω A) + h) j z
   unfold ceiling
   rw [he,map_add,map_smul,μ.norm,smul_eq_mul,mul_one]

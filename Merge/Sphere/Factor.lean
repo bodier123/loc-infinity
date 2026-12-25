@@ -38,7 +38,7 @@ private theorem tensor_join (G : ∀ l, Site (Samples l) l) (g : Seed → Letter
     (i j : Word k) (a b : Word m) (x : Samples k) (y : Samples m) :
     tensor (G n) (join e i a) (join e j b) (join e x y) =
     tensor (G k) i j x * tensor (G m) a b y := by
-  simp only [tensor,ContinuousMap.prod_apply,hg]
+  simp only [tensor,prod_apply,hg]
   rw [← Equiv.prod_comp e.symm (fun s =>
     g (join e x y s) (join e i a s) (join e j b s)), Fintype.prod_sum_type]
   have hl {T : Type} (u : Fin k → T) (v : Fin m → T) (s : Fin k) :
@@ -53,7 +53,7 @@ private theorem expand_eval (G : ∀ l, Site (Samples l) l) (g : Seed → Letter
     evalC (G n) M (join e x y) =
     ∑ i, ∑ j, ∑ a, ∑ b, M (join e i a) (join e j b) *
       (tensor (G k) j i x * tensor (G m) b a y) := by
-  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
+  simp only [evalC,sum_apply,smul_apply,smul_eq_mul,
     sum_join e (T:=Letter),tensor_join e G g hg]
   apply sum_congr rfl
   intro i _
@@ -66,7 +66,7 @@ theorem response_effect (M : Op k) (N : Op m) (hm : M.IsHermitian)
   have a : evalC (alice n) (effect e M N) (join e x y) =
       evalC (alice k) M x * evalC (alice m) N y := by
     rw [expand_eval e alice K (by intros; rfl)]
-    simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,effect_join]
+    simp only [evalC,sum_apply,smul_apply,smul_eq_mul,effect_join]
     simp only [sum_mul]
     simp only [mul_sum]
     apply sum_congr rfl
@@ -91,7 +91,7 @@ theorem left_test (D : Op n) (x : Samples k) (y : Samples m) :
     testMap n D (join e x y) = testMap k (leftMatrix e D y) x := by
   change (evalC (bob n) _ _).re = (evalC (bob k) _ _).re
   rw [expand_eval e bob Q (by intros; rfl)]
-  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
+  simp only [evalC,sum_apply,smul_apply,smul_eq_mul,
     leftMatrix,sum_mul,← mul_assoc]
   simp only [mul_right_comm (D _ _) (tensor (bob m) _ _ _)]
 
@@ -99,7 +99,7 @@ theorem right_test (D : Op n) (x : Samples k) (y : Samples m) :
     testMap n D (join e x y) = testMap m (rightMatrix e D x) y := by
   change (evalC (bob n) _ _).re = (evalC (bob m) _ _).re
   rw [expand_eval e bob Q (by intros; rfl)]
-  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
+  simp only [evalC,sum_apply,smul_apply,smul_eq_mul,
     rightMatrix,sum_mul,← mul_assoc]
   have swap {U V : Type} [Fintype U] [Fintype V] (f : U → U → V → V → ℂ) :
       (∑ i, ∑ j, ∑ a, ∑ b, f i j a b) = ∑ a, ∑ b, ∑ i, ∑ j, f i j a b := by

@@ -14,8 +14,8 @@ def adjust (i : A) (c : Cell) (k : Axis) := mid M c i k - center (M.op i) c
 
 theorem adjust_zero (i : A) (c : Cell) : ∑ k, adjust M i c k = 0 := by
   have e := (Classical.choose_spec (offsets M c)).2.1 i
-  rw [show (∑ k, adjust M i c k) = (∑ k, mid M c i k) -
-      ∑ _k : Axis, center (M.op i) c from sum_sub_distrib,mid,e]
+  unfold adjust
+  rw [sum_sub_distrib,mid,e]
   norm_num [Axis]
 
 def row : ListFn Seed A := fun i =>
@@ -63,7 +63,7 @@ theorem unchanged (i : A) (D : Op 1) :
   apply sum_eq_zero
   intro c _
   rw [Fintype.sum_prod_type]
-  simp only [Fintype.sum_bool,ContinuousMap.mul_apply,d,atom]
+  simp only [Fintype.sum_bool,mul_apply,d,atom]
   have e (k : Axis) :
       scale c.1 * (adjust M i c k * observable frame D (c,k,true)) +
       scale c.1 * (adjust M i c k * observable frame D (c,k,false)) =

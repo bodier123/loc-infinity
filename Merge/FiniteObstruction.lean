@@ -57,7 +57,7 @@ private def coin (F : Frame S 1) (z : S) (t : ℝ) (l : 0 ≤ t) (u : t ≤ 1) :
     have h := (HeavyAtom.binary F z).total
     rw [Fintype.sum_bool] at h
     rw [Fintype.sum_bool]
-    simp only [if_true,Bool.false_eq_true,if_false,zero_smul,add_zero]
+    simp only [ite_true,Bool.false_eq_true,ite_false,zero_smul,add_zero]
     rw [add_right_comm,← smul_add,h,← add_smul,sub_add_cancel,one_smul]
 
 private theorem sign_choice (F : Frame S 1) (z : S) :
@@ -79,7 +79,7 @@ private theorem sign_choice (F : Frame S 1) (z : S) :
     change response (kernel F.v) ((1-t) • P F z + t • (1 : Op 1)) i = _
     rw [at_one,gap,y_eq]
     simp only [Matrix.add_mul,Matrix.smul_mul,Matrix.one_mul,Matrix.trace_add,Matrix.trace_smul,
-      Matrix.trace_one,tr,Complex.real_smul,smul_eq_mul,Complex.add_re,Complex.mul_re,
+      Matrix.trace_one,tr,Complex.real_smul,Complex.add_re,Complex.mul_re,
       Complex.ofReal_re,Complex.ofReal_im,Complex.one_re,zero_mul,sub_zero]
     norm_num [Word, Letter,Fintype.card_fun,t]
     field_simp
@@ -122,21 +122,21 @@ private theorem score_exists (copies : Copies F w G) (z : S) (a b : ℝ) :
   have x (s) : observable F X s = gap F z s := by rw [show X = 1-P F z by rfl,map_sub,one_obs]; rfl
   have y' (s) : observable F Y s = a-b*gap F z s := by
     unfold Y
-    rw [map_sub,map_smul,map_smul,one_obs,ContinuousMap.sub_apply,
-      ContinuousMap.smul_apply,ContinuousMap.one_apply,ContinuousMap.smul_apply,x,
+    rw [map_sub,map_smul,map_smul,one_obs,sub_apply,
+      smul_apply,one_apply,smul_apply,x,
       smul_eq_mul,mul_one,smul_eq_mul]
   let T (i j : Fin n) := if j=i then Y else X
   have ht (i j) : (T i j).IsHermitian := by unfold T; split <;> assumption
   refine ⟨∑ i, wordOp (T i),fun t => ?_⟩
-  rw [map_sum,ContinuousMap.sum_apply,variation]
+  rw [map_sum,sum_apply,variation]
   apply sum_congr rfl
   intro i hi
   have e : observable G (wordOp (T i)) t = ∏ j, observable F (T i j) (t j) :=
     word_response (projector F.v) (projector G.v) (by intros; simp [projector,copies.rays])
       (project_herm _) _ (ht i) _
-  rw [e,← mul_prod_erase _ _ hi,show T i i = Y from if_pos rfl,y']
+  rw [e,← mul_prod_erase _ _ hi,show T i i = Y from ite_eq_left rfl,y']
   congr 1
-  exact prod_congr rfl fun j hj => by rw [show T i j = X from if_neg (mem_erase.mp hj).1,x]
+  exact prod_congr rfl fun j hj => by rw [show T i j = X from ite_eq_right (mem_erase.mp hj).1,x]
 
 /-- No fixed finite positive-weight one-site Werner frame can satisfy
 the pooled condition for its independent products at all lengths. -/
@@ -160,7 +160,7 @@ theorem eventual (F : Frame S 1) (z : S) (w : S → ℝ) (hw : ∀ s, 0 < w s) :
     · exact ⟨D,rfl⟩
   have h : G.μ.E (q true * |observable G D|) < 0 := by
     rw [copies.prior]
-    simpa only [q,ContinuousMap.mul_apply,ContinuousMap.abs_apply,
+    simpa only [q,mul_apply,ContinuousMap.abs_apply,
       yes_product copies M,e,prod_mul_distrib,mul_assoc] using loss n hn
   have bound : signedTotal q r ≤ (2 : ℝ) • (q true * |observable G D|) := by
     apply ContinuousMap.le_def.mpr
@@ -168,9 +168,9 @@ theorem eventual (F : Frame S 1) (z : S) (w : S → ℝ) (hw : ∀ s, 0 < w s) :
     have tot : ∑ i, q i t = 1 := response_sum _ _ G.trace_kernel t
     rw [Fintype.sum_bool] at tot
     have f : q false t = 1 - q true t := by linarith
-    simp only [signedTotal,Fintype.sum_bool,ContinuousMap.add_apply,ContinuousMap.mul_apply,
-      ContinuousMap.abs_apply,ContinuousMap.sub_apply,ContinuousMap.smul_apply,smul_eq_mul,
-      r,if_true,Bool.false_eq_true,if_false,ContinuousMap.zero_apply,sub_self,abs_zero,
+    simp only [signedTotal,Fintype.sum_bool,add_apply,mul_apply,
+      ContinuousMap.abs_apply,smul_apply,smul_eq_mul,
+      r,ite_true,Bool.false_eq_true,ite_false,sub_self,abs_zero,
       mul_zero,zero_add,add_zero,sub_zero,zero_sub,abs_neg,f]
     linarith only [mul_nonneg (sq_nonneg (q true t)) (abs_nonneg (observable G D t))]
   apply lt_of_le_of_lt (G.μ.mono bound)

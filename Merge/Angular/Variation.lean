@@ -38,16 +38,15 @@ private theorem split_word (w x y : S → ℝ) (z : Fin n → S) :
       intro i hi
       rw [← mul_prod_erase _ (fun j => x (z j)) hi]
       field_simp [h i]
-      ring
-    simp only [e, atom, if_neg (h _), zero_mul, sum_const_zero, add_zero,
+    simp only [e, atom, ite_eq_right (h _), zero_mul, sum_const_zero, add_zero,
       tilt, prod_mul_distrib, abs_mul, abs_prod, mul_assoc]
-  · push_neg at h
+  · push Not at h
     obtain ⟨i, hi⟩ := h
     have hp : tilt w x (z i) = 0 := by simp [tilt, hi]
     rw [prod_eq_zero (f := fun k => tilt w x (z k)) (mem_univ i) hp, zero_mul, zero_add, variation,
       sum_eq_single_of_mem i (mem_univ i), sum_eq_single_of_mem i (mem_univ i)]
     · rw [← mul_prod_erase _ (fun j => w (z j)) (mem_univ i)]
-      simp only [atom, hi, if_true, tilt, prod_mul_distrib, abs_mul, abs_prod]
+      simp only [atom, hi, ite_true, tilt, prod_mul_distrib, abs_mul, abs_prod]
       ring
     · intro j _ ne
       rw [prod_eq_zero (mem_erase.mpr ⟨Ne.symm ne, mem_univ i⟩) hp, mul_zero]
@@ -61,9 +60,9 @@ private theorem marginal (p f : S → ℝ) (hp : ∑ s, p s = 1) (i : Fin n) :
   let g (j : Fin n) (s : S) := if j = i then f s else p s
   have e (z : Fin n → S) : (∏ j, g j (z j)) = f (z i) * ∏ j ∈ univ.erase i, p (z j) := by
     rw [← mul_prod_erase _ (fun j => g j (z j)) (mem_univ i)]
-    simp only [g, if_true]
+    simp only [g, ite_true]
     congr 1
-    exact prod_congr rfl fun j hj => if_neg (mem_erase.mp hj).1
+    exact prod_congr rfl fun j hj => ite_eq_right (mem_erase.mp hj).1
   simp_rw [← e]
   rw [← Fintype.prod_sum g, prod_eq_single_of_mem i (mem_univ i)]
   · simp [g]
@@ -77,7 +76,7 @@ private theorem cross (p u : S → ℝ) (hu : ∑ s, p s * u s = 0)
     p s * ((if k = i then u s else 1) * (if k = j then u s else 1))
   have e (z : Fin n → S) :
       (∏ k, g k (z k)) = (∏ k, p (z k)) * (u (z i) * u (z j)) := by
-    simp only [g, prod_mul_distrib, prod_ite_eq', mem_univ, if_true]
+    simp only [g, prod_mul_distrib, prod_ite_eq', mem_univ, ite_true]
   simp_rw [← e]
   rw [← Fintype.prod_sum g]
   exact prod_eq_zero (mem_univ i) (by simp [g, hij, hu])

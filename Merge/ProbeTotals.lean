@@ -19,10 +19,10 @@ theorem quarter_phase (s : SiteSeed) : phase (quarter s) = Complex.I * phase s :
   · change phase (.inl (a,turn 1 r),p) = _
     have one : turn 1 r 1 = r 1 + 1 := by
       change (if (1:Letter) = 1 then Equiv.addRight (1:Fin 4) else Equiv.refl _) (r 1) = _
-      rw [if_pos rfl]; rfl
+      rw [ite_eq_left rfl]; rfl
     have zero : turn 1 r 0 = r 0 := by
       change (if (0:Letter) = 1 then Equiv.addRight (1:Fin 4) else Equiv.refl _) (r 0) = _
-      rw [if_neg (by decide : (0:Letter) ≠ 1)]; rfl
+      rw [ite_eq_right (by decide : (0:Letter) ≠ 1)]; rfl
     rw [phase_flat,phase_flat,one,zero,Six.ph_next]; ring
   · change phase (.inr (x,y),p) = _
     rw [phase_zero,mul_zero]

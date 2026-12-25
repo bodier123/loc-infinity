@@ -56,7 +56,7 @@ theorem moment_eq (i k j l : Letter) :
 theorem product_moments (i k j l : Word n) :
     (law n).complex (tensor (field n) i k * tensor (bob n) j l) = Wpow i j k l := by
   rw [law,Six.discrete_complex]
-  simp only [tensor,ContinuousMap.mul_apply,ContinuousMap.prod_apply]
+  simp only [tensor,mul_apply,prod_apply]
   exact iid_moment weight L Q moment_eq i k j l
 
 theorem reproduce (M D : Op n) (h : M.IsHermitian) :

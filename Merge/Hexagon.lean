@@ -28,7 +28,7 @@ theorem spread {p q : Hex} (ne : p ≠ q) : ‖point p + point q‖ ≤ 7/4 := b
   rcases q with ⟨c,d⟩
   have e : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
   fin_cases a <;> fin_cases c <;> cases b <;> cases d <;>
-    norm_num [point,angle,third,Axis,Complex.normSq_apply] at ne ⊢ <;> nlinarith
+    simp [Axis] at ne <;> norm_num [point,angle,third,Axis,Complex.normSq_apply] <;> nlinarith
 
 def Wave (f : ℂ → ℝ) : Prop :=
   ∃ (t : ℝ) (c : ℂ), ∀ z, ‖z‖ = 1 → f z = t + (z*c).re
@@ -40,7 +40,7 @@ theorem wave_cap {x : ℂ → ℝ} {t : ℝ} {c : ℂ}
   · simpa [h 1 (norm_one),e] using pos 1 norm_one
   let z := -conj c / (‖c‖ : ℂ)
   have hn : ‖c‖ ≠ 0 := norm_ne_zero_iff.mpr e
-  have hz : ‖z‖ = 1 := by simp [z,norm_div,hn]
+  have hz : ‖z‖ = 1 := by simp [z,hn]
   have hz' : z*c = -(‖c‖:ℂ) := by
     rw [show z*c = -(c*conj c)/(‖c‖:ℂ) by unfold z; ring,Complex.mul_conj']
     rw [neg_div, sq, mul_div_cancel_right₀ _ (by exact_mod_cast hn)]
@@ -84,7 +84,7 @@ theorem cover {ι : Type} [Fintype ι] [DecidableEq ι] (x g : ι → ℝ) (a : 
   by_cases e : ∀ i, a ≤ x i
   · rw [mul_sum]
     exact sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (e i) (abs_nonneg _)
-  push_neg at e
+  push Not at e
   obtain ⟨i,hi⟩ := e
   let s := (univ : Finset ι).erase i
   have hg : |g i| ≤ ∑ j ∈ s, |g j| := by

@@ -39,7 +39,7 @@ def bob (n : ℕ) := projector (raysB n)
 theorem joint_moment (i k j l : Word n) :
     (law n).complex (tensor (alice n) i k * tensor (bob n) j l) = Wpow i j k l := by
   rw [law,Six.discrete_complex]
-  simp only [tensor,ContinuousMap.mul_apply,ContinuousMap.prod_apply]
+  simp only [tensor,mul_apply,prod_apply]
   exact iid_moment (fun _ => weight) K Q moment i k j l
 
 theorem reproduce (M D : Op n) (hm : M.IsHermitian) :
@@ -47,14 +47,14 @@ theorem reproduce (M D : Op n) (hm : M.IsHermitian) :
   reproduce_of_moments (law n) (alice n) (bob n) (fun _ _ _ _ => K_star _ _ _) joint_moment M D hm
 
 theorem beta (D : Op n) (z : Samples n) : response (bob n) D z = H D z := by
-  simp only [response,reC_eval,evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
-    smul_eq_mul,tensor,ContinuousMap.prod_apply]
+  simp only [response,reC_eval,evalC,sum_apply,smul_apply,
+    smul_eq_mul,tensor,prod_apply]
   rfl
 
 
 private theorem split_K (s : Seed) (i j : Letter) :
     K s i j = ∑ b : Bool, (coeff b:ℂ)*pr (atBit s b) i j := by
-  simp only [K,Q,atBit,pick,coeff,Fintype.sum_bool,if_true,Bool.false_eq_true,if_false]
+  simp only [K,Q,atBit,pick,coeff,Fintype.sum_bool,ite_true,Bool.false_eq_true,ite_false]
   push_cast
   ring
 
@@ -86,7 +86,7 @@ theorem pair_margin (M N D : Op n) (hm : M.PosSemidef) (hn : N.PosSemidef)
   have t := sum_margin amp (term M N D) (term_nn _ _ _ hm hn) p row
     (by norm_num : (0:ℝ) ≤ 1/400) (table_margin M N D hm hn h)
   rw [law,Six.discrete_apply,Six.discrete_apply]
-  simp only [ContinuousMap.mul_apply,ContinuousMap.abs_apply,expand,beta,mass,← mul_sum]
+  simp only [mul_apply,ContinuousMap.abs_apply,expand,beta,mass,← mul_sum]
   rw [mul_left_comm]
   simp only [p,abs_mul,abs_abs] at t ⊢
   exact mul_le_mul_of_nonneg_left t (prod_nonneg (fun _ _ => weight_pos.le))

@@ -35,7 +35,6 @@ theorem move_comparison {a b P N Kp Kn : ℝ} {l : ℕ}
   have h1 := mul_le_mul_of_nonneg_left c.cap hb1
   have h2 := mul_le_mul_of_nonneg_left c.kept h0
   have h3 := congrArg (fun h : ℝ => h*c.u) m.balance
-  dsimp at h3
   have h4 : (1-b)*(Kn/factor-N)+b*delta*c.t ≤ (b-a)*P := by
     linarith only [ht,hR,h1,h2,h3]
   rw [mul_comm factor,← div_le_iff₀ factor_pos,sub_div,mul_div_assoc]
@@ -78,8 +77,8 @@ theorem certified_support {A : Type} [Fintype A] {n : ℕ} (hn : n ≤ 231)
   · exact (h i j).bound hn
   · have he : |p i*(r i-r j)| = |p i*(r j-r i)| := by
       ext z
-      simp only [ContinuousMap.abs_apply,ContinuousMap.mul_apply,
-        ContinuousMap.sub_apply,abs_mul,abs_sub_comm (r i z)]
+      simp only [ContinuousMap.abs_apply,mul_apply,
+        sub_apply,abs_mul,abs_sub_comm (r i z)]
     rw [he]
     exact (h j i).bound hn
 

@@ -26,7 +26,7 @@ theorem scale_top : Tendsto L.scale atTop atTop := by
 
 theorem weighted_abs (n : ℕ) : L.W (n+1) (fun x => |x|) ≤ L.scale n := by
   have h := L.Wmo (n+1) (f := fun x => (2*L.scale n)*|x|)
-      (g := fun x => x^2 + L.scale n^2) (fun x => by dsimp; linarith only [sq_nonneg (|x|-L.scale n),sq_abs x])
+      (g := fun x => x^2 + L.scale n^2) (fun x => by linarith only [sq_nonneg (|x|-L.scale n),sq_abs x])
   rw [Wmul, Wadd, Wc, momentW, Nat.cast_succ, ← scale_sq] at h
   exact le_of_mul_le_mul_left (show 2*L.scale n*L.W (n+1) (fun x => |x|) ≤ 2*L.scale n*L.scale n by
     linarith) (by have := L.scale_pos n; positivity)
@@ -48,14 +48,14 @@ theorem small_ball (n : ℕ) (a b : ℝ) (hab : a ≤ b) :
     gcongr
   have lo (x : ℝ) : L.v * window a b x ≤ L.E (fun y => y*(f (x+y)-f x)) := by
     by_cases h : a ≤ x ∧ x ≤ b
-    · simp only [window, if_pos h, mul_one, ← L.Ey2]
+    · simp only [window, ite_eq_left h, mul_one, ← L.Ey2]
       apply L.Emo
       intro y hy
       obtain ⟨ha,hb⟩ := h
       obtain ⟨hy1,hy2⟩ := abs_le.mp hy
       rw [flat (x+y) (by linarith) (by linarith), flat x (by linarith) (by linarith)]
       exact le_of_eq (by ring)
-    · simp only [window, if_neg h, mul_zero]
+    · simp only [window, ite_eq_right h, mul_zero]
       rw [← L.Ec 0]
       apply L.Emo
       intro y _
@@ -88,7 +88,7 @@ theorem interval (n : ℕ) {a b : ℝ} (h : a ≤ b) :
   refine le_trans (L.Wmo n ?_) (L.small_ball n a b h)
   intro x
   simp only [window,cut]
-  split_ifs with h1 h2 h3 <;> try norm_num
+  split_ifs with h1 h2 h3 <;> norm_num
   rename_i hnot
   exact (hnot ⟨by linarith,h1⟩).elim
 end Dichotomy.Law

@@ -13,6 +13,8 @@ This checker proves the bounds on the incoming and outgoing error
 and a strict bracket for the terminal value. It makes no assertion
 about the comparison on a physical slice.
 -/
+@[expose] public section
+
 namespace Werner.Merge.ErrorSchedule
 
 structure Step where
@@ -41,7 +43,7 @@ def checkFrom : ℕ → ℕ → Fr → Bool
     decide (2*(advance (rows i) x).num < 100000000*(advance (rows i) x).den) &&
     checkFrom n (i+1) (advance (rows i) x)
 
-@[expose] public noncomputable section
+noncomputable section
 
 def value (x : Fr) : ℝ := x.num / (100000000 * (x.den : ℝ))
 

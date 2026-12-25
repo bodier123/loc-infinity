@@ -6,6 +6,8 @@ public import Merge.Schedule725
 Exact scalar part of the independent Haar comparison. The rows are also
 exported by scripts/check_schedules.py for comparison with the two meshes.
 -/
+@[expose] public section
+
 namespace Werner.Merge.Haar
 
 structure Stage where
@@ -42,7 +44,7 @@ set_option maxHeartbeats 22000000 in
 theorem scheduleChecked : ErrorSchedule.checkFrom rows 41452 41453 1024 0 ⟨0,1⟩ = true :=
   by decide +kernel
 
-@[expose] public noncomputable section
+noncomputable section
 
 abbrev error := ErrorSchedule.error rows
 

@@ -33,7 +33,7 @@ theorem first_negative (hn : 4911135 ≤ n) :
   have termwise (z : Seeds n) :
       mass z * ((signedRow (binary n) true * |scores n true|) z) =
       (193/1448)^n * ((∏ i, normalized (z i)) * |variation x (offset ∘ x) z|) := by
-    rw [ContinuousMap.mul_apply, ContinuousMap.abs_apply, alice_yes,
+    rw [mul_apply, ContinuousMap.abs_apply, alice_yes,
       show scores n true = testMap n (scoreMatrix n) from rfl, score_eval,
       mass, ← mul_assoc, ← prod_mul_distrib]
     simp only [scale, prod_mul_distrib, prod_const, card_univ, Fintype.card_fin, mul_assoc]
@@ -50,9 +50,9 @@ theorem binary_identity (n : ℕ) :
   rw [Fintype.sum_bool] at row
   have q₂ : signedRow (binary n) false z = 1 - signedRow (binary n) true z := by linarith
   have t : scores n false = 0 := rfl
-  simp only [signedTotal, Fintype.sum_bool, ContinuousMap.add_apply,
-    ContinuousMap.sub_apply, ContinuousMap.smul_apply, smul_eq_mul, ContinuousMap.mul_apply,
-    ContinuousMap.pow_apply, ContinuousMap.abs_apply, t, ContinuousMap.zero_apply, sub_self,
+  simp only [signedTotal, Fintype.sum_bool, add_apply,
+    sub_apply, smul_apply, smul_eq_mul, mul_apply,
+    pow_apply, ContinuousMap.abs_apply, t, zero_apply, sub_self,
     abs_zero, sub_zero, zero_sub, abs_neg, q₂]
   ring
 
@@ -63,7 +63,7 @@ theorem negative (hn : 4911135 ≤ n) :
   rw [binary_identity, map_smul, smul_eq_mul, map_sub]
   have sq := (law n).nonneg (signedRow (binary n) true ^ 2 * |scores n true|) (by
     intro z
-    rw [ContinuousMap.mul_apply, ContinuousMap.pow_apply, ContinuousMap.abs_apply]
+    rw [mul_apply, pow_apply, ContinuousMap.abs_apply]
     exact mul_nonneg (sq_nonneg _) (abs_nonneg _))
   linarith only [sq, first_negative hn]
 

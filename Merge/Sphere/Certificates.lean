@@ -2,6 +2,7 @@ module
 
 public import Merge.Sphere.Numbers
 public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fintype.Basic
 
 /-! The stabilizer calculation is unnecessary. Signed coordinate
 permutations put the first zero at vertex 0. Check every choice of the

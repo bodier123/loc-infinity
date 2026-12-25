@@ -89,8 +89,8 @@ theorem pooled_le (h : Pooled n) {A : Type} [Fintype A] [Nonempty A]
       (2:ℝ) • (Swap.top r - ∑ i, p i*r i) from by
     apply ContinuousMap.le_def.mpr
     intro z
-    simpa only [signedTotal, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-      ContinuousMap.abs_apply, ContinuousMap.sub_apply, ContinuousMap.smul_apply, smul_eq_mul]
+    simpa only [signedTotal, sum_apply, mul_apply,
+      ContinuousMap.abs_apply, sub_apply, smul_apply, smul_eq_mul]
       using threshold (fun i => p i z) (fun i => r i z) (Swap.top r z)
         (hp z) (fun i => le_top r i z))
   rw [map_smul,smul_eq_mul,map_sub] at ub
@@ -205,7 +205,7 @@ theorem violation_iff : ¬ localPowers candidate ↔
   constructor
   · intro h
     rw [from_thirty_one_iff] at h
-    push_neg at h
+    push Not at h
     obtain ⟨n,_,bad⟩ := h
     obtain ⟨k,p,_,r⟩ := threshold_exists (l:=30) (u:=n) (P:=AllMeasurementsLocal)
       local_down (through_thirty le_rfl) bad

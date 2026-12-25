@@ -45,8 +45,8 @@ theorem continuation_mem (D : I → POVM m A) (r : ListFn (Samples n) A)
   ext x
   change _ = (law m).E (∑ a, signedRow (D i) a * restrict e r x a)
   simp only [law,Six.discrete_apply]
-  simp only [map_sum,map_smul,ContinuousMap.sum_apply,
-    ContinuousMap.smul_apply,ContinuousMap.mul_apply,smul_eq_mul,restrict,
+  simp only [map_sum,map_smul,sum_apply,
+    smul_apply,mul_apply,smul_eq_mul,restrict,
     ContinuousMap.comp_apply,embed,ContinuousMap.coe_mk,← left_test, h]
 
 theorem signed_branch (M : POVM k I) (D : I → POVM m A) (a : A)
@@ -54,7 +54,7 @@ theorem signed_branch (M : POVM k I) (D : I → POVM m A) (a : A)
     signedRow (branch e M D) a (join e x y) =
       ∑ i, signedRow M i x * signedRow (D i) a y := by
   change responseMap (alice n) (∑ i, effect e (M.op i) ((D i).op a)) (join e x y) = _
-  rw [map_sum,ContinuousMap.sum_apply]
+  rw [map_sum,sum_apply]
   exact sum_congr rfl fun i _ => response_effect e _ _ (M.positive i).isHermitian x y
 
 theorem branch_value (M : POVM k I) (D : I → POVM m A) (r : ListFn (Samples n) A) :
@@ -71,11 +71,11 @@ theorem branch_value (M : POVM k I) (D : I → POVM m A) (r : ListFn (Samples n)
   have term (i : I) : signedRow M i x * continuation e D r i x =
       (law m).E (signedRow M i x • ∑ a, signedRow (D i) a * restrict e r x a) := by
     rw [v,map_smul,smul_eq_mul]
-  simp only [ContinuousMap.sum_apply,ContinuousMap.mul_apply,term,← map_sum]
+  simp only [sum_apply,mul_apply,term,← map_sum]
   congr 1
   ext y
-  simp only [ContinuousMap.comp_apply,ContinuousMap.sum_apply,ContinuousMap.mul_apply,
-    restrict,embed,ContinuousMap.coe_mk,signed_branch,sum_mul,ContinuousMap.smul_apply,
+  simp only [ContinuousMap.comp_apply,sum_apply,mul_apply,
+    restrict,embed,ContinuousMap.coe_mk,signed_branch,sum_mul,smul_apply,
     smul_eq_mul,mul_sum,mul_assoc]
   rw [sum_comm]
 

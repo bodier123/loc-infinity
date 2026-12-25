@@ -22,7 +22,7 @@ theorem rotated_sum (x y : Word n) (z : Seeds n) (h : ∀ j, active (z j) ≠ 0)
   exact (r x (fun t => ∑ e, kernel (G z) t.re (tick e).re)).trans (dial_sum _)
 
 theorem count_scale (n : ℕ) : (Fintype.card (Word n) : ℝ) * scale n = 1 := by
-  simp [Word,Letter,Fintype.card_fun,scale,div_pow]
+  simp [Word,Letter,scale]
 
 theorem live_total (z : Seeds n) (h : ∀ j, active (z j) ≠ 0) :
     signedTotal (signedRow (measure n)) (scores n) z =
@@ -43,9 +43,9 @@ theorem live_total (z : Seeds n) (h : ∀ j, active (z j) ≠ 0) :
         s^3 * (baseline - slope * G z ^ 2) := by
     simp only [u,← mul_sum,rotated_sum x y z h]
     ring
-  rw [signedTotal,ContinuousMap.sum_apply]
-  simp only [ContinuousMap.sum_apply,ContinuousMap.mul_apply,ContinuousMap.abs_apply,
-    ContinuousMap.sub_apply]
+  rw [signedTotal,sum_apply]
+  simp only [sum_apply,mul_apply,ContinuousMap.abs_apply,
+    sub_apply]
   change (∑ a, ∑ b, p a * p b * |r a-r b|) = _
   have inner (a : Label n) : (∑ b, p a * p b * |r a-r b|) =
       ∑ y, ∑ e, p a * p (y,e) * |r a-r (y,e)| := Fintype.sum_prod_type _
@@ -68,8 +68,8 @@ theorem all_seeds (z : Seeds n) :
   by_cases h : ∀ j, active (z j) ≠ 0
   · rw [live_total z h,(Probe.live z h).1,mul_one]
   · obtain ⟨a,b,_⟩ := Probe.dead z h
-    simp only [signedTotal,ContinuousMap.sum_apply,ContinuousMap.mul_apply,
-      ContinuousMap.abs_apply,ContinuousMap.sub_apply,no_signal z h,a,b]
+    simp only [signedTotal,sum_apply,mul_apply,
+      ContinuousMap.abs_apply,sub_apply,no_signal z h,a,b]
     simp
 
 def fullValue (n : ℕ) := (law n).E (signedTotal (signedRow (measure n)) (scores n))

@@ -29,7 +29,7 @@ theorem exists_heavy [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω] (μ : Mean
   let d (z : Ω) : C(Ω,ℝ) := ⟨fun x => if x = z then 1 else 0, continuous_of_discreteTopology⟩
   have one : ∑ z, d z = 1 := by
     ext x
-    simp [ContinuousMap.sum_apply,d]
+    simp [sum_apply,d]
   have big : ∃ z, (1:ℝ)/N ≤ μ.E (d z) := by
     by_contra! e
     have c := sum_lt_sum_of_nonempty univ_nonempty fun z _ => e z
@@ -86,7 +86,7 @@ def binary : POVM 1 Bool where
     · have e := posSemidef_self_mul_conjTranspose (P F z)
       rw [adjoint,idem] at e
       exact e
-  total := by simp [Fintype.sum_bool]
+  total := by simp
 
 def a := signed F (binary F z) true
 def y := observable F (P F z)
@@ -96,7 +96,7 @@ theorem ynn (x : Ω) : 0 ≤ y F z x :=
 
 theorem y_eq (w : Ω) : y F z w = (P F z * P F w).trace.re := by
   change (evalC (projector F.v) (P F z) w).re = _
-  simp only [evalC,tensor,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
+  simp only [evalC,tensor,sum_apply,smul_apply,
     Fintype.prod_unique,smul_eq_mul,Matrix.trace,Matrix.diag,Matrix.mul_apply]
   rfl
 
@@ -114,7 +114,7 @@ theorem at_one (M : Op 1) :
     simp only [mul_one,unitEntry,ee,Matrix.one_apply,P]
   have e : evalC (kernel F.v) M z =
       (26:ℂ)/181 * (M * 1).trace - (27:ℂ)/181 * (M * P F z).trace := by
-    simp only [evalC,tensor,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
+    simp only [evalC,tensor,sum_apply,smul_apply,
       Fintype.prod_unique,smul_eq_mul,key,Matrix.trace,Matrix.diag,Matrix.mul_apply,
       mul_sum,← sum_sub_distrib]
     apply sum_congr rfl
@@ -168,8 +168,8 @@ theorem pair_upper :
       (1-2*m) • (a F z*y F z) + m^2 • y F z from by
     apply ContinuousMap.le_def.mpr
     intro x
-    simp only [ContinuousMap.mul_apply,ContinuousMap.sub_apply,ContinuousMap.add_apply,
-      ContinuousMap.one_apply,ContinuousMap.smul_apply,smul_eq_mul]
+    simp only [mul_apply,sub_apply,add_apply,
+      one_apply,smul_apply,smul_eq_mul]
     linarith only [mul_nonneg (sq_nonneg (a F z x-m)) (ynn F z x)])
   rw [map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul,mean,mean_y] at h
   exact h.trans_eq (by unfold m; ring)
@@ -185,8 +185,8 @@ private theorem obstruction {b e : ℝ} (hz : Heavy F.μ z b) (he : 0 ≤ e) (he
       (mul_nonneg (complement_nn F z x) (ynn F z x)))
   rw [map_sub] at delta
   have val : (|a F z| *w-a F z*w) z = 364/32761 := by
-    simp only [w,ContinuousMap.sub_apply,ContinuousMap.abs_apply,ContinuousMap.mul_apply,
-      ContinuousMap.one_apply,same_a,same_y]
+    simp only [w,sub_apply,ContinuousMap.abs_apply,mul_apply,
+      one_apply,same_a,same_y]
     norm_num [abs_div]
   rw [val] at delta
   unfold w at delta
@@ -221,7 +221,7 @@ theorem not_weighted (hz : Heavy F.μ z (1/5950000000)) : ¬ WeightedPairs F := 
   have eq : |response (kernel F.v) ((binary F z).op false) *
       (∑ j : Unit, ∑ b, (if b then (1:ℝ) else 0) •
         (bobResponse F (fun _ => binary F z)).p j b)| = (1-a F z)*y F z := by
-    simp only [Fintype.sum_unique,Fintype.sum_bool,if_true,Bool.false_eq_true,if_false,
+    simp only [Fintype.sum_unique,Fintype.sum_bool,ite_true,Bool.false_eq_true,ite_false,
       one_smul,zero_smul,add_zero]
     change |signed F (binary F z) false * y F z| = _
     rw [complement]

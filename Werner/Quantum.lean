@@ -2,7 +2,7 @@ module
 
 public import Werner.Bell
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Order
 
 /-! Complex-valued matrices, POVMs and a normalized shared ray law.
 Only the single-site two-design moments and a product identity are inputs.
@@ -15,6 +15,11 @@ namespace Werner
 abbrev Letter := Fin 8
 abbrev Word (n : ℕ) := Fin n → Letter
 abbrev Op (n : ℕ) := Matrix (Word n) (Word n) ℂ
+
+open scoped Matrix MatrixOrder in
+theorem psd_iff_gram {n : ℕ} {A : Op n} :
+    A.PosSemidef ↔ ∃ B : Op n, A = Bᴴ * B :=
+  Matrix.nonneg_iff_posSemidef.symm.trans CStarAlgebra.nonneg_iff_eq_star_mul_self
 
 def unitEntry (i j : Letter) : ℂ := if i = j then 1 else 0
 /-- Matrix entry (i,j),(k,l) of (23 I - 3 F)/1448. -/
@@ -98,8 +103,8 @@ theorem tensor_moment (i k j l : Word n) :
   simp only [F.one_site,Wpow]
 
 theorem trace_kernel (s : Fin n) (z : Ω) : ∑ i, kernel F.v s i i z = 1 := by
-  simp only [kernel,ContinuousMap.sub_apply,ContinuousMap.smul_apply,
-    ContinuousMap.one_apply,smul_eq_mul,unitEntry,ite_true,mul_one,sum_sub_distrib,
+  simp only [kernel,sub_apply,smul_apply,
+    one_apply,smul_eq_mul,unitEntry,ite_true,mul_one,sum_sub_distrib,
     ← mul_sum,F.unit,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
   norm_num
 
@@ -123,17 +128,17 @@ theorem response_sum (H : Site Ω n) (M : POVM n A)
       one_smul,zero_smul]
     simp
   have hi : (∑ i : Word n, tensor H i i) z = 1 := by
-    simp only [ContinuousMap.sum_apply,tensor,ContinuousMap.prod_apply]
+    simp only [sum_apply,tensor,prod_apply]
     rw [← Fintype.prod_sum (fun s i => H s i i z)]
     simp [ht]
-  simp only [response,reC_eval,← Complex.re_sum,← ContinuousMap.sum_apply,he,hi,Complex.one_re]
+  simp only [response,reC_eval,← Complex.re_sum,← sum_apply,he,hi,Complex.one_re]
 
 theorem eval_real (H : Site Ω n) (M : Op n) (hM : M.IsHermitian)
     (hH : ∀ s i j z, conj (H s i j z) = H s j i z) (z : Ω) :
     (evalC H M z).im = 0 := by
   rw [← Complex.conj_eq_iff_im]
-  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
-    tensor,ContinuousMap.prod_apply,map_sum,map_mul,map_prod,hH]
+  simp only [evalC,sum_apply,smul_apply,smul_eq_mul,
+    tensor,prod_apply,map_sum,map_mul,map_prod,hH]
   rw [sum_comm]
   apply sum_congr rfl
   intro i _
@@ -149,8 +154,8 @@ theorem project_herm (v : Rays Ω n) (s : Fin n) (i j : Letter) (z : Ω) :
 
 theorem kernel_herm (v : Rays Ω n) (s : Fin n) (i j : Letter) (z : Ω) :
     conj (kernel v s i j z) = kernel v s j i z := by
-  simp only [kernel,ContinuousMap.sub_apply,ContinuousMap.smul_apply,
-    ContinuousMap.one_apply,smul_eq_mul,map_sub,map_mul,map_div₀,map_ofNat,map_one,project_herm]
+  simp only [kernel,sub_apply,smul_apply,
+    one_apply,smul_eq_mul,map_sub,map_mul,map_div₀,map_ofNat,map_one,project_herm]
   by_cases h : i = j
   · subst j; simp [unitEntry]
   · simp [unitEntry,h,Ne.symm h]
@@ -158,10 +163,10 @@ theorem kernel_herm (v : Rays Ω n) (s : Fin n) (i j : Letter) (z : Ω) :
 theorem bob_nonnegative (v : Rays Ω n) (M : Op n) (h : M.PosSemidef) (z : Ω) :
     0 ≤ response (projector v) M z := by
   let u : Word n → ℂ := fun i => ∏ s, v s (i s) z
-  have hv := (Complex.nonneg_iff.mp (h.2 u)).1
+  have hv := (Complex.nonneg_iff.mp (h.dotProduct_mulVec_nonneg u)).1
   have he : evalC (projector v) M z = star u ⬝ᵥ M.mulVec u := by
-    simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
-      tensor,ContinuousMap.prod_apply,dotProduct,Matrix.mulVec,Pi.star_apply,Complex.star_def,
+    simp only [evalC,sum_apply,smul_apply,smul_eq_mul,
+      tensor,prod_apply,dotProduct,Matrix.mulVec,Pi.star_apply,Complex.star_def,
       mul_sum]
     apply sum_congr rfl
     intro i _
@@ -184,13 +189,13 @@ def responseMap (L : Site Ω n) : Op n →ₗ[ℝ] C(Ω,ℝ) where
   toFun H := response L H
   map_add' H K := by
     ext z
-    simp [response,evalC,add_smul,sum_add_distrib]
+    simp only [response,reC_eval,evalC,Matrix.add_apply,sum_apply,smul_apply,
+      smul_eq_mul,add_mul,sum_add_distrib,add_apply,Complex.add_re]
   map_smul' c H := by
     ext z
-    simp only [response,reC_eval,evalC,Matrix.smul_apply,smul_assoc,← Finset.smul_sum,
-      ContinuousMap.smul_apply, RingHom.id_apply, Complex.real_smul,Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im,zero_mul,sub_zero, smul_eq_mul]
-    simp only [mul_smul, ← Finset.smul_sum, ContinuousMap.smul_apply, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    simp only [response,reC_eval,evalC,Matrix.smul_apply,smul_apply,RingHom.id_apply,
+      Complex.real_smul,smul_eq_mul]
+    simp only [mul_smul, ← Finset.smul_sum, smul_apply, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
 theorem reproduce_of_moments (μ : Mean Ω) (L R : Site Ω n)
     (starL : ∀ s i k z, conj (L s i k z) = L s k i z)
@@ -210,7 +215,7 @@ theorem reproduce_of_moments (μ : Mean Ω) (L R : Site Ω n)
   have e : reC (evalC L M * evalC R D) =
       response L M * response R D := by
     ext z
-    simp only [response,reC_eval,ContinuousMap.mul_apply,Complex.mul_re,
+    simp only [response,reC_eval,mul_apply,Complex.mul_re,
       eval_real L M hm starL,zero_mul,sub_zero]
   rw [born,← hh,← e]; rfl
 

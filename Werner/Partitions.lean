@@ -14,7 +14,7 @@ def rest (f : I → C(Ω,ℝ)) (i : I) := ∏ j ∈ univ.erase i, f j
 
 private theorem parts (f : I → C(Ω,ℝ)) (i : I) (z : Ω) :
     f i z * rest f i z = (∏ j, f j) z := by
-  simpa only [ContinuousMap.mul_apply,rest] using
+  simpa only [mul_apply,rest] using
     congrArg (fun g : C(Ω,ℝ) => g z) (mul_prod_erase univ f (mem_univ i))
 
 theorem negative_cover (f : I → C(Ω,ℝ)) (z : Ω) :
@@ -28,7 +28,7 @@ theorem negative_cover (f : I → C(Ω,ℝ)) (z : Ω) :
   have h : ∃ i, f i z < 0 := by
     by_contra! hh
     apply hn
-    rw [ContinuousMap.prod_apply]
+    rw [prod_apply]
     exact prod_nonneg fun i _ => hh i
   obtain ⟨i,hi⟩ := h
   have hrest : 0 ≤ rest f i z := by
@@ -59,7 +59,7 @@ theorem crossing_rates (μ : Mean Ω) (r : I → ℝ) (hr : ∀ i, 0 ≤ r i) (f
       ∑ i, neg (f i)*(pos (rest f i)*w) from by
     apply ContinuousMap.le_def.mpr
     intro z
-    simpa only [ContinuousMap.sum_apply,ContinuousMap.mul_apply,sum_mul,mul_assoc] using
+    simpa only [sum_apply,mul_apply,sum_mul,mul_assoc] using
       mul_le_mul_of_nonneg_right (negative_cover f z) (h0 z))
   rw [map_sum] at hh
   apply hh.trans
@@ -71,7 +71,7 @@ theorem crossing_rates (μ : Mean Ω) (r : I → ℝ) (hr : ∀ i, 0 ≤ r i) (f
   apply μ.mono
   apply ContinuousMap.le_def.mpr
   intro z
-  simpa only [ContinuousMap.mul_apply,mul_assoc] using
+  simpa only [mul_apply,mul_assoc] using
     mul_le_mul_of_nonneg_right (positive_edge f i z) (h0 z)
 
 theorem crossing (μ : Mean Ω) (sizes : I → ℕ) (f : I → C(Ω,ℝ))

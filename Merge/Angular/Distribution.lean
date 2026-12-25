@@ -35,7 +35,7 @@ private theorem wheel_fourth (f : ℝ → ℝ) (z b : ℂ) (h : b^4 = 1) :
     linear_combination h
   simp only [mul_eq_zero, sub_eq_zero, add_eq_zero_iff_eq_neg] at e
   rcases e with (e | e) | (e | e) <;> rw [e] <;>
-    simp [wheel, Complex.I_mul_re, Complex.I_mul_im] <;> ring
+    simp [wheel] <;> ring
 
 private theorem noise_sum (a : Cut) (p : Hex) (f : ℝ → ℝ) :
     (∑ r, f (cosine (.inl (a,r),p))) =
@@ -87,8 +87,8 @@ private theorem wheel_sum (a : Cut) (f : ℝ → ℝ) :
     apply Complex.ext <;> simp +decide [α, Six.third, Complex.mul_re, Complex.mul_im] <;>
       nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
   cases ha : cut a 1
-  · simp only [Bool.false_eq_true, if_false, Fintype.sum_prod_type, Fin.sum_univ_three,
-      Fintype.sum_bool, point, Six.angle, if_true, mul_neg, neg, t₀, t₁, t₂, w₁, w₂, w₃]
+  · simp only [Bool.false_eq_true, ite_false, Fintype.sum_prod_type, Fin.sum_univ_three,
+      Fintype.sum_bool, point, Six.angle, ite_true, mul_neg, neg, t₀, t₁, t₂, w₁, w₂, w₃]
     ring
   · simp [w₁, Hex, Six.Axis, nsmul_eq_mul]
 

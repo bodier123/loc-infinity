@@ -79,7 +79,7 @@ theorem clip_loss (p h : A → ℝ) (hp : ∑ i, p i = 1) :
 omit [Nonempty A] in
 theorem mass_ge {p : ListFn Ω A} (hp : ∀ z, ∑ i, p i z = 1) (z : Ω) :
     1 ≤ positiveMass p z := by
-  rw [← hp z,positiveMass,ContinuousMap.sum_apply]
+  rw [← hp z,positiveMass,sum_apply]
   exact sum_le_sum fun i _ => le_max_left (p i z) 0
 
 def clip (p : ListFn Ω A) (hp : ∀ z, ∑ i, p i z = 1) : ListFn Ω A :=
@@ -95,7 +95,7 @@ theorem clip_probability (p : ListFn Ω A) (hp : ∀ z, ∑ i, p i z = 1) :
     exact div_nonneg (le_max_right (p i z) 0) (zero_le_one.trans (mass_ge hp z))
   intro z
   change ∑ i, pos (p i) z / positiveMass p z = 1
-  rw [← sum_div,← ContinuousMap.sum_apply]
+  rw [← sum_div,← sum_apply]
   exact div_self (zero_lt_one.trans_le (mass_ge hp z)).ne'
 
 def unsignedTotal (p h : ListFn Ω A) := ∑ i, ∑ j, |p i*p j| * |h i-h j|
@@ -111,8 +111,8 @@ theorem repair (μ : Mean Ω) (p h : ListFn Ω A) (hp : ∀ z, ∑ i, p i z = 1)
     have t := μ.mono (show signedTotal p h ≤ (2:ℝ) • (Swap.top h - ∑ i, p i*h i) from by
       apply ContinuousMap.le_def.mpr
       intro z
-      simpa only [signedTotal,ContinuousMap.sum_apply,ContinuousMap.mul_apply,
-        ContinuousMap.abs_apply,ContinuousMap.sub_apply,ContinuousMap.smul_apply,smul_eq_mul]
+      simpa only [signedTotal,sum_apply,mul_apply,
+        ContinuousMap.abs_apply,sub_apply,smul_apply,smul_eq_mul]
         using threshold (fun i => p i z) (fun i => h i z) (Swap.top h z)
           (hp z) (fun i => le_top h i z))
     rw [map_smul, smul_eq_mul,map_sub] at t
@@ -123,11 +123,11 @@ theorem repair (μ : Mean Ω) (p h : ListFn Ω A) (hp : ∀ z, ∑ i, p i z = 1)
         unsignedTotal p h - signedTotal p h from by
       apply ContinuousMap.le_def.mpr
       intro z
-      simp only [unsignedTotal,signedTotal,ContinuousMap.sum_apply,ContinuousMap.mul_apply,
-        ContinuousMap.abs_apply,ContinuousMap.sub_apply,ContinuousMap.smul_apply,smul_eq_mul]
+      simp only [unsignedTotal,signedTotal,sum_apply,mul_apply,
+        ContinuousMap.abs_apply,sub_apply,smul_apply,smul_eq_mul]
       have ec (i : A) : clip p hp i z = max (p i z) 0/(∑ j, max (p j z) 0) := by
         change pos (p i) z / positiveMass p z = _
-        rw [positiveMass,ContinuousMap.sum_apply]
+        rw [positiveMass,sum_apply]
         rfl
       simp only [ec]
       exact clip_loss (fun i => p i z) (fun i => h i z) (hp z))
@@ -140,7 +140,6 @@ theorem repair (μ : Mean Ω) (p h : ListFn Ω A) (hp : ∀ z, ∑ i, p i z = 1)
   unfold retained
   have hd : 0 < 1-e := by linarith
   field_simp
-  rw [le_div_iff₀ hd]
   linarith only [d,f]
 
 theorem repair_joint (μ : Mean Ω) (S : Submodule ℝ (ListFn Ω A)) (p : ListFn Ω A)

@@ -25,7 +25,9 @@ theorem joint_sum (n : ℕ) : ∑ z : BlockSeed n, jointWeight z = 1 := by
   simp [atom_sum]
 
 def prior (n : ℕ) : Mean (BlockSeed n) :=
-  discrete jointWeight (fun z => prod_nonneg fun k _ => scale_nn (z k).1.1) (joint_sum n)
+  discrete jointWeight (by
+    intro z
+    exact prod_nonneg fun k _ => scale_nn (z k).1.1) (joint_sum n)
 
 theorem independent (f : Fin n → Seed → ℂ) :
     (∑ z : BlockSeed n, (jointWeight z:ℂ) * ∏ k, f k (z k)) = ∏ k, avg (f k) := by
@@ -58,7 +60,7 @@ theorem moment_product (n : ℕ) (i k j l : Word n) :
   let f (s : Fin n) (z : Seed) := (kernel rays 0 (i s) (k s) *
       projector rays 0 (j s) (l s)) z
   unfold prior
-  simp only [discrete_complex,ContinuousMap.prod_apply]
+  simp only [discrete_complex,prod_apply]
   exact (independent f).trans (prod_congr rfl fun s _ => (marginal s (f s)).symm)
 
 /-- A concrete frame at every copy count. Success of the positive

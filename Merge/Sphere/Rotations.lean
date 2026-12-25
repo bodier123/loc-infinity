@@ -43,7 +43,7 @@ private theorem shift_ok : ∀ i j : Index,
 set_option maxHeartbeats 2000000 in
 private theorem shift_bij : ∀ i k : Index, ∃ j, shift i j = k := by decide +kernel
 
-def perm (i : Index) : Equiv.Perm Index := Equiv.ofBijective (shift i)
+@[no_expose] def perm (i : Index) : Equiv.Perm Index := Equiv.ofBijective (shift i)
   (Finite.surjective_iff_bijective.mp (shift_bij i))
 
 theorem perm_self (i : Index) : perm i i = 0 := by

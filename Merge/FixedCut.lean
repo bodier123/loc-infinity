@@ -25,7 +25,7 @@ theorem q_diag (p : Hex) (i : Letter) : Q (fixed,p) i i = 1/8 :=
   flat_diag _ _ _ (point_unit _) _
 
 theorem k_diag (p : Hex) (i : Letter) : K (fixed,p) i i = 1/8 := by
-  rw [fixed,flat_K,multiplier,if_pos rfl,one_mul]
+  rw [fixed,flat_K,multiplier,ite_eq_left rfl,one_mul]
   exact q_diag p i
 
 theorem q_cross (p : Hex) : Q (fixed,p) 1 0 = (1/8)*point p := by
@@ -39,7 +39,7 @@ theorem q_cross (p : Hex) : Q (fixed,p) 1 0 = (1/8)*point p := by
   rw [e]
 
 theorem k_cross (p : Hex) : K (fixed,p) 1 0 = (1/8)*((-81/80)*point p) := by
-  rw [fixed,flat_K,multiplier,if_neg (by decide : cut 0 1 ≠ cut 0 0)]
+  rw [fixed,flat_K,multiplier,ite_eq_right (by decide : cut 0 1 ≠ cut 0 0)]
   change (-162/160:ℂ)*Q (fixed,p) 1 0 = _
   rw [q_cross]; ring
 
@@ -51,16 +51,16 @@ theorem block_eval (p : Phases n) (R : Site (Seeds n) n) (a : ℝ)
     response R (effect n b) (input p) =
       scale n + b*(scale n * (a^n * (joint p).im)) := by
   have diag (w : Word n) : tensor R w w (input p) = (scale n:ℂ) := by
-    simp only [tensor,ContinuousMap.prod_apply,d,prod_const,card_univ,Fintype.card_fin,scale]
+    simp only [tensor,prod_apply,d,prod_const,card_univ,Fintype.card_fin,scale]
     push_cast; rfl
   let c := (scale n:ℂ) * ((a:ℂ)^n * joint p)
   have xx : tensor R (hi n) (lo n) (input p) = c := by
-    simp only [tensor,ContinuousMap.prod_apply,hi,lo,x,prod_mul_distrib,prod_const,
+    simp only [tensor,prod_apply,hi,lo,x,prod_mul_distrib,prod_const,
       card_univ,Fintype.card_fin,c,scale,joint]
     push_cast; rfl
   have yy : tensor R (lo n) (hi n) (input p) = conj c := by
     rw [← xx]
-    simp only [tensor,ContinuousMap.prod_apply,hi,lo,y,map_prod]
+    simp only [tensor,prod_apply,hi,lo,y,map_prod]
   rw [effect_eval R _ _ _ (diag _) (diag _) xx yy,show c =
     (scale n:ℂ)*(((a^n:ℝ):ℂ)*joint p) by simp [c]]
   simp only [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero]

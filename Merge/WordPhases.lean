@@ -56,14 +56,14 @@ theorem local_alice (s : SiteSeed) (i : Letter) :
 
 theorem bob_entry (x : Word n) (z : Seeds n) :
     tensor (bob n) (other x) x z = (scale n:ℂ) * angleWord x z := by
-  rw [tensor,ContinuousMap.prod_apply]
+  rw [tensor,prod_apply]
   change (∏ j, Q (z j) (step (x j)) (x j)) = _
   simp only [local_bob,prod_mul_distrib,prod_const,card_univ,Fintype.card_fin,angleWord,scale]
   push_cast; rfl
 
 theorem alice_entry (x : Word n) (z : Seeds n) :
     tensor (alice n) (other x) x z = (scale n:ℂ) * ((G z:ℂ) * angleWord x z) := by
-  rw [tensor,ContinuousMap.prod_apply]
+  rw [tensor,prod_apply]
   change (∏ j, K (z j) (step (x j)) (x j)) = _
   simp only [local_alice,prod_mul_distrib,prod_const,card_univ,Fintype.card_fin,angleWord,scale,
     G,Complex.ofReal_prod]
@@ -71,7 +71,7 @@ theorem alice_entry (x : Word n) (z : Seeds n) :
 
 theorem no_signal (z : Seeds n) (h : ¬∀ j, active (z j) ≠ 0) (a : Label n) :
     scores n a z = 0 := by
-  push_neg at h
+  push Not at h
   obtain ⟨j,hj⟩ := h
   have e (s : SiteSeed) (hs : active s = 0) (i : Letter) : localPhase s i = 0 := by
     rcases s with ⟨⟨c,r⟩|⟨x,y⟩,p⟩
@@ -92,13 +92,13 @@ theorem score_eq (x : Word n) (d : Dial) (z : Seeds n) :
 theorem row_eq (x : Word n) (d : Dial) (z : Seeds n) (h : ∀ j, active (z j) ≠ 0) :
     signedRow (measure n) (x,d) z = scale n / 12 * (1 + G z * coordinate x d z) := by
   have a (v : Word n) : tensor (alice n) v v z = (scale n:ℂ) := by
-    rw [tensor,ContinuousMap.prod_apply]
+    rw [tensor,prod_apply]
     change (∏ i, K (z i) (v i) (v i)) = _
     simp only [Probe.diag_A _ (h _),prod_const,card_univ,Fintype.card_fin,scale]
     push_cast; rfl
   have b : tensor (alice n) x (other x) z =
       conj ((scale n:ℂ) * ((G z:ℂ) * angleWord x z)) := by
-    rw [← alice_entry,tensor,tensor,ContinuousMap.prod_apply,ContinuousMap.prod_apply,map_prod]
+    rw [← alice_entry,tensor,tensor,prod_apply,prod_apply,map_prod]
     exact prod_congr rfl fun i _ => (K_star _ _ _).symm
   change response (alice n) (piece x (other x) (tick d)) z = _
   rw [piece_eval _ _ _ _ _ _ _ _ (a x) (a _) (alice_entry x z) b,

@@ -37,7 +37,7 @@ theorem matching_povm (H : A → Op n) (hh : ∀ i, (H i).IsHermitian) :
   have hk : 0 < K := by unfold K; positivity
   let t := 1/(2*K)
   have ht : 0 < t := by unfold t; positivity
-  have tk : t*K = 1/2 := by unfold t; field_simp; ring
+  have tk : t*K = 1/2 := by unfold t; field_simp
   let op (i) : Op n := (2/m) • ((1/2:ℝ) • (1 : Op n) + t • B i)
   have pos (i : A) : (op i).PosSemidef := by
     apply psd_scale _ (show 0 ≤ 2/m by positivity)
@@ -71,8 +71,8 @@ theorem signedTotal_scale {Ω B : Type} [TopologicalSpace Ω] [Fintype B]
     (h : ∀ i j z, p i z ≠ 0 → p j z ≠ 0 → g i z - g j z = c * (r i z - r j z)) :
     signedTotal p g = c • signedTotal p r := by
   ext z
-  simp only [signedTotal,ContinuousMap.sum_apply,ContinuousMap.mul_apply,
-    ContinuousMap.abs_apply,ContinuousMap.sub_apply,ContinuousMap.smul_apply,smul_eq_mul,mul_sum]
+  simp only [signedTotal,sum_apply,mul_apply,
+    ContinuousMap.abs_apply,sub_apply,smul_apply,smul_eq_mul,mul_sum]
   apply sum_congr rfl
   intro i _
   apply sum_congr rfl

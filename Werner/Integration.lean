@@ -35,18 +35,18 @@ theorem Geometry.unified {L x S β P N l : ℝ} (g : Geometry L x S β P N)
   by_cases hL : L ≤ 4
   · have hc : L ≤ cut := by unfold cut; linarith
     have hs : ¬ S < 8-cut := by linarith
-    rw [held,if_neg hs,hit,if_neg (not_lt.mpr hc),max_eq_right (sub_nonpos.mpr hL)]
+    rw [held,ite_eq_right hs,hit,ite_eq_right (not_lt.mpr hc),max_eq_right (sub_nonpos.mpr hL)]
     linarith [(sigma_range hl).2, g.diff,g.nn,mul_nonneg (by linarith : 0 ≤ l) g.nn]
   rw [max_eq_left (by linarith : 0 ≤ L-4),← hA]
   by_cases hs : S < 8-cut
   · have hc : cut < L := by linarith
-    rw [held,if_pos hs,hit,if_pos hc]
+    rw [held,ite_eq_left hs,hit,ite_eq_left hc]
     apply exceptional hl g.lo g.hi hs g.pp g.ortho
     intro hx
     apply le_of_mul_le_mul_left _ (sub_pos.mpr g.hi)
     linarith only [g.ray, mul_nonneg (show 0 ≤ L-(8-S) by linarith)
       (show 0 ≤ 1-2*x by linarith)]
-  · rw [held,if_neg hs]
+  · rw [held,ite_eq_right hs]
     have h0 : 0 ≤ hit L x := by unfold hit; split_ifs <;> norm_num
     have s0 : 0 ≤ S := by unfold cut at hs; linarith
     have h := regular hl g.lo g.hi.le s0 g.nn g.diff g.ortho
@@ -105,7 +105,7 @@ theorem average_reserve {X S β P N : Z → ℝ} {L l : ℝ} (hl : 22 ≤ l)
       have h1 := mul_le_mul hp (show 1/10 ≤ 1-2*(∫ z, X z ∂μ) by linarith)
         (by norm_num) (le_max_right _ _)
       linarith
-    · simp only [hit,if_neg hc,integral_zero,sub_zero]
+    · simp only [hit,ite_eq_right hc,integral_zero,sub_zero]
       exact le_add_of_nonneg_right (mul_nonneg (le_max_right _ _) (by linarith))
   linarith only [mul_le_mul_of_nonneg_left hb (sigma_range hl).1]
 

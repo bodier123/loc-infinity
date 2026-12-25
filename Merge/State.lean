@@ -43,7 +43,7 @@ def candidate : State := fun i j => W i.1 i.2 j.1 j.2
 
 theorem candidate_eq : candidate = family (1/181) := by
   ext ⟨i,j⟩ ⟨k,l⟩ : 1
-  simp only [candidate, W, unitEntry, family, sub_apply, smul_apply, Complex.real_smul,
+  simp only [candidate, W, unitEntry, family, Matrix.sub_apply, Matrix.smul_apply, Complex.real_smul,
     Matrix.one_apply, flipOp, Prod.swap_prod_mk, Prod.mk.injEq, Complex.ofReal_div,
     Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_one]
   split_ifs <;> first | solve | ring1 | exfalso; tauto
@@ -57,23 +57,17 @@ theorem powers_iff : localPowers candidate ↔ AllPowers := by
 
 theorem flip_square : flipOp * flipOp = 1 := by
   ext i j : 1
-  simp [Matrix.mul_apply, flipOp, Matrix.one_apply, ite_mul,mul_ite]
+  simp [Matrix.mul_apply, flipOp, Matrix.one_apply, mul_ite]
 
 theorem flip_self : flipOpᴴ = flipOp := by
   ext i j : 1
-  simp [flipOp, Prod.swap_eq_iff_eq_swap, eq_comm]
+  simp [flipOp]
   have e : j = Prod.swap i ↔ i = Prod.swap j := by
     constructor <;> intro h <;> rw [h,Prod.swap_swap]
   simp only [e]
 
 theorem psd_scale {ι : Type} [Fintype ι] {T : Matrix ι ι ℂ} (h : T.PosSemidef) {r : ℝ} (hr : 0 ≤ r) :
-    (r • T).PosSemidef := by
-  refine ⟨?_,?_⟩
-  · unfold IsHermitian
-    rw [conjTranspose_smul,star_trivial,h.1.eq]
-  intro x
-  rw [smul_mulVec_assoc,dotProduct_smul,Complex.real_smul]
-  exact mul_nonneg (Complex.nonneg_iff.mpr ⟨hr, rfl⟩) (h.2 x)
+    (r • T).PosSemidef := h.smul hr
 
 theorem family_pos {t : ℝ} (h : 0 ≤ t) (ht : t ≤ 1) : (family t).PosSemidef := by
   have p := psd_scale (Matrix.PosSemidef.one (n:=Pair) (R:=ℂ))
@@ -84,7 +78,7 @@ theorem family_pos {t : ℝ} (h : 0 ≤ t) (ht : t ≤ 1) : (family t).PosSemide
     Matrix.mul_sub,Matrix.mul_one,flip_square] at q
   convert p.add q using 1
   ext i j : 1
-  simp only [family,sub_apply,smul_apply,add_apply,Complex.real_smul,
+  simp only [family,Matrix.sub_apply,Matrix.smul_apply,Matrix.add_apply,Complex.real_smul,
     Complex.ofReal_div, Complex.ofReal_sub,Complex.ofReal_mul,Complex.ofReal_ofNat,
     Complex.ofReal_add,Complex.ofReal_one]
   ring
@@ -103,7 +97,7 @@ theorem family_trace (t : ℝ) : (family t).trace = 1 := by
 def swapMean : State →ₗ[ℝ] ℝ where
   toFun R := (R * flipOp).trace.re
   map_add' R S := by simp [Matrix.add_mul]
-  map_smul' c R := by simp [Matrix.smul_mul,Complex.real_smul]
+  map_smul' c R := by simp [Complex.real_smul]
 
 theorem swap_family (t : ℝ) : swapMean (family t) = -t := by
   change ((family t * flipOp).trace).re = -t

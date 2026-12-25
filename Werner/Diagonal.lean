@@ -24,7 +24,7 @@ theorem local_of_positive {Ω : Type} [TopologicalSpace Ω]
   apply μ.mono
   apply ContinuousMap.le_def.mpr
   intro z
-  rw [ContinuousMap.sum_apply]
+  rw [sum_apply]
   calc
     _ ≤ ∑ a, p x a z * best R g x z := sum_le_sum fun a _ =>
         mul_le_mul_of_nonneg_left (answer_le_best R g x a z) (hp _ _ _)
@@ -61,26 +61,21 @@ theorem diagonal_entry (i j l : Word n) :
     Wpow i l i j = if j = l then (law i j : ℂ) else 0 := by
   by_cases h : j=l
   · subst l
-    rw [if_pos rfl,law,Complex.ofReal_prod,Wpow]
+    rw [ite_eq_left rfl,law,Complex.ofReal_prod,Wpow]
     apply prod_congr rfl
     intro s _
     by_cases hh : i s = j s
     · simp [mass,W,unitEntry,hh]
     · simp [mass,W,unitEntry,hh,Ne.symm hh]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     obtain ⟨s,hs⟩ := Function.ne_iff.mp h
     apply prod_eq_zero (mem_univ s)
     by_cases hh : i s = j s
-    · simp [W,unitEntry,hh,hs,Ne.symm hs]
+    · simp [W,unitEntry,hh,Ne.symm hs]
     · simp [W,unitEntry,hh,Ne.symm hs]
 
-theorem diag_pos {M : Op n} (hm : M.PosSemidef) (i : Word n) : 0 ≤ (M i i).re := by
-  have h := hm.2 (Pi.single i 1)
-  have hs : star (Pi.single i 1 : Word n → ℂ) = (Pi.single i 1 : Word n → ℂ) := by
-    ext j
-    by_cases hj : j = i <;> simp [Pi.single_apply,hj]
-  rw [hs, Matrix.mulVec_single_one, single_dotProduct, one_mul] at h
-  exact (Complex.nonneg_iff.mp h).1
+theorem diag_pos {M : Op n} (hm : M.PosSemidef) (i : Word n) : 0 ≤ (M i i).re :=
+  (Complex.nonneg_iff.mp hm.diag_nonneg).1
 
 omit [Nonempty A] in
 theorem diag_sum (M : POVM n A) (i : Word n) : ∑ a, (M.op a i i).re = 1 := by
@@ -98,11 +93,11 @@ theorem born_eq (M D : Op n) (hM : M.IsHermitian)
     apply sum_congr rfl
     intro j _
     rw [sum_eq_single j]
-    · rw [diagonal_entry,if_pos rfl]
+    · rw [diagonal_entry,ite_eq_left rfl]
       have hm := Complex.conj_eq_iff_im.mp (show conj (M i i) = M i i from hM.apply i i)
       simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,hm]
       ring
-    · intro l _ hl; rw [diagonal_entry,if_neg (Ne.symm hl),mul_zero]
+    · intro l _ hl; rw [diagonal_entry,ite_eq_right (Ne.symm hl),mul_zero]
     · simp
   · intro k _ hk; simp [h i k (Ne.symm hk)]
   · simp
@@ -115,7 +110,7 @@ def discreteMean (n : ℕ) : Mean (Seed n) where
     map_add' := by intro f g; simp [mul_add,sum_add_distrib]
     map_smul' := by
       intro c f
-      simp only [ContinuousMap.smul_apply, RingHom.id_apply, smul_eq_mul,mul_sum]
+      simp only [smul_apply, RingHom.id_apply, smul_eq_mul,mul_sum]
       apply sum_congr rfl; intro i _
       apply sum_congr rfl; intro j _
       ring }

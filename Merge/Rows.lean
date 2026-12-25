@@ -3,6 +3,7 @@ module
 public import Werner.SwapMenu
 public import Werner.Quantum
 public import Werner.Diagonal
+import Mathlib.Analysis.Convex.Cone.Extension
 
 /-! Support inequalities on the operator tests yield a single positive
 functional on all continuous lists. The functional is the joint law of the
@@ -41,7 +42,7 @@ theorem ceiling_smul (μ : Mean Ω) (c : ℝ) (hc : 0 < c) (h : ListFn Ω A) :
     apply le_antisymm
     · rw [hi]
       exact mul_le_mul_of_nonneg_left (le_top h i z) hc.le
-    · rw [ContinuousMap.smul_apply,hj]
+    · rw [smul_apply,hj]
       exact le_top (c • h) j z
   rw [ceiling,he,map_smul,smul_eq_mul,ceiling]
 
@@ -62,7 +63,7 @@ theorem prob_le {μ : Mean Ω} {p : ListFn Ω A} (hp : ∀ i z, 0 ≤ p i z)
   apply μ.mono
   apply ContinuousMap.le_def.mpr
   intro z
-  simp only [ContinuousMap.sum_apply,ContinuousMap.mul_apply]
+  simp only [sum_apply,mul_apply]
   apply (sum_le_sum (s:=univ) (fun i _ =>
     mul_le_mul_of_nonneg_left (le_top h i z) (hp i z))).trans
   rw [← sum_mul, hs, one_mul]

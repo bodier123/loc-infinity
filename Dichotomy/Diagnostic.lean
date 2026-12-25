@@ -13,7 +13,7 @@ theorem fixed_exponential (Mtx : ∀ n, G.Matrices n) (e : G.T 1) (he : G.H e < 
     G.fixed n t - soft (L:=L) n t ≤
       exp (log 3 - n * ((G.P e - G.H e)^2/16)) := by
   apply (G.fixed_exp Mtx e he n t).trans
-  rw [sub_eq_add_neg, exp_add, exp_log (by norm_num : (0:ℝ)<3),← mul_neg,exp_nat_mul]
+  rw [sub_eq_add_neg, exp_add, exp_log (by norm_num : (0:ℝ)<3),← mul_neg,exp_natCast_mul]
   have hr := (rate_good (G.Hunit e).1 (G.Punit e).2 he).1
   apply mul_le_mul_of_nonneg_left _ (by norm_num)
   apply pow_le_pow_left₀ hr.le

@@ -17,8 +17,8 @@ def wordOp (M : Fin n → Op 1) : Op n :=
 
 theorem word_pos (M : Fin n → Op 1) (h : ∀ k, (M k).PosSemidef) :
     (wordOp M).PosSemidef := by
-  choose B e using fun k => posSemidef_iff_eq_conjTranspose_mul_self.mp (h k)
-  apply posSemidef_iff_eq_conjTranspose_mul_self.mpr
+  choose B e using fun k => psd_iff_gram.mp (h k)
+  apply psd_iff_gram.mpr
   refine ⟨wordOp B,?_⟩
   ext i j : 1
   have p (k : Fin n) : M k (fun _ => i k) (fun _ => j k) =
@@ -46,8 +46,8 @@ private theorem word_sum (M : POVM 1 Bool) (n : ℕ) :
   by_cases t : i = j
   · subst j; simp
   · obtain ⟨k,h⟩ := Function.ne_iff.mp t
-    rw [if_neg t]
-    exact prod_eq_zero (mem_univ k) (if_neg h)
+    rw [ite_eq_right t]
+    exact prod_eq_zero (mem_univ k) (ite_eq_right h)
 
 private theorem psd_sum {ι : Type} (s : Finset ι) (f : ι → Op n) (h : ∀ i, (f i).PosSemidef) :
     (∑ i ∈ s, f i).PosSemidef := by
@@ -69,7 +69,7 @@ def allYes (M : POVM 1 Bool) (n : ℕ) : POVM n Bool where
       rw [← eq_sub_of_add_eq e]
       exact psd_sum _ Q fun g => word_pos _ fun k => M.positive (g k)
     · exact word_pos _ fun _ => M.positive true
-  total := by simp [Fintype.sum_bool]
+  total := by simp
 
 variable {S : Type} [TopologicalSpace S]
 
@@ -85,7 +85,7 @@ theorem word_response (L : Site S 1) (R : Site (Fin n → S) n)
       · rfl
       · exact (eval_real L _ (hM k) ht _).symm
     rw [e]
-    simp only [evalC, tensor, ContinuousMap.sum_apply, ContinuousMap.smul_apply,
+    simp only [evalC, tensor, sum_apply, smul_apply,
       Fintype.prod_unique, smul_eq_mul]
     apply Fintype.sum_equiv (Equiv.funUnique (Fin 1) Letter)
     intro a
@@ -97,8 +97,8 @@ theorem word_response (L : Site S 1) (R : Site (Fin n → S) n)
     rfl
   have e : evalC R (wordOp M) z = ((∏ i, response L (M i) (z i) : ℝ) : ℂ) := by
     rw [Complex.ofReal_prod]
-    simp only [site,evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
-      wordOp,tensor,ContinuousMap.prod_apply,hr,← prod_mul_distrib]
+    simp only [site,evalC,sum_apply,smul_apply,smul_eq_mul,
+      wordOp,tensor,prod_apply,hr,← prod_mul_distrib]
     rw [Fintype.prod_sum (fun i a => ∑ b : Letter,
       M i (fun _ => a) (fun _ => b) * L 0 b a (z i))]
     apply sum_congr rfl

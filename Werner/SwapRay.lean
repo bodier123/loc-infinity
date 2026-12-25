@@ -46,7 +46,7 @@ theorem telescope_moment {a : ℝ} {n : ℕ} {f : ℕ → ℝ} (ha : 0 ≤ a)
       intro hk
       rw [pow_succ']
       exact (step k hk).trans (mul_le_mul_of_nonneg_left (ih (by omega)) (by positivity))
-  rw [Real.exp_nat_mul]
+  rw [Real.exp_natCast_mul]
   exact (aux n le_rfl).trans (pow_le_pow_left₀ (by positivity)
     (by rw [add_comm]; exact Real.add_one_le_exp _) n)
 

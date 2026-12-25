@@ -26,7 +26,6 @@ theorem shape_mean (f : Shape → ℝ) :
   have nn : (Fintype.card Noise:ℝ) ≠ 0 := by positivity
   push_cast
   field_simp
-  ring
 
 theorem atom_sum : ∑ z, atom z = 1 := by
   simpa only [mul_one,weight_sum] using shape_mean (fun _ => 1)
@@ -38,7 +37,7 @@ def discrete {Z : Type} [TopologicalSpace Z] [Fintype Z] (w : Z → ℝ)
     map_add' := by intro f g; simp [mul_add,sum_add_distrib]
     map_smul' := by
       intro c f
-      simp only [ContinuousMap.smul_apply,RingHom.id_apply,smul_eq_mul,mul_sum]
+      simp only [smul_apply,RingHom.id_apply,smul_eq_mul,mul_sum]
       exact sum_congr rfl fun z _ => mul_left_comm _ _ _ }
   mono := fun _ _ h => sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (h z) (hw z)
   norm := by simp [hn]
@@ -90,7 +89,7 @@ theorem avg_first (i k : Letter) :
   · subst k
     simp only [diag,avg_shape (fun u => mass u i),first_mass,unitEntry,ite_true]
     norm_num
-  rw [show unitEntry i k = 0 from if_neg e,zero_div]
+  rw [show unitEntry i k = 0 from ite_eq_right e,zero_div]
   apply vanish i ii
   intro z
   simp [entry,phase_shift,Ne.symm e,mul_assoc]
@@ -123,7 +122,7 @@ theorem mixed (i j l : Letter) (e : j ≠ l) :
   intro z
   rw [diag,diag]
   change (mass z.1.1 i:ℂ) * entry (shift j z) j l = _
-  simp [entry,phase_shift,Ne.symm e,mul_assoc,mul_left_comm,mul_comm]
+  simp [entry,phase_shift,Ne.symm e,mul_assoc,mul_left_comm]
 
 theorem avg_second (i k j l : Letter) :
     avg (fun z => entry z i k * entry z j l) =

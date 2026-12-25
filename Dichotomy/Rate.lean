@@ -54,7 +54,7 @@ private theorem schedule {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
       field_simp [hneg.ne]
     rw [ee] at hi
     calc
-      _ = exp (m*log r) := by rw [exp_nat_mul,exp_log hr]
+      _ = exp (m*log r) := by rw [exp_natCast_mul,exp_log hr]
       _ ≤ exp (-log n) := exp_le_exp.mpr hi
       _ = _ := by rw [exp_neg,exp_log hn,one_div]
 

@@ -26,8 +26,8 @@ private theorem entry (M : Op n) (a b : Letter) (i j : Word n) :
   simp [op]
 
 theorem positive {M : Op n} (h : M.PosSemidef) : (op M).PosSemidef := by
-  obtain ⟨B,rfl⟩ := posSemidef_iff_eq_conjTranspose_mul_self.mp h
-  apply posSemidef_iff_eq_conjTranspose_mul_self.mpr
+  obtain ⟨B,rfl⟩ := psd_iff_gram.mp h
+  apply psd_iff_gram.mpr
   refine ⟨op B,?_⟩
   ext i j : 1
   obtain ⟨⟨a,i⟩,rfl⟩ := (Fin.consEquiv (fun _ : Fin (n+1) => Letter)).surjective i
@@ -36,7 +36,7 @@ theorem positive {M : Op n} (h : M.PosSemidef) : (op M).PosSemidef := by
   rw [entry, Matrix.mul_apply,Matrix.mul_apply, split_sum, sum_eq_single_of_mem a (mem_univ a)]
   · by_cases e : a=b
     · subst b
-      simp [Matrix.mul_apply,entry]
+      simp [entry]
     · simp [entry,e]
   · intro k _ ne
     simp [entry,ne]
@@ -56,9 +56,9 @@ def measurement (M : POVM n A) : POVM (n+1) A where
           | zero => exact e
           | succ t => exact congrFun h t
         · rintro rfl; rfl
-      simp only [op,if_pos e,← Matrix.sum_apply,M.total,Matrix.one_apply,k]
+      simp only [op,ite_eq_left e,← Matrix.sum_apply,M.total,Matrix.one_apply,k]
     · have ne : i ≠ j := by rintro rfl; exact e rfl
-      simp [op,e,Matrix.one_apply,ne]
+      simp [op,e,ne]
 
 private def eval (L : SiteSeed → Letter → Letter → ℂ) (M : Op n) (z : Seeds n) :=
   ∑ i, ∑ j, M i j * ∏ k, L (z k) (j k) (i k)
@@ -73,7 +73,7 @@ private theorem eval_cons (L : SiteSeed → Letter → Letter → ℂ)
     · rw [mul_sum]
       apply sum_congr rfl
       intro j _
-      simp only [entry, if_true, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+      simp only [entry, ite_true, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
       ring
     · intro b _ ne
       simp [entry,Ne.symm ne]
@@ -82,14 +82,14 @@ private theorem eval_cons (L : SiteSeed → Letter → Letter → ℂ)
 
 theorem alice_cons (M : Op n) (s : SiteSeed) (z : Seeds n) :
     response (alice (n+1)) (op M) (Fin.cons s z) = response (alice n) M z := by
-  simp only [response, reC_eval, evalC, ContinuousMap.sum_apply, ContinuousMap.smul_apply,
-    smul_eq_mul, tensor, ContinuousMap.prod_apply]
+  simp only [response, reC_eval, evalC, sum_apply, smul_apply,
+    smul_eq_mul, tensor, prod_apply]
   exact congrArg Complex.re (eval_cons K K_unit M s z)
 
 theorem bob_cons (M : Op n) (s : SiteSeed) (z : Seeds n) :
     response (bob (n+1)) (op M) (Fin.cons s z) = response (bob n) M z := by
-  simp only [response, reC_eval, evalC, ContinuousMap.sum_apply, ContinuousMap.smul_apply,
-    smul_eq_mul, tensor, ContinuousMap.prod_apply]
+  simp only [response, reC_eval, evalC, sum_apply, smul_apply,
+    smul_eq_mul, tensor, prod_apply]
   exact congrArg Complex.re (eval_cons Q Q_unit M s z)
 
 theorem mean (g : C(Seeds (n+1),ℝ)) (f : C(Seeds n,ℝ))
@@ -117,8 +117,8 @@ theorem pooled (M : POVM n A) (r : ListFn (Seeds n) A) :
       (law n).E (signedTotal (signedRow M) r) := by
   apply mean
   intro s z
-  simp only [signedTotal, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-    ContinuousMap.abs_apply, ContinuousMap.sub_apply, signedRow,measurement,alice_cons,pull,
+  simp only [signedTotal, sum_apply, mul_apply,
+    ContinuousMap.abs_apply, sub_apply, signedRow,measurement,alice_cons,pull,
     ContinuousMap.coe_mk,Fin.tail_cons]
 
 theorem pairs (h : PairSafe (n+1)) : PairSafe n := by
@@ -127,7 +127,7 @@ theorem pairs (h : PairSafe (n+1)) : PairSafe n := by
     rw [total,total,← pair_eq,← pair_eq]
     apply mean
     intro s z
-    simp only [ContinuousMap.mul_apply,ContinuousMap.abs_apply,alice_cons,bob_cons]
+    simp only [mul_apply,ContinuousMap.abs_apply,alice_cons,bob_cons]
   rw [← e]
   exact h _ _ _ (positive hm) (positive hn)
 
@@ -141,7 +141,7 @@ theorem local_step (h : AllMeasurementsLocal (n+1)) : AllMeasurementsLocal n := 
       reproduce _ _ ((M x).positive a).isHermitian]
     apply mean
     intro s z
-    simp only [ContinuousMap.mul_apply,alice_cons,bob_cons]
+    simp only [mul_apply,alice_cons,bob_cons]
   rw [← e]
   exact h _ _
 

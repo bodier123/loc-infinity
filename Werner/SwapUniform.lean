@@ -18,7 +18,7 @@ theorem scale_oscillation {m : ℕ} {d : ℝ} (hd : 0 < d) (hm : (m:ℝ) ≤ d) 
     rw [add_comm]; exact Real.add_one_le_exp _
   have h : (1+(14:ℝ)/d)^m ≤ Real.exp 14 := by
     apply le_trans (pow_le_pow_left₀ (by positivity) hh m)
-    rw [← Real.exp_nat_mul,Real.exp_le_exp,← mul_div_assoc,div_le_iff₀ hd]
+    rw [← Real.exp_natCast_mul,Real.exp_le_exp,← mul_div_assoc,div_le_iff₀ hd]
     linarith
   rw [mul_comm 2000000 d]
   exact mul_le_mul hm (h.trans exp14_bound.le) (by positivity) hd.le
@@ -28,8 +28,7 @@ theorem scale_margin {d : ℝ} (hd : 1000000 ≤ d) :
   have hp : 0 < d := by linarith
   have hl : 1000000^2 ≤ d^2 := by nlinarith
   field_simp
-  rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-  nlinarith only [mul_le_mul_of_nonneg_right hl (show 0 ≤ d^3 by positivity),show 0 < d^3 by positivity]
+  linarith only [hl]
 
 variable {Ω X Y A B : Type} [TopologicalSpace Ω] [Fintype X] [Fintype Y]
   [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]

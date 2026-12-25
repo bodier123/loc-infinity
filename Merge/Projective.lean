@@ -26,7 +26,7 @@ private def reflected : Equiv.Perm Dial := ⟨turn,turn,turn_turn,turn_turn⟩
 
 private theorem tick_reflected (d : Dial) : tick (reflected d) = -conj (tick d) := by
   have a (k : Six.Axis) : Six.third (-k) = conj (Six.third k) := by
-    fin_cases k <;> apply Complex.ext <;> simp +decide [Six.third,Six.Axis,neg_div]
+    fin_cases k <;> apply Complex.ext <;> simp +decide [Six.third,neg_div]
   have b (k : Fin 4) : Six.ph (2-k) = -conj (Six.ph k) := by
     fin_cases k <;> simp +decide [Six.ph]
   change Six.third (-d.1) * Six.ph (2-d.2) = _
@@ -39,7 +39,7 @@ private theorem partner (i : Fin n) (x : Word n) (d : Dial) :
     tick (orient i (other x) d) = -conj (tick (orient i x d)) := by
   have e : ∀ a, (step a).val % 2 = 0 ↔ ¬ a.val % 2 = 0 := by decide
   simp only [orient,other,e]
-  split_ifs <;> first | contradiction | simp [tick_reflected]
+  split_ifs <;> simp [tick_reflected]
 
 private theorem other_other (x : Word n) : other (other x) = x :=
   funext fun _ => step_step _
@@ -64,7 +64,7 @@ private theorem one_pair (i : Fin n) (d : Dial) (x : Word n) :
   push_cast
   ring
 
-def basis (i : Fin n) (d : Dial) : POVM n (Word n) where
+@[no_expose] def basis (i : Fin n) (d : Dial) : POVM n (Word n) where
   op := arm i d
   positive x := by
     unfold arm
@@ -87,8 +87,8 @@ private theorem dyad_mul (x y z w : Word n) :
   ext i j
   by_cases h : y=z
   · subst z
-    by_cases p : i=x <;> simp [dyad,Matrix.mul_apply,p,ite_mul,mul_ite]
-  · by_cases p : i=x <;> simp [dyad,Matrix.mul_apply,p,h,Ne.symm h,ite_mul,mul_ite]
+    by_cases p : i=x <;> simp [dyad,Matrix.mul_apply,p,mul_ite]
+  · by_cases p : i=x <;> simp [dyad,Matrix.mul_apply,p,h,Ne.symm h,mul_ite]
 
 /-- Every outcome is a projection. -/
 theorem projective (i : Fin n) (d : Dial) (x : Word n) :
@@ -96,8 +96,8 @@ theorem projective (i : Fin n) (d : Dial) (x : Word n) :
   have ne : other x ≠ x := fun e => step_ne (x i) (congrFun e i)
   change arm i d x * arm i d x = arm i d x
   rw [arm_eq]
-  simp only [off,smul_mul_assoc,mul_smul_comm,add_mul,mul_add,dyad_mul,if_true,
-    if_neg ne,if_neg (Ne.symm ne),smul_zero,zero_add,add_zero]
+  simp only [off,smul_mul_assoc,mul_smul_comm,add_mul,mul_add,dyad_mul,ite_true,
+    ite_eq_right ne,ite_eq_right (Ne.symm ne),smul_zero,zero_add,add_zero]
   ext a b
   simp only [Matrix.smul_apply,Matrix.add_apply,Complex.real_smul,smul_eq_mul]
   push_cast
@@ -113,7 +113,7 @@ theorem trace_basis (i : Fin n) (d : Dial) (x : Word n) :
   simp [arm_eq,off,tr,ne,Ne.symm ne,Complex.real_smul]
   norm_num
 
-def selected (i : Fin n) (d : Dial) : ListFn (Seeds n) (Word n) :=
+@[no_expose] def selected (i : Fin n) (d : Dial) : ListFn (Seeds n) (Word n) :=
   fun x => scores n (x,orient i x d)
 
 theorem selected_test (i : Fin n) (d : Dial) : selected i d ∈ testSpace n (Word n) :=
@@ -128,7 +128,7 @@ private theorem row_scale (i : Fin n) (d : Dial) (x : Word n) (z : Seeds n) :
       Fintype.card Dial * signedRow (measure n) (x,orient i x d) z := by
   change responseMap (alice n) ((12:ℝ) • (measure n).op (x,orient i x d)) z = _
   have c : Fintype.card Dial = 12 := by simp [Dial,Six.Axis]
-  rw [map_smul,ContinuousMap.smul_apply,smul_eq_mul,c]
+  rw [map_smul,smul_apply,smul_eq_mul,c]
   norm_num
   rfl
 
@@ -146,8 +146,8 @@ theorem component_bound (i : Fin n) :
     response_sum (alice n) _ (fun _ _ => K_unit _) z
   have p : ∑ a, signedRow (measure n) a z = 1 :=
     response_sum (alice n) _ (fun _ _ => K_unit _) z
-  simp only [signedTotal,ContinuousMap.sum_apply,ContinuousMap.mul_apply,
-    ContinuousMap.abs_apply,ContinuousMap.sub_apply,ContinuousMap.smul_apply,smul_eq_mul]
+  simp only [signedTotal,sum_apply,mul_apply,
+    ContinuousMap.abs_apply,sub_apply,smul_apply,smul_eq_mul]
   exact recorded_average (orient i) (fun a => signedRow (measure n) a z)
     (fun a => scores n a z) (fun d x => signedRow (basis i d) x z)
     q p (fun x d => row_scale i d x z)
@@ -159,9 +159,9 @@ private def compatible (z : Seeds n) (x : Word n) : Prop :=
 private theorem absent (z : Seeds n) (x : Word n) (h : ¬compatible z x) (y : Word n) :
     tensor (alice n) x y z = 0 := by
   unfold compatible at h
-  push_neg at h
+  push Not at h
   obtain ⟨j,hj⟩ := h
-  rw [tensor,ContinuousMap.prod_apply]
+  rw [tensor,prod_apply]
   apply prod_eq_zero (mem_univ j)
   change K (z j) (x j) (y j) = 0
   by_cases p : Probe.active (z j) ≠ 0
@@ -188,7 +188,7 @@ private theorem supported (d : Dial) (x : Word n) (z : Seeds n)
 private theorem supported_diag (z : Seeds n) (x y : Word n)
     (h : compatible z x) (g : compatible z y) (f : Letter → Letter) :
     tensor (bob n) (f ∘ x) (f ∘ x) z = tensor (bob n) (f ∘ y) (f ∘ y) z := by
-  rw [tensor,tensor,ContinuousMap.prod_apply,ContinuousMap.prod_apply]
+  rw [tensor,tensor,prod_apply,prod_apply]
   apply prod_congr rfl
   intro j _
   change Q (z j) (f (x j)) (f (x j)) = Q (z j) (f (y j)) (f (y j))
@@ -228,7 +228,7 @@ private theorem readout (z : Seeds n) (x : Word n) (d : Dial) :
   let A := off x (other x) (tick d)
   have adj : Aᴴ = off (other x) x (conj (tick d)) := by
     ext a b
-    simp [A,off,dyad,Matrix.conjTranspose_apply,Complex.star_def,and_comm]
+    simp [A,off,dyad,Matrix.conjTranspose_apply]
     split_ifs <;> simp
   have ht : testMap n (off (other x) x (conj (tick d))) = testMap n A := by
     rw [← adj]
@@ -237,7 +237,7 @@ private theorem readout (z : Seeds n) (x : Word n) (d : Dial) :
     change response (bob n) (dyad y y) z = _
     rw [response,reC_eval,Probe.dyad_eval]
   change testMap n (piece x (other x) (tick d)) z = (diagPart z x + testMap n A z)/12
-  simp only [piece,map_smul,map_add,ht,ContinuousMap.smul_apply,ContinuousMap.add_apply,
+  simp only [piece,map_smul,map_add,ht,smul_apply,add_apply,
     smul_eq_mul,dy,diagPart,A]
   ring
 
@@ -260,7 +260,7 @@ theorem basis_matching (i : Fin n) (d : Dial) :
   have eq (x : Word n) (z : Seeds n) :
       response (bob n) ((basis i d).op x) z = diagPart z x + selected i d x z := by
     change responseMap (bob n) ((12:ℝ) • (measure n).op (x,orient i x d)) z = _
-    rw [map_smul,ContinuousMap.smul_apply,smul_eq_mul]
+    rw [map_smul,smul_apply,smul_eq_mul]
     change 12 * response (bob n) ((measure n).op (x,orient i x d)) z = _
     rw [readout,selected]
     ring

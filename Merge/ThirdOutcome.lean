@@ -23,12 +23,12 @@ theorem row_sum (hn : 0 < n) (z : Seeds n) : ∑ i, row hn z i = 1 :=
 theorem row_active (hn : 0 < n) (z : Seeds n) (h : ∀ i, active (z i) ≠ 0) :
     row hn z 0 + row hn z 1 = 2*scale n := by
   have d (v : Word n) : tensor (alice n) v v z = (scale n:ℂ) := by
-    rw [tensor,ContinuousMap.prod_apply]
+    rw [tensor,prod_apply]
     change (∏ i, K (z i) (v i) (v i)) = _
     simp only [diag_A _ (h _),prod_const,card_univ,Fintype.card_fin,scale]
     push_cast; rfl
   have y : tensor (alice n) (lo n) (hi n) z = conj ((scale n:ℂ)*((G z:ℂ)*Z z)) := by
-    rw [← across_K,tensor,tensor,ContinuousMap.prod_apply,ContinuousMap.prod_apply,map_prod]
+    rw [← across_K,tensor,tensor,prod_apply,prod_apply,map_prod]
     exact prod_congr rfl fun i _ => (K_star _ _ _).symm
   have e := effect_eval (alice n) z _ _ (d _) (d _) (across_K z) y
   change response (alice n) (effect n 1) z + response (alice n) (effect n (-1)) z = _
@@ -42,7 +42,7 @@ theorem room (hn : 0 < n) (z : Seeds n) (h : ∀ i, active (z i) ≠ 0) :
     · norm_num [gain]
   have u : G z ^ 2 ≤ (2:ℝ)^n := by
     rw [G,← prod_pow]
-    have e := prod_le_prod (s:=univ) (fun i _ => sq_nonneg (gain (z i))) (fun i _ => g (z i))
+    have e := prod_le_prod₀ (s:=univ) (fun i _ => sq_nonneg (gain (z i))) (fun i _ => g (z i))
     simpa using e
   have v : |(Z z).im|^2 ≤ 1 := by
     have t := Complex.abs_im_le_norm (Z z)

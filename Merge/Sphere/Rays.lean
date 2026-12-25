@@ -86,7 +86,7 @@ theorem ray_aff (m : ℂ) (c : Layout) (i k : Letter) :
   unfold Q₀ pr block
   by_cases hi : (c.1 i).val < 3 <;> by_cases hj : (c.1 i).val < 6 <;>
     by_cases hk : (c.1 k).val < 3 <;> by_cases hl : (c.1 k).val < 6 <;>
-      simp only [hi,hj,hk,hl,if_true,if_false,map_zero,zero_mul,mul_zero,Complex.zero_re] <;>
+      simp only [hi,hj,hk,hl,ite_true,ite_false,map_zero,zero_mul,mul_zero,Complex.zero_re] <;>
       assumption
 
 end Werner.Merge.Sphere

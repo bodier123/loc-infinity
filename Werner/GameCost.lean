@@ -48,11 +48,11 @@ theorem game_cost (P g : Behavior X Y A B) (pay : Payoff g) (μ : Mean Ω)
     (bound : ClassicalBound g c) : score P g ^ 2 ≤ c*K := by
   let w x := ∑ y, pay.weight x y
   have lo (x : X) (a : A) (z : Ω) : 0 ≤ answerScore R g x a z := by
-    simp only [answerScore,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul]
+    simp only [answerScore,sum_apply,smul_apply,smul_eq_mul]
     exact sum_nonneg fun y _ => sum_nonneg fun b _ =>
       mul_nonneg (pay.lo _ _ _ _) (R.nonneg _ _ _)
   have hi (x : X) (a : A) (z : Ω) : answerScore R g x a z ≤ w x := by
-    simp only [answerScore,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul]
+    simp only [answerScore,sum_apply,smul_apply,smul_eq_mul]
     apply sum_le_sum
     intro y _
     calc
@@ -74,14 +74,14 @@ theorem game_cost (P g : Behavior X Y A B) (pay : Payoff g) (μ : Mean Ω)
         exact sup'_le _ _ (fun a _ => hi x a z)
       obtain ⟨a⟩ := ‹Nonempty A›
       have hlo := (lo x a z).trans (answer_le_best R g x a z)
-      simp only [ContinuousMap.smul_apply,ContinuousMap.sum_apply,ContinuousMap.mul_apply,
-        ContinuousMap.add_apply,ContinuousMap.pow_apply,smul_eq_mul,positiveMass]
+      simp only [smul_apply,sum_apply,mul_apply,
+        add_apply,pow_apply,smul_eq_mul,positiveMass]
       exact square_pointwise (fun a => p x a z) (fun a => answerScore R g x a z)
         (fun a => lo x a z) (fun a => answer_le_best R g x a z) hlo hhi hu
     rw [score_identity P μ R p repr g x]
     have h := μ.mono point
     rw [map_add,map_smul,map_smul,map_smul,smul_eq_mul,smul_eq_mul,smul_eq_mul] at h
-    exact h.trans (add_le_add_left (mul_le_mul_of_nonneg_left (moment x) (nonneg x)) _)
+    exact h.trans (add_le_add_right (mul_le_mul_of_nonneg_left (moment x) (nonneg x)) _)
   have total (u : ℝ) (hu : 0 ≤ u) : 2*u*score P g ≤ u^2*c + K := by
     have he : ∑ x, μ.E (best R g x) ≤ c := by
       rw [← map_sum]
@@ -89,19 +89,17 @@ theorem game_cost (P g : Behavior X Y A B) (pay : Payoff g) (μ : Mean Ω)
       apply μ.mono
       apply ContinuousMap.le_def.mpr
       intro z
-      rw [ContinuousMap.sum_apply]
+      rw [sum_apply]
       exact best_le R g c bound z
     have h := sum_le_sum (s:=univ) (fun x _ => row x u hu)
     have hw : ∑ x, w x = 1 := pay.mass
     rw [← mul_sum,sum_add_distrib,← mul_sum,← sum_mul,hw,one_mul] at h
-    exact h.trans (add_le_add_right (mul_le_mul_of_nonneg_left he (sq_nonneg _)) _)
+    exact h.trans (add_le_add_left (mul_le_mul_of_nonneg_left he (sq_nonneg _)) _)
   rcases hq.eq_or_lt with h | h
   · rw [← h,zero_pow (by decide)]
     exact mul_nonneg hc hK.le
   have key := total (K / score P g) (by positivity)
   field_simp at key
-  rw [le_div_iff₀ (by positivity : 0 < score P g ^ 2)] at key
-  apply le_of_mul_le_mul_left _ hK
   linarith only [key]
 
 /-- If an admissible proxy loses at most a factor 2^m in score and the

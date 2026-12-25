@@ -71,10 +71,10 @@ theorem exp_14 : Real.exp 14 < 2000000 := by
     linarith
   have h : Real.exp 1 < 281/100 := by
     have h := pow_le_pow_left₀ (Real.exp_pos _).le h1 16
-    rw [← Real.exp_nat_mul] at h
+    rw [← Real.exp_natCast_mul] at h
     norm_num at h
     linarith
-  rw [show (14:ℝ) = (↑(14:ℕ) : ℝ)*1 by norm_num,Real.exp_nat_mul]
+  rw [show (14:ℝ) = (↑(14:ℕ) : ℝ)*1 by norm_num,Real.exp_natCast_mul]
   apply lt_of_le_of_lt (pow_le_pow_left₀ (Real.exp_pos _).le h.le 14)
   norm_num
 
@@ -85,7 +85,7 @@ theorem million_oscillation {m : ℕ} (hm : m ≤ 1000000) :
     have hh : 1+(14:ℝ)/1000000 ≤ Real.exp (14/1000000) := by
       rw [add_comm]; exact Real.add_one_le_exp _
     apply le_trans (pow_le_pow_left₀ (by norm_num) hh m)
-    rw [← Real.exp_nat_mul,Real.exp_le_exp]
+    rw [← Real.exp_natCast_mul,Real.exp_le_exp]
     linarith
   have hh := mul_le_mul hm' (h.trans exp_14.le) (by positivity) (by norm_num)
   norm_num at hh ⊢

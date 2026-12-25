@@ -16,11 +16,11 @@ theorem cutoff_power {k m : ℕ} {d : ℝ} (hd : d = 2000000^k)
   have a : 1+14/d ≤ Real.exp (14/d) := by
     rw [add_comm]; exact Real.add_one_le_exp _
   apply le_trans (pow_le_pow_left₀ (by positivity) a m)
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
   apply le_trans (b:=Real.exp ((k:ℝ)*14))
   · rw [Real.exp_le_exp,← mul_div_assoc,div_le_iff₀ hp]
     linarith
-  · rw [Real.exp_nat_mul,hd]
+  · rw [Real.exp_natCast_mul,hd]
     exact pow_le_pow_left₀ (Real.exp_pos _).le exp_14.le k
 
 theorem cutoff_size {k : ℕ} (hk : 2 ≤ k) : 88920*(k:ℝ) ≤ 2000000^k := by
@@ -41,7 +41,7 @@ theorem discarded (s : J → ℕ) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j)
     (avg : ∑ j, w j*(s j:ℝ) ≤ k/36) :
     (∑ j, if k*d < (s j:ℝ) then w j else 0) ≤ 1/(36*d) := by
   apply le_of_mul_le_mul_right _ (mul_pos hk hd)
-  rw [sum_mul,show 1/(36*d)*(k*d) = k/36 by field_simp; ring]
+  rw [sum_mul,show 1/(36*d)*(k*d) = k/36 by field_simp]
   apply le_trans _ avg
   apply sum_le_sum
   intro j _
@@ -67,7 +67,7 @@ theorem cutoff_rate {k : ℕ} {d : ℝ} (hk : 2 ≤ k) (hd : d = 2000000^k) :
     2470*(1/d)^4*((k:ℝ)*d*d) ≤ 1/(36*d) := by
   have hp : 0 < d := hd.symm ▸ (by positivity : (0:ℝ) < 2000000^k)
   calc
-    _ = (2470*(k:ℝ))/d^2 := by field_simp; ring
+    _ = (2470*(k:ℝ))/d^2 := by field_simp
     _ ≤ 1/(36*d) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       nlinarith only [mul_le_mul_of_nonneg_right ((cutoff_size hk).trans_eq hd.symm) hp.le]

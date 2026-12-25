@@ -48,13 +48,13 @@ theorem floor_mem {b : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) : b ∈ A.values b :=
   obtain ⟨r⟩ := A.existsRow
   have sc : ∀ E : M ι, pay (b • (1 : M ι)) E = b * tr E := by
     intro E
-    simp [pay,tr,Matrix.smul_mul,Matrix.trace_smul]
+    simp [pay,tr,Matrix.trace_smul]
   have ps : (b • (1:M ι)).PosSemidef := by
     have h := Matrix.PosSemidef.diagonal (show (0 : ι → ℂ) ≤ fun _ => (b : ℂ) from
       fun _ => Complex.nonneg_iff.mpr ⟨hb,by simp⟩)
     convert h using 1
     ext i j
-    by_cases he : i=j <;> simp [he,Matrix.one_apply,Matrix.diagonal_apply]
+    by_cases he : i=j <;> simp [he]
   refine ⟨r,b • (1 : M ι),ps,?_,?_⟩
   · simp only [sc]
     rw [show (∑ i, A.w i * (b * tr (A.P i))) = b * (∑ i, A.w i * tr (A.P i)) by

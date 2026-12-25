@@ -43,9 +43,9 @@ theorem effect_join (M : Op k) (N : Op m) (i j : Word k) (x y : Word m) :
 
 theorem positive {M : Op k} {N : Op m} (h : M.PosSemidef) (g : N.PosSemidef) :
     (effect e M N).PosSemidef := by
-  obtain ⟨X,rfl⟩ := posSemidef_iff_eq_conjTranspose_mul_self.mp h
-  obtain ⟨Y,rfl⟩ := posSemidef_iff_eq_conjTranspose_mul_self.mp g
-  apply posSemidef_iff_eq_conjTranspose_mul_self.mpr
+  obtain ⟨X,rfl⟩ := psd_iff_gram.mp h
+  obtain ⟨Y,rfl⟩ := psd_iff_gram.mp g
+  apply psd_iff_gram.mpr
   refine ⟨effect e X Y,?_⟩
   ext i j : 1
   simp only [effect,Matrix.mul_apply,conjTranspose_apply,star_mul',sum_mul,mul_sum]

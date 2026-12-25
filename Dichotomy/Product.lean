@@ -46,7 +46,7 @@ theorem site (S : Site) (i j k : J) : moment S i j k = target i j k := by
     funext u
     simp [row,a,b]
     split <;> norm_num
-    all_goals ring
+    ring
   unfold moment target
   rw [eq,map_add,map_smul,map_smul,S.first,S.least]
   simp only [smul_eq_mul,δ,a,b]

@@ -68,7 +68,7 @@ theorem Slice.step {i : ℕ} {G B : ℝ} (s : Slice i G B) (hi : i < 725)
       s.g + (multiplier i*(1-2*error i)) • s.a from by
     apply ContinuousMap.le_def.mpr
     intro z
-    simp only [ContinuousMap.add_apply,ContinuousMap.smul_apply,smul_eq_mul,error]
+    simp only [add_apply,smul_apply,smul_eq_mul,error]
     linarith only [s.ray (schedule725.1 i hi) z, neg_le_abs (s.g z - multiplier i*s.h z)])
   simp only [map_add,map_smul,smul_eq_mul,s.absolute,s.signed,s.switchH,s.switchA] at p
   linarith only [p,mul_le_mul_of_nonneg_left old (multiplier_pos i).le]

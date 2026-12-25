@@ -37,7 +37,7 @@ theorem ray {ρ : M D} (herm : ρ.IsHermitian) (refHerm : (refOp ρ).IsHermitian
   apply ent
   rw [← reduction]
   apply Matrix.PosSemidef.conjTranspose_mul_mul_same
-  apply hA.posSemidef_of_eigenvalues_nonneg
+  apply hA.posSemidef_iff_eigenvalues_nonneg.mpr
   intro i
   rw [hA.eigenvalues_eq]
   generalize (WithLp.equiv 2 (D → ℂ)) (hA.eigenvectorBasis i) = v

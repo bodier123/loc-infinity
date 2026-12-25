@@ -29,8 +29,8 @@ theorem one_born (M D : Op 1) :
   unfold born
   congr 1
   simp only [t,← sum_div,sum_sub_distrib,← mul_sum,sum_ite_eq',sum_ite_eq,
-    mem_univ,ite_true,factor,sum_const_zero]
-  simp only [← mul_sum,← sum_mul,Matrix.trace,Matrix.diag,Matrix.mul_apply]
+    mem_univ,ite_true,factor]
+  simp only [← sum_mul,Matrix.trace,Matrix.diag,Matrix.mul_apply]
   ring
 
 theorem matched_basis (M : POVM 1 Letter)
@@ -78,7 +78,7 @@ theorem nine_bases_fail (F : Frame Nine 1)
       change (if z.1 = a then (0:ℝ) else 1/8) = _
       split <;> ring
     rw [uniform,Fintype.sum_prod_type]
-    simp only [f,sum_sub_distrib,sum_const,card_univ,nsmul_eq_mul,← mul_sum,sum_ite_eq',mem_univ,ite_true]
+    simp only [f,sum_sub_distrib,sum_const,card_univ,nsmul_eq_mul]
     norm_num [Letter]
   intro ok
   have t := common_lower F M ok b low

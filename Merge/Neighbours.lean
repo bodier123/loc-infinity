@@ -59,7 +59,7 @@ theorem union {μ : Mean Ω} {p : I → C(Ω,ℝ)} {w : C(Ω,ℝ)} (hw : ∀ z, 
         apply μ.mono
         apply ContinuousMap.le_def.mpr
         intro z
-        simpa only [ContinuousMap.sum_apply,ContinuousMap.mul_apply,sum_mul,mul_assoc] using
+        simpa only [sum_apply,mul_apply,sum_mul,mul_assoc] using
           mul_le_mul_of_nonneg_right (negative_cover p z) (hw z)
       _ ≤ ∑ i, (k i:ℝ)*perSite*B := by
         rw [map_sum]

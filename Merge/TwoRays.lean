@@ -25,8 +25,8 @@ theorem expand_two {Ω : Type} [TopologicalSpace Ω] (L : Site Ω n)
     (split : ∀ s i j, L s i j z = ∑ b, (a b:ℂ) * pr (v s b) i j) :
     evalC L M z = ∑ f : Mask n, ((∏ s, a (f s):ℝ):ℂ) *
       (∑ i, ∑ j, M i j * ∏ s, pr (v s (f s)) (j s) (i s)) := by
-  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
-    tensor,ContinuousMap.prod_apply,mul_sum]
+  simp only [evalC,sum_apply,smul_apply,smul_eq_mul,
+    tensor,prod_apply,mul_sum]
   rw [sum_comm (f:=fun (f : Mask n) (i : Word n) =>
     ∑ j, ((∏ s, a (f s):ℝ):ℂ) * (M i j * ∏ s, pr (v s (f s)) (j s) (i s)))]
   apply sum_congr rfl

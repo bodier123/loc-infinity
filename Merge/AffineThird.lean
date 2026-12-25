@@ -54,18 +54,16 @@ private theorem form (hn : 0 < n) (t : ℝ) (z : Seeds n) :
   have e : payout hn t z =
       2*|a-b| *(row hn z 0*row hn z 1 +
         row hn z 2*(row hn z 0*|t|+row hn z 1*|1-t|)) := by
-    simp only [payout, signedTotal, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-      ContinuousMap.abs_apply, ContinuousMap.sub_apply, Fin.sum_univ_three]
-    exact (by simpa only [Fin.sum_univ_three] using three (row hn z) a b t)
+    simpa only [payout, signedTotal, Fin.sum_univ_three] using! three (row hn z) a b t
   rw [e, d]
   by_cases h : ∀ i, active (z i) ≠ 0
   · have diag (v : Word n) : tensor (alice n) v v z = (scale n:ℂ) := by
-      rw [tensor, ContinuousMap.prod_apply]
+      rw [tensor, prod_apply]
       change (∏ i, K (z i) (v i) (v i)) = _
       simp only [diag_A _ (h _), prod_const, card_univ, Fintype.card_fin, scale]
       push_cast; rfl
     have y : tensor (alice n) (lo n) (hi n) z = conj ((scale n:ℂ)*((G z:ℂ)*Z z)) := by
-      rw [← across_K, tensor, tensor, ContinuousMap.prod_apply, ContinuousMap.prod_apply, map_prod]
+      rw [← across_K, tensor, tensor, prod_apply, prod_apply, map_prod]
       exact prod_congr rfl fun i _ => (K_star _ _ _).symm
     have r := effect_eval (alice n) z _ _ (diag _) (diag _) (across_K z) y
     have s := row_sum hn z
@@ -93,7 +91,6 @@ private theorem centered_pay (hn : 0 < n) (t : ℝ) :
   apply mul_left_cancel₀ (two_ne_zero (α := ℝ))
   rw [two_mul]
   have e := congrArg₂ (· + ·) a b
-  dsimp only at e
   rw [← sum_add_distrib] at e
   rw [e, mul_sum]
   apply sum_congr rfl
@@ -151,7 +148,7 @@ private theorem lower (hn : 0 < n) (z : Seeds n) (t : ℝ) :
     · norm_num [gain]
   have b : |G z| ≤ radius n := by
     rw [G, abs_prod]
-    have e := prod_le_prod (s := univ) (fun i _ => abs_nonneg (gain (z i))) (fun i _ => a (z i))
+    have e := prod_le_prod₀ (s := univ) (fun i _ => abs_nonneg (gain (z i))) (fun i _ => a (z i))
     simpa only [radius,prod_const,card_univ,Fintype.card_fin] using e
   have c : |(Z z).im| ≤ 1 := by
     by_cases h : ∀ i, active (z i) ≠ 0
@@ -164,7 +161,7 @@ private theorem lower (hn : 0 < n) (z : Seeds n) (t : ℝ) :
   apply add_le_add
   · apply mul_le_mul_of_nonneg_left _ (by unfold scale; positivity)
     apply sub_le_sub_left
-    simpa using pow_le_pow_left₀ (abs_nonneg _) d 2
+    simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) d 2
   · apply mul_le_mul_of_nonneg_left _ (small hn).le
     rw [sub_eq_add_neg]
     apply add_le_add le_rfl
@@ -287,8 +284,8 @@ theorem all_pointwise_iff (t : ℝ) :
   have e (i) : affineScores n (1/2) i z = scores hn z i := by
     fin_cases i <;> simp [affineScores,scores,measurement]
     ring
-  simp only [payout,signedTotal,ContinuousMap.sum_apply,ContinuousMap.mul_apply,
-    ContinuousMap.abs_apply,ContinuousMap.sub_apply,e]
+  simp only [payout,signedTotal,sum_apply,mul_apply,
+    ContinuousMap.abs_apply,sub_apply,e]
   exact pooled hn z
 
 
@@ -360,11 +357,11 @@ theorem probe_admissible (hn : 0 < n) (a : Fin 3) :
   have u : i=lo n ∨ i=hi n := by
     by_contra! bad
     apply h
-    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,Matrix.one_apply,e]
+    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,e]
   have v : j=lo n ∨ j=hi n := by
     by_contra! bad
     apply h
-    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,Matrix.one_apply,e]
+    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,e]
   rcases u with rfl|rfl <;> rcases v with rfl|rfl <;> simp [lo,hi]
 
 end Werner.Merge.Lending.Probe

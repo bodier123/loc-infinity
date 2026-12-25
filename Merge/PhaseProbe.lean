@@ -35,10 +35,11 @@ theorem positive (hn : 0 < n) (b : ℝ) (hb : b^2 = 1) : (effect n b).PosSemidef
     congr 1
     ext x y
     simp only [Matrix.add_apply,Matrix.smul_apply,Matrix.sub_apply,Matrix.mul_apply,
-      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,smul_eq_mul,v,dyad]
+      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,smul_eq_mul]
+    simp only [v,dyad]
     split_ifs <;> simp only [mul,map_one,map_zero,zero_mul,mul_zero,mul_one,one_mul,
       sub_zero,add_zero,zero_add] <;>
-      first | rfl | (exfalso; have := distinct hn; subst_vars; simp_all; done) |
+      first | (exfalso; have := distinct hn; subst_vars; simp_all; done) |
         (rw [map_mul,Complex.conj_ofReal,Complex.conj_I]; ring)
   rw [e]
   exact psd_scale (posSemidef_self_mul_conjTranspose _) (by norm_num)
@@ -67,7 +68,7 @@ def measurement (hn : 0 < n) : POVM n (Fin 3) where
 
 theorem dyad_eval {Ω : Type} [TopologicalSpace Ω] (R : Site Ω n)
     (i j : Word n) (z : Ω) : evalC R (dyad i j) z = tensor R j i z := by
-  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,dyad,ite_mul,zero_mul,one_mul,sum_ite_eq',mem_univ,ite_true]
+  simp only [evalC,sum_apply,smul_apply,smul_eq_mul,dyad,ite_mul,zero_mul,one_mul]
   simp
 
 theorem effect_eval {Ω : Type} [TopologicalSpace Ω] (R : Site Ω n) (z : Ω)
@@ -82,14 +83,14 @@ theorem effect_eval {Ω : Type} [TopologicalSpace Ω] (R : Site Ω n) (z : Ω)
         ((k:ℂ)*Complex.I) • (evalC R (dyad (hi n) (lo n)) - evalC R (dyad (lo n) (hi n)))) := by
     ext q
     simp only [effect,evalC,Matrix.smul_apply,Matrix.add_apply,Matrix.sub_apply,
-      ContinuousMap.sum_apply,ContinuousMap.smul_apply,ContinuousMap.add_apply,
-      ContinuousMap.sub_apply,Complex.real_smul,smul_eq_mul,mul_sum,← sum_add_distrib,
+      sum_apply,smul_apply,add_apply,
+      sub_apply,Complex.real_smul,smul_eq_mul,mul_sum,← sum_add_distrib,
       ← sum_sub_distrib]
     apply sum_congr rfl; intro i _
     apply sum_congr rfl; intro j _
     ring
   rw [response,reC_eval,e]
-  simp only [ContinuousMap.smul_apply,ContinuousMap.add_apply,ContinuousMap.sub_apply,
+  simp only [smul_apply,add_apply,sub_apply,
     dyad_eval,a,b,x,y,smul_eq_mul]
   norm_num [Complex.mul_re,Complex.mul_im]
   ring

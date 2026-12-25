@@ -17,8 +17,8 @@ theorem pure_nn (M : Op n) (hM : M.PosSemidef) (v : Fin n → Vec) :
     0 ≤ pureVal M v := by
   let r : Rays Unit n := fun s i => ContinuousMap.const _ (v s i)
   have e := bob_nonnegative r M hM ()
-  simp only [response,reC_eval,evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
-    smul_eq_mul,tensor,ContinuousMap.prod_apply] at e
+  simp only [response,reC_eval,evalC,sum_apply,smul_apply,
+    smul_eq_mul,tensor,prod_apply] at e
   exact e
 
 def Line (v : ℂ → Vec) : Prop := ∀ i, ∃ a b : ℂ, ∀ z, v z i = a + z*b

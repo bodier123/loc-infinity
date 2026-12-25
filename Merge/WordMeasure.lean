@@ -36,8 +36,8 @@ theorem positive (x y : Word n) (d : Dial) : (piece x y (tick d)).PosSemidef := 
     congr 1
     ext i j
     simp only [off,dyad,Matrix.add_apply,Matrix.smul_apply,smul_eq_mul,Matrix.mul_apply,
-      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,v,map_add,
-      map_one,map_zero,starRingEnd_self_apply]
+      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique]
+    simp only [v,map_add]
     have h := unit_tick d
     split_ifs <;> simp only [map_zero,map_one,starRingEnd_self_apply] <;>
       first | ring1 | linear_combination -h
@@ -51,7 +51,7 @@ theorem sum_piece (x y : Word n) :
     ← map_sum,zero_ticks,map_zero,zero_smul,add_zero,sum_const,card_univ,c]
   ext i j
   simp only [Matrix.add_apply,Matrix.smul_apply]
-  simp only [Complex.real_smul,nsmul_eq_mul,smul_eq_mul]
+  simp only [Complex.real_smul,nsmul_eq_mul]
   push_cast
   ring
 
@@ -80,7 +80,7 @@ theorem eval_off {Ω : Type} [TopologicalSpace Ω] (H : Site Ω n) (z : Ω)
     (x y : Word n) (u : ℂ) :
     evalC H (off x y u) z = u * tensor H y x z := by
   rw [← dyad_eval]
-  simp only [evalC,off,Matrix.smul_apply,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
+  simp only [evalC,off,Matrix.smul_apply,sum_apply,smul_apply,
     smul_eq_mul,mul_assoc,Finset.mul_sum]
 
 theorem score_eval (x : Word n) (d : Dial) (z : Seeds n) :
@@ -95,8 +95,8 @@ theorem piece_eval {Ω : Type} [TopologicalSpace Ω] (H : Site Ω n) (z : Ω)
   have e : evalC H (piece x y u) z =
       ((1/24:ℝ):ℂ) * (evalC H (dyad x x) z + evalC H (dyad y y) z +
         evalC H (off x y u) z + evalC H (off y x (conj u)) z) := by
-    simp only [evalC,piece,Matrix.add_apply,Matrix.smul_apply,ContinuousMap.sum_apply,
-      ContinuousMap.smul_apply,Complex.real_smul,smul_eq_mul,mul_assoc,Finset.mul_sum,
+    simp only [evalC,piece,Matrix.add_apply,Matrix.smul_apply,sum_apply,
+      smul_apply,Complex.real_smul,smul_eq_mul,mul_assoc,Finset.mul_sum,
       mul_add,add_mul,sum_add_distrib]
   rw [response,reC_eval,e,dyad_eval,dyad_eval,eval_off,eval_off,a,b,h,k,← map_mul]
   norm_num [Complex.mul_re]

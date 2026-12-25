@@ -13,7 +13,7 @@ def scoreAt (M : Op 1) (z : Seed) := (M * P z).trace.re
 
 theorem eval_proj (M : Op 1) (z : Seed) :
     evalC (projector rays) M z = (M * P z).trace := by
-  simp only [evalC,tensor,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
+  simp only [evalC,tensor,sum_apply,smul_apply,
     Fintype.prod_unique,smul_eq_mul,Matrix.trace,Matrix.diag,Matrix.mul_apply]
   rfl
 
@@ -29,7 +29,7 @@ theorem signed_formula (M : Op 1) (z : Seed) :
     simp only [mul_one,unitEntry,ee,Matrix.one_apply,P]
   have t : evalC (kernel rays) M z =
       (26:ℂ)/181 * M.trace - (27:ℂ)/181 * (M * P z).trace := by
-    simp only [evalC,tensor,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
+    simp only [evalC,tensor,sum_apply,smul_apply,
       Fintype.prod_unique,smul_eq_mul,key]
     have e : M.trace = (M * 1).trace := by rw [Matrix.mul_one]
     rw [e]

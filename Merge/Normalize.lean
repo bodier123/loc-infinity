@@ -17,13 +17,14 @@ theorem one_obs : observable F 1 = 1 := by
   let D : POVM n Unit := ⟨fun _ => 1,fun _ => .one,by simp⟩
   ext z
   have e := response_sum _ D F.unit z
-  simpa only [Fintype.sum_unique] using e
+  change response (projector F.v) 1 z = 1
+  simpa only [Fintype.sum_unique,D] using e
 
 theorem adj_response (v : Rays Ω n) (D : Op n) : responseMap (projector v) Dᴴ = responseMap (projector v) D := by
   ext z
   have e : evalC (projector v) Dᴴ z = conj (evalC (projector v) D z) := by
-    simp only [evalC, ContinuousMap.sum_apply, ContinuousMap.smul_apply, smul_eq_mul,
-      tensor, ContinuousMap.prod_apply, map_sum, map_mul, map_prod, project_herm,
+    simp only [evalC, sum_apply, smul_apply, smul_eq_mul,
+      tensor, prod_apply, map_sum, map_mul, map_prod, project_herm,
       Matrix.conjTranspose_apply, Complex.star_def]
     rw [sum_comm]
   exact (congrArg Complex.re e).trans (Complex.conj_re _)
@@ -41,7 +42,7 @@ theorem ray_hermitian_list (v : Rays Ω n) {h : ListFn Ω A}
   intro i
   rw [map_smul,map_add,adj_response,hD]
   ext z
-  simp only [ContinuousMap.smul_apply,ContinuousMap.add_apply,smul_eq_mul]
+  simp only [smul_apply,add_apply,smul_eq_mul]
   ring
 
 omit [Fintype A] [Nonempty A] in
@@ -77,7 +78,7 @@ theorem effect_range {h : ListFn Ω A} (hE : IsEffectList F h) (i : A) (z : Ω) 
     h i z ∈ Set.Icc (0:ℝ) 1 := by
   obtain ⟨E,pos,he⟩ := hE
   have u : 0 ≤ observable F (1-E i) z := bob_nonnegative _ _ (pos i).2 _
-  rw [map_sub,one_obs,ContinuousMap.sub_apply,ContinuousMap.one_apply,he] at u
+  rw [map_sub,one_obs,sub_apply,one_apply,he] at u
   exact ⟨by rw [← he]; exact bob_nonnegative _ _ (pos i).1 _,sub_nonneg.mp u⟩
 
 theorem ceiling_affine (μ : Mean Ω) (h : ListFn Ω A) {c : ℝ} (hc : 0 < c) :
@@ -90,7 +91,7 @@ theorem ceiling_affine (μ : Mean Ω) (h : ListFn Ω A) {c : ℝ} (hc : 0 < c) :
     apply le_antisymm
     · rw [hi]
       exact add_le_add (le_refl ((1/2:ℝ)*1)) (le_top (c • h) i z)
-    · rw [ContinuousMap.add_apply,hj]
+    · rw [add_apply,hj]
       exact le_top ((1/2:ℝ) • (1 : ListFn Ω A) + c • h) j z
   unfold ceiling
   rw [he,map_add,map_smul,μ.norm,smul_eq_mul,mul_one]
@@ -100,7 +101,7 @@ omit [Nonempty A] in
 theorem signed_unit (M : POVM n A) : value F.μ (signed F M) 1 = 1 := by
   have e : (∑ i, signed F M i * (1 : ListFn Ω A) i) = 1 := by
     ext z
-    simp only [ContinuousMap.sum_apply,Pi.one_apply,mul_one]
+    simp only [sum_apply,Pi.one_apply,mul_one]
     exact response_sum _ M F.trace_kernel z
   change F.μ.E _ = 1
   rw [e,F.μ.norm]
@@ -110,7 +111,7 @@ theorem interior_separator (M : POVM n A) (bad : ¬ Exact F M) :
     ∃ h : ListFn Ω A, IsEffectList F h ∧ 0 < ceiling F.μ h ∧
       value F.μ (signed F M) h < 1 ∧ ceiling F.μ h < value F.μ (signed F M) h := by
   rw [exact_iff] at bad
-  push_neg at bad
+  push Not at bad
   obtain ⟨f,hf,gap⟩ := bad
   obtain ⟨H,herm,rep⟩ := hermitian_list F hf
   let p := value F.μ (signed F M) f
@@ -128,7 +129,7 @@ theorem interior_separator (M : POVM n A) (bad : ¬ Exact F M) :
     linarith [abs_nonneg p, abs_nonneg q]
   let c := 1/(2*K)
   have hc : 0 < c := by unfold c; positivity
-  have cK : c*K = 1/2 := by unfold c; field_simp; ring
+  have cK : c*K = 1/2 := by unfold c; field_simp
   clear_value c
   refine ⟨(1/2:ℝ) • (1 : ListFn Ω A) + c • f, ?_, ?_⟩
   · refine ⟨fun i => (1/2:ℝ) • (1 : Op n) + c • H i, ?_, ?_⟩

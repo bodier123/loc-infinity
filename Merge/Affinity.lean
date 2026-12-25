@@ -88,7 +88,7 @@ theorem frozen_bound {L : Dichotomy.Law} (G : Dichotomy.Game L) (e : G.T 1)
 
 theorem exp_bound (hp : p ∈ Set.Icc (0:ℝ) 1) (hq : q ∈ Set.Icc (0:ℝ) 1) (n : ℕ) :
     3*affinity p q ^ n ≤ exp (log 3 - n*((p-q)^2/2)) := by
-  rw [sub_eq_add_neg, exp_add, exp_log (by norm_num : (0:ℝ)<3),← mul_neg,exp_nat_mul]
+  rw [sub_eq_add_neg, exp_add, exp_log (by norm_num : (0:ℝ)<3),← mul_neg,exp_natCast_mul]
   apply mul_le_mul_of_nonneg_left _ (by norm_num)
   apply pow_le_pow_left₀ (affinity_nonneg _ _) _ n
   linarith only [affinity_le hp hq,Real.add_one_le_exp (-((p-q)^2/2))]

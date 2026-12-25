@@ -136,9 +136,9 @@ theorem pair_nonneg (μ : Mean Ω) (p q t : C(Ω,ℝ)) {a : ℝ} (ha : a ≤ 1/3
     intro z
     have h := pairPoint (p z) (q z) (t z)
     simp only [sub_mul,mul_assoc] at h
-    simpa only [pos,neg,ContinuousMap.add_apply,ContinuousMap.sub_apply,
-      ContinuousMap.mul_apply,ContinuousMap.abs_apply,ContinuousMap.smul_apply,
-      ContinuousMap.sup_apply,ContinuousMap.neg_apply,ContinuousMap.zero_apply,
+    simpa only [pos,neg,add_apply,sub_apply,
+      mul_apply,ContinuousMap.abs_apply,smul_apply,
+      ContinuousMap.sup_apply,neg_apply,zero_apply,
       smul_eq_mul,mul_assoc] using h)
   rw [map_add,map_smul,smul_eq_mul] at hm
   linarith [aux _ _ hp,aux _ _ hq]
@@ -152,8 +152,8 @@ theorem support {A : Type} [Fintype A] (μ : Mean Ω) (p r : A → C(Ω,ℝ))
       (2:ℝ) • (g-∑ i, p i*r i) from by
     apply ContinuousMap.le_def.mpr
     intro z
-    simpa only [ContinuousMap.sum_apply,ContinuousMap.mul_apply,ContinuousMap.abs_apply,
-      ContinuousMap.sub_apply,ContinuousMap.smul_apply,smul_eq_mul] using
+    simpa only [sum_apply,mul_apply,ContinuousMap.abs_apply,
+      sub_apply,smul_apply,smul_eq_mul] using
         threshold (fun i => p i z) (fun i => r i z) (g z) (hp z) (fun i => hg i z))
   rw [map_smul,smul_eq_mul,map_sub] at hm
   have hn : 0 ≤ μ.E (∑ i, ∑ j, p i*p j*|r i-r j|) := by

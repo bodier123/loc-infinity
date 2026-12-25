@@ -21,8 +21,8 @@ theorem eval_product (L : SiteSeed → Letter → Letter → ℂ) (R : Site (See
     (hr : ∀ i a b z, R i a b z = L (z i) a b)
     (M : Fin n → Single) (z : Seeds n) :
     evalC R (productOp M) z = ∏ i, pairing (L (z i)) (M i) := by
-  simp only [evalC, ContinuousMap.sum_apply, ContinuousMap.smul_apply, smul_eq_mul,
-    productOp, tensor, ContinuousMap.prod_apply, hr, ← prod_mul_distrib, pairing]
+  simp only [evalC, sum_apply, smul_apply, smul_eq_mul,
+    productOp, tensor, prod_apply, hr, ← prod_mul_distrib, pairing]
   rw [Fintype.prod_sum (fun i a => ∑ b, M i a b * L (z i) b a)]
   apply sum_congr rfl
   intro a _
@@ -69,7 +69,7 @@ def binary (n : ℕ) : POVM n Bool where
     · have e := posSemidef_self_mul_conjTranspose (yes n)
       rw [yes_star, yes_sq] at e
       exact e
-  total := by simp [Fintype.sum_bool]
+  total := by simp
 
 theorem pair_proj (L : Letter → Letter → ℂ) (h : conj (L 1 0) = L 0 1) :
     pairing L proj = (L 0 0 + L 1 1 + 2*((conj α * L 1 0).re:ℂ))/2 := by
@@ -93,7 +93,7 @@ theorem pair_alice (s : SiteSeed) : pairing (K s) proj = (q s:ℂ) := by
     rw [Probe.diag_A _ t, Probe.diag_A _ t]
     simp only [q]; push_cast; ring
   · simp only [Probe.gain, zero_mul, zero_div, Complex.ofReal_zero, diag_K, unitEntry,
-      q, if_true]
+      q, ite_true]
     split_ifs <;> norm_num
     all_goals subst_vars; simp_all
 
@@ -142,16 +142,16 @@ private theorem term_eval (i : Fin n) (z : Seeds n) :
     testMap n (term i) z = offset (x (z i)) * ∏ j ∈ univ.erase i, x (z j) := by
   change (evalC (bob n) _ z).re = _
   rw [term, eval_product Q _ (by intros; rfl), ← mul_prod_erase _ _ (mem_univ i),
-    if_pos rfl, pair_shift]
+    ite_eq_left rfl, pair_shift]
   have t : (∏ j ∈ univ.erase i, pairing (Q (z j)) (if j = i then shift else base)) =
       ∏ j ∈ univ.erase i, (x (z j) : ℂ) := by
     apply prod_congr rfl
     intro j hj
-    rw [if_neg (mem_erase.mp hj).1, pair_base]
+    rw [ite_eq_right (mem_erase.mp hj).1, pair_base]
   rw [t, ← Complex.ofReal_prod, ← Complex.ofReal_mul, Complex.ofReal_re]
 
 theorem score_eval (z : Seeds n) :
     testMap n (scoreMatrix n) z = variation x (offset ∘ x) z := by
-  simp only [scoreMatrix, map_sum, ContinuousMap.sum_apply, term_eval, variation, Function.comp_apply]
+  simp only [scoreMatrix, map_sum, sum_apply, term_eval, variation, Function.comp_apply]
 
 end Werner.Merge.Lending.Angular

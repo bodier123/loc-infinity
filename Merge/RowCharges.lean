@@ -18,8 +18,8 @@ private theorem pure_total (M : POVM n A) (v : Fin n → Vec)
     ∑ i, pureVal (M.op i) v = 1 := by
   let r : Rays Unit n := fun s i => ContinuousMap.const _ (v s i)
   have e := response_sum (projector r) M (fun s _ => hv s) ()
-  simp only [response,reC_eval,evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
-    smul_eq_mul,tensor,ContinuousMap.prod_apply] at e
+  simp only [response,reC_eval,evalC,sum_apply,smul_apply,
+    smul_eq_mul,tensor,prod_apply] at e
   exact e
 
 private theorem change_unit (f : Mask n) (z : Seeds n) (s : Fin n) (c : Scene)
@@ -85,8 +85,8 @@ theorem row_bound (M : POVM n A) (D : A → Op n) (hn : n ≤ 15) :
   · simp
   · intro f g s hf hg
     by_cases e : f=g
-    · subst g; rw [if_pos rfl,one_mul]; exact row_diagonal _ _ _ _ hf
-    rw [if_neg e]
+    · subst g; rw [ite_eq_left rfl,one_mul]; exact row_diagonal _ _ _ _ hf
+    rw [ite_eq_right e]
     have h : rowTable M D (toggle s f) g + rowTable M D f (toggle s g) ≤
         23/2 * rowTable M D f g := by
       simp only [rowTable,← sum_add_distrib,mul_sum]

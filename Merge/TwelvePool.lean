@@ -60,8 +60,8 @@ theorem shift_update (s : Fin n) (z : Seeds n) (c p) :
   change (if j=s then spin.prodCongr (Equiv.refl Hex) else Equiv.refl _)
     (Function.update z s (c,p) j) = _
   by_cases e : j=s
-  · subst j; rw [if_pos rfl,Function.update_self,Function.update_self]; rfl
-  · rw [if_neg e,Function.update_of_ne e,Function.update_of_ne e]; rfl
+  · subst j; rw [ite_eq_left rfl,Function.update_self,Function.update_self]; rfl
+  · rw [ite_eq_right e,Function.update_of_ne e,Function.update_of_ne e]; rfl
 
 theorem shift_mass (s : Fin n) (z : Seeds n) : mass (shift s z) = mass z := by
   apply prod_congr rfl

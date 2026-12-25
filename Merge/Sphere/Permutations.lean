@@ -64,7 +64,7 @@ theorem shuffle_off (f : Letter → Letter → ℂ) {i j : Letter} (ne : i ≠ j
     arg 2
     ext b
     rw [t a b]
-  simp only [sum_add_distrib,sum_const,card_univ,nsmul_eq_mul,sum_ite_eq,mem_univ,if_true] at w
+  simp only [sum_add_distrib,sum_const,card_univ,nsmul_eq_mul,sum_ite_eq,mem_univ,ite_true] at w
   unfold D at w
   norm_num [Letter] at w
   linear_combination w/56

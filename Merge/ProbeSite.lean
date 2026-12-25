@@ -63,7 +63,7 @@ theorem phase_root (s : SiteSeed) (h : active s ≠ 0) : phase s ^ 12 = 1 := by
 
 theorem diag_A (s : SiteSeed) (h : active s ≠ 0) (i : Letter) : K s i i = 1/8 := by
   rcases s with ⟨⟨a,r⟩|⟨x,y⟩,p⟩
-  · rw [flat_K,multiplier,if_pos rfl,one_mul]
+  · rw [flat_K,multiplier,ite_eq_left rfl,one_mul]
     exact flat_diag _ _ _ (point_unit _) _
   · exact False.elim (h rfl)
 
@@ -86,7 +86,6 @@ theorem by_cut (f : SiteSeed → ℂ)
   have hn : (Fintype.card Six.Noise:ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   push_cast
   field_simp
-  ring
 
 theorem avg_active : avgC (fun s => (active s:ℂ)) = 160/181 := by
   rw [by_cut _ (by intros; simp [active]) (fun _ => 1) (by intros; simp [active,Hex,Six.Axis])]

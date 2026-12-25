@@ -42,7 +42,7 @@ theorem bet_pos (o : Odds p q) (v : Fin n → Bool) : 0 < bet o.a o.b v := by
 theorem mass_sum (x : Fin n → ℝ) : ∑ v, mass x v = 1 := by
   unfold mass
   rw [← Fintype.prod_sum (fun i b => coin (x i) b)]
-  simp [coin, Fintype.sum_bool]
+  simp [coin]
 
 theorem fail_le (o : Odds p q) (hp : p ∈ Set.Icc (0:ℝ) 1) (n : ℕ) :
     1 - target p o.a o.b n ≤ affinity p q ^ n := by
@@ -50,7 +50,7 @@ theorem fail_le (o : Odds p q) (hp : p ∈ Set.Icc (0:ℝ) 1) (n : ℕ) :
   have t : ∑ v, mass x v / bet o.a o.b v = ((1-p)/o.a+p/o.b)^n := by
     simp only [mass,bet,← prod_div_distrib]
     rw [← Fintype.prod_sum (fun i b => coin (x i) b / weight o.a o.b b)]
-    simp [coin,weight,Fintype.sum_bool,x,add_comm]
+    simp [coin,weight,x,add_comm]
   have h : 1 - target p o.a o.b n ≤ ∑ v, mass x v / bet o.a o.b v := by
     change 1 - accept o.a o.b x ≤ _
     unfold accept
@@ -78,7 +78,7 @@ theorem pass_bounds (o : Odds p q) {x m : Fin n → ℝ}
   have t : (∑ v, mass x v * bet o.a o.b v) = ∏ i, ((1-x i)*o.a+x i*o.b) := by
     simp only [mass,bet,← prod_mul_distrib]
     rw [← Fintype.prod_sum (fun i b => coin (x i) b * weight o.a o.b b)]
-    simp [coin,weight,Fintype.sum_bool,add_comm]
+    simp [coin,weight,add_comm]
   constructor
   · apply sum_nonneg
     intro v _
@@ -92,7 +92,7 @@ theorem pass_bounds (o : Odds p q) {x m : Fin n → ℝ}
     next h => exact le_mul_of_one_le_right (mass_pos hx v) h
     next => exact mul_nonneg (mass_pos hx v) (bet_pos o v).le
   rw [t]
-  apply prod_le_prod
+  apply prod_le_prod₀
   · intro i _
     exact add_nonneg (mul_nonneg (sub_nonneg.mpr (hx i).2) o.a_pos.le)
       (mul_nonneg (hx i).1 (o.a_pos.trans_le o.ordered).le)
@@ -114,8 +114,8 @@ theorem word_bounds (o : Odds p q) (h : ListFn Ω A)
     0 ≤ responseN h o.a o.b v z ∧ responseN h o.a o.b v z ≤ majorant h o.a o.b z := by
   have t := pass_bounds o (x:=fun i => h (v i) (z i)) (m:=fun i => Swap.top h (z i))
     (fun i => he _ _) (fun i => le_top h _ _)
-  simpa only [majorant,upper,ContinuousMap.add_apply,ContinuousMap.smul_apply,smul_eq_mul,
-    ContinuousMap.sub_apply,ContinuousMap.one_apply,mul_comm,responseN] using t
+  simpa only [majorant,upper,add_apply,smul_apply,smul_eq_mul,
+    sub_apply,one_apply,mul_comm,responseN] using t
 
 theorem upper_mean (μ : Mean Ω) (h : ListFn Ω A) (o : Odds p (ceiling μ h))
     (hq : ceiling μ h ∈ Set.Icc (0:ℝ) 1) (n : ℕ) :

@@ -32,15 +32,15 @@ private theorem rem (x y : ℝ) : |cube (x+y) - poly x y| ≤ |y|^3 := by
 
 theorem Eerr {f g : ℝ → ℝ} {r : ℝ} (h : ∀ y, |y| ≤ L.K → |f y - g y| ≤ r) :
     |L.E f - L.E g| ≤ r := by
-  have a := L.Emo (f:=f) (g:=fun y => g y+r) fun y hy => by dsimp; linarith [(abs_le.mp (h y hy)).2]
-  have b := L.Emo (f:=g) (g:=fun y => f y+r) fun y hy => by dsimp; linarith [(abs_le.mp (h y hy)).1]
+  have a := L.Emo (f:=f) (g:=fun y => g y+r) fun y hy => by linarith [(abs_le.mp (h y hy)).2]
+  have b := L.Emo (f:=g) (g:=fun y => f y+r) fun y hy => by linarith [(abs_le.mp (h y hy)).1]
   simp only [Eadd,Ec] at a b
   rw [abs_le]; constructor <;> linarith
 
 theorem Werr (n : ℕ) {f g : ℝ → ℝ} {r : ℝ} (h : ∀ x, |f x - g x| ≤ r) :
     |L.W n f - L.W n g| ≤ r := by
-  have a := L.Wmo n (f:=f) (g:=fun y => g y+r) fun y => by dsimp; linarith [(abs_le.mp (h y)).2]
-  have b := L.Wmo n (f:=g) (g:=fun y => f y+r) fun y => by dsimp; linarith [(abs_le.mp (h y)).1]
+  have a := L.Wmo n (f:=f) (g:=fun y => g y+r) fun y => by linarith [(abs_le.mp (h y)).2]
+  have b := L.Wmo n (f:=g) (g:=fun y => f y+r) fun y => by linarith [(abs_le.mp (h y)).1]
   simp only [Wadd,Wc] at a b
   rw [abs_le]; constructor <;> linarith
 

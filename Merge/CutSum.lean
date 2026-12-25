@@ -43,13 +43,13 @@ private theorem oriented (b : A → A → ℝ)
       · simp only [inside i f,inside j g,sub_sub_sub_cancel_right,mem_compl,g,f]
         simp
       · rw [inside i f,outside j g,supp j g,sub_zero,sub_zero,
-          max_eq_left (hd i),max_eq_left (sub_nonneg.mpr (hm _ f)),if_pos f,
-          if_pos (mem_compl.mpr g)]
+          max_eq_left (hd i),max_eq_left (sub_nonneg.mpr (hm _ f)),ite_eq_left f,
+          ite_eq_left (mem_compl.mpr g)]
         ring
-      · rw [outside i f,supp i f,if_neg f,zero_sub,zero_sub,max_eq_right
+      · rw [outside i f,supp i f,ite_eq_right f,zero_sub,zero_sub,max_eq_right
             (neg_nonpos.mpr (hd j)),max_eq_right (neg_nonpos.mpr (le_max_right _ _))]
         ring
-      · rw [outside i f,outside j g,supp i f,supp j g,if_neg f,add_zero]
+      · rw [outside i f,outside j g,supp i f,supp j g,ite_eq_right f,add_zero]
     simp only [eq,sum_add_distrib,← ite_sum_zero,← sum_filter,filter_mem_eq_inter,
       univ_inter,← sum_mul]
     exact add_nonneg prev (mul_nonneg (cross S) (hd k))

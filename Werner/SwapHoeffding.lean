@@ -30,7 +30,7 @@ private theorem ratio {h a b x y z : ℝ}
     rw [pow_two]
     apply hprod.trans
     have hd : 0 < 1-h := by linarith
-    exact le_of_eq (by field_simp; ring)
+    exact le_of_eq (by field_simp)
   have hcap := mul_le_mul_of_nonneg_right
     (add_one_le_exp (h^2/(4*(1-h)))) (show 0 ≤ 4*exp h by positivity)
   have hu : (1+exp h)^2 ≤ exp (h^2/(4*(1-h)))*(4*exp h) := by
@@ -56,7 +56,7 @@ private theorem small_step {h v : ℝ} (hlt : h < 1)
     have hsq : v^2 ≤ h^2 := by nlinarith
     exact div_le_div₀ (sq_nonneg _) hsq hh1 (by linarith)
   have hident : 1/(1-v) = (1+v) + v^2/(1-v) := by field_simp; ring
-  exact he.trans (hident.le.trans (add_le_add_left hv2 _))
+  exact he.trans (hident.le.trans (add_le_add_right hv2 _))
 
 private theorem iteration {M : ℕ → ℝ} {u : ℝ}
     (pos : ∀ i, 0 < M i) (base : M 0 = 1) (start : M 1 ≤ exp (4*u))

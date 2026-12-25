@@ -18,14 +18,14 @@ def probe (z : Seeds n) :=
     |response (bob n) (effect n 1) z - response (bob n) (effect n (-1)) z|
 
 theorem across_Q (z : Seeds n) : tensor (bob n) (hi n) (lo n) z = (scale n:ℂ)*Z z := by
-  rw [tensor,ContinuousMap.prod_apply]
+  rw [tensor,prod_apply]
   change (∏ i, Q (z i) 1 0) = _
   simp only [phase_Q,prod_mul_distrib,prod_const,card_univ,Fintype.card_fin,Z,scale]
   push_cast; rfl
 
 theorem across_K (z : Seeds n) :
     tensor (alice n) (hi n) (lo n) z = (scale n:ℂ)*((G z:ℂ)*Z z) := by
-  rw [tensor,ContinuousMap.prod_apply]
+  rw [tensor,prod_apply]
   change (∏ i, K (z i) 1 0) = _
   simp only [phase_K,prod_mul_distrib,prod_const,card_univ,Fintype.card_fin,Z,G,scale,
     Complex.ofReal_prod]
@@ -35,7 +35,7 @@ theorem bdiff (z : Seeds n) : response (bob n) (effect n 1) z -
     response (bob n) (effect n (-1)) z = 2*scale n*(Z z).im := by
   have y : tensor (bob n) (lo n) (hi n) z = conj ((scale n:ℂ)*Z z) := by
     rw [← across_Q]
-    simp only [tensor,ContinuousMap.prod_apply,map_prod,bob,project_herm]
+    simp only [tensor,prod_apply,map_prod,bob,project_herm]
   have eq : effect n 1 - effect n (-1) =
       Complex.I • (dyad (hi n) (lo n) - dyad (lo n) (hi n)) := by
     ext i j
@@ -43,7 +43,7 @@ theorem bdiff (z : Seeds n) : response (bob n) (effect n 1) z -
     push_cast; ring
   have e : evalC (bob n) (effect n 1) z - evalC (bob n) (effect n (-1)) z =
       Complex.I * (evalC (bob n) (dyad (hi n) (lo n)) z - evalC (bob n) (dyad (lo n) (hi n)) z) := by
-    simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
+    simp only [evalC,sum_apply,smul_apply,smul_eq_mul,
       mul_sum,← sum_sub_distrib,mul_sub]
     apply sum_congr rfl; intro i _
     apply sum_congr rfl; intro j _
@@ -70,7 +70,7 @@ theorem live (z : Seeds n) (h : ∀ i, active (z i) ≠ 0) :
 
 theorem dead (z : Seeds n) (h : ¬∀ i, active (z i) ≠ 0) :
     R z = 0 ∧ G z = 0 ∧ Z z = 0 := by
-  push_neg at h
+  push Not at h
   obtain ⟨i,hi⟩ := h
   have k : gain (z i) = 0 ∧ phase (z i) = 0 := by
     revert hi
@@ -87,12 +87,12 @@ theorem evaluate (z : Seeds n) :
   rw [bdiff]
   by_cases h : ∀ i, active (z i) ≠ 0
   · have d (v : Word n) : tensor (alice n) v v z = (scale n:ℂ) := by
-      rw [tensor,ContinuousMap.prod_apply]
+      rw [tensor,prod_apply]
       change (∏ i, K (z i) (v i) (v i)) = _
       simp only [diag_A _ (h _),prod_const,card_univ,Fintype.card_fin,scale]
       push_cast; rfl
     have y : tensor (alice n) (lo n) (hi n) z = conj ((scale n:ℂ)*((G z:ℂ)*Z z)) := by
-      rw [← across_K,tensor,tensor,ContinuousMap.prod_apply,ContinuousMap.prod_apply,map_prod]
+      rw [← across_K,tensor,tensor,prod_apply,prod_apply,map_prod]
       exact prod_congr rfl fun i _ => (K_star _ _ _).symm
     have e := effect_eval (alice n) z _ _ (d _) (d _) (across_K z) y
     have a : 0 < scale n := by unfold scale; positivity

@@ -79,7 +79,7 @@ theorem weighted_parity_bound {C : ℝ} (T : Mask n → Mask n → ℝ)
         sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun l _ _ => cp l f g)
       rw [sum_pair ne] at e
       linarith only [e,one i hi,one j hj]
-    push_neg at d
+    push Not at d
     have fg : toggle i f = g := by
       funext j
       by_cases ne : j = i

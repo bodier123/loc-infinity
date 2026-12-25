@@ -90,7 +90,7 @@ theorem sparse_excludes_amplification {games : Games} {b : ℕ}
   have contra : d/(2*b)*n < d*t := by
     calc
       _ < d/(2*b)*(b*(2*(t:ℝ))) := mul_lt_mul_of_pos_left hsize (by positivity)
-      _ = d*t := by field_simp; ring
+      _ = d*t := by field_simp
   linarith
 
 theorem all_powers_from_sparse (games : Games) (amp : AmplificationBridge games)

@@ -53,10 +53,10 @@ private theorem budget (k : ℕ) (hk : k ≤ n) (hn : n ≤ 30) :
   have b : (3:ℝ) ≤ k := by exact_mod_cast (show 3 ≤ k by omega)
   rcases Nat.even_or_odd k with e|e
   · rw [e.neg_one_pow]
-    simp only [eqPay,nePay,Nat.even_iff.mp e,if_true,if_neg z,if_neg t]
+    simp only [eqPay,nePay,Nat.even_iff.mp e,ite_true,ite_eq_right z,ite_eq_right t]
     linarith only [a,b]
   · rw [e.neg_one_pow]
-    simp only [eqPay,nePay,if_neg (show k % 2 ≠ 0 from by simp [Nat.odd_iff.mp e]),if_neg o]
+    simp only [eqPay,nePay,ite_eq_right (show k % 2 ≠ 0 from by simp [Nat.odd_iff.mp e]),ite_eq_right o]
     linarith only [b]
 
 private theorem pay (n : ℕ) {a b : ℝ} (up : 910*b ≤ 31*a) (down : a ≤ 365*b)
@@ -67,8 +67,8 @@ private theorem pay (n : ℕ) {a b : ℝ} (up : 910*b ≤ 31*a) (down : a ≤ 36
   by_cases o : k = 1
   · subst k; norm_num [eqPay,nePay]; linarith only [down]
   by_cases e : k % 2 = 0
-  · simp only [eqPay,nePay,e,if_true,if_neg z,if_neg (show (k+1)%2 ≠ 0 by omega),
-      if_neg (show k+1 ≠ 1 by omega)]
+  · simp only [eqPay,nePay,e,ite_true,ite_eq_right z,ite_eq_right (show (k+1)%2 ≠ 0 by omega),
+      ite_eq_right (show k+1 ≠ 1 by omega)]
     linarith only [up]
   · simp [eqPay,nePay,e,o,show (k+1)%2 = 0 by omega,show k+1 ≠ 2 by omega]
 
@@ -135,8 +135,8 @@ private theorem clear (pos : ∀ f g, 0 ≤ T f g) (L : Loan T) (i : Fin n) (f g
   have ne : (!g i) ≠ g i := by cases g i <;> decide
   have u : radius f (toggle i g) = radius f g + 1 := by
     rw [diff_swap,diff_left g f i h.symm,diff_swap g f]
-  simp only [bill, diff_left f g i h,u,diff_both,at_toggle,h,if_true,
-    if_neg ne,if_neg (Ne.symm ne),size,e,t]
+  simp only [bill, diff_left f g i h,u,diff_both,at_toggle,h,ite_true,
+    ite_eq_right ne,ite_eq_right (Ne.symm ne),size,e,t]
   apply (mul_nonneg (mul_nonneg (nn f) (nn g)) b).trans_eq
   ring
 

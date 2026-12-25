@@ -36,11 +36,11 @@ theorem noise_moment (a : Cut) (z : ℂ) (hz : ‖z‖ = 1) (i k j l : Letter) :
     by_cases t : x=y
     · subst y
       simp only [flat_diag _ _ _ hz,sum_const,card_univ,nsmul_eq_mul,ite_true]; ring
-    rw [if_neg t]
+    rw [ite_eq_right t]
     apply zero_sum x Six.ii
     intro r
     rw [flat_diag _ _ _ hz,flat_diag _ _ _ hz]
-    simp [pr,flat_turn,Ne.symm t,mul_left_comm,mul_assoc,mul_comm]
+    simp [pr,flat_turn,Ne.symm t,mul_left_comm,mul_assoc]
   by_cases t : i=k
   · subst k
     rw [diag]
@@ -50,7 +50,7 @@ theorem noise_moment (a : Cut) (z : ℂ) (hz : ‖z‖ = 1) (i k j l : Letter) :
     simp_rw [swap]
     rw [diag]
     simp [t]
-  rw [if_neg (by simp [s,t])]
+  rw [ite_eq_right (by simp [s,t])]
   by_cases e : j=i
   · subst j
     apply zero_sum i (a:=-1) (by norm_num)
@@ -82,7 +82,7 @@ theorem mult_sum (i k : Letter) :
   have v (a : Cut) : multiplier a i k =
       (322/160)*(if cut a i = cut a k then (1:ℂ) else 0) - 162/160 := by
     unfold multiplier; split <;> ring
-  simp only [v,sum_sub_distrib,← mul_sum,h,if_neg e,sum_const,card_univ,nsmul_eq_mul]
+  simp only [v,sum_sub_distrib,← mul_sum,h,ite_eq_right e,sum_const,card_univ,nsmul_eq_mul]
   norm_num [Cut]
 
 theorem flat_total (p i k j l) :
@@ -112,7 +112,7 @@ theorem scene_moment (p : Hex) (i k j l : Letter) :
     (∑ c, (sceneWeight c:ℂ) * (K (c,p) i k * Q (c,p) j l)) = W i j k l := by
   rw [Fintype.sum_sum_type,flat_total,Fintype.sum_prod_type]
   simp only [diag_K,diag_Q,mul_ite,ite_mul,mul_zero,zero_mul,sum_ite_eq',mem_univ,
-    ite_true,sum_ite_eq]
+    ite_true]
   simp only [sceneWeight,W,unitEntry]
   split_ifs <;> push_cast <;> first | ring1 | (exfalso; subst_vars; simp_all)
 

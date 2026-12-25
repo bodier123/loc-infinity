@@ -42,7 +42,7 @@ theorem recover (d : Dial) : (2-X d)*cot d = Y d := by
 theorem abscissae (d : Dial) :
     X d = -2 ∨ X d = -√3 ∨ X d = -1 ∨ X d = 0 ∨ X d = 1 ∨ X d = √3 ∨ X d = 2 := by
   rcases d with ⟨i,j⟩
-  fin_cases i <;> fin_cases j <;> simp +decide [X,tick,third,ph,Axis,Complex.mul_re] <;>
+  fin_cases i <;> fin_cases j <;> simp +decide [X,tick,third,ph,Complex.mul_re] <;>
     ring_nf <;> simp
 
 theorem cot_values (d : Dial) :

@@ -51,8 +51,8 @@ theorem Fmo (n : ℕ) : Monotone (L.F n) := by
   apply L.Wmo
   intro x
   simp only [cut]
-  split <;> split <;> try norm_num
-  all_goals linarith
+  split <;> split <;> norm_num
+  linarith
 
 @[simp] theorem Ec (c : ℝ) : L.E (fun _ => c) = c := by simp [E, ← sum_mul,L.total]
 @[simp] theorem Ey : L.E (fun y => y) = 0 := L.center
@@ -150,7 +150,7 @@ theorem cdf_step (n m : ℕ) (t : ℝ) :
     apply L.Wmo
     intro x
     simp only [cut,Nat.cast_succ]
-    split <;> split <;> try norm_num
-    all_goals linarith [(abs_le.mp hy).2]
+    split <;> split <;> norm_num
+    linarith [(abs_le.mp hy).2]
 end Law
 end Dichotomy

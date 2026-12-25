@@ -37,7 +37,7 @@ theorem exposed (w x : S → ℝ) (hn : ∀ s, 0 ≤ x s)
       split
       next e => exact (bad i e).le
       · exact le_rfl
-    · exact ⟨s,mem_univ _,by rw [if_pos hs]; exact bad s hs⟩
+    · exact ⟨s,mem_univ _,by rw [ite_eq_left hs]; exact bad s hs⟩
   let v (s) := w s / A
   let y (s) := A/D - B/D*x s
   have e (s) : tilt v x s = w s*x s/A := by
@@ -66,7 +66,7 @@ theorem exposed (w x : S → ℝ) (hn : ∀ s, 0 ≤ x s)
     unfold y
     split
     next h => simp [h]
-    next h => field_simp; ring
+    next h => field_simp
   have center : ∑ s, tilt v x s * (y s / x s) = 0 := by
     simp only [part,sum_sub_distrib,← mul_sum,one,mul_one]
     simp only [div_eq_mul_inv,← sum_mul]
