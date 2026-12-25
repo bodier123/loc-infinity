@@ -94,4 +94,42 @@ theorem propagate (h0 : Good L ∅ (active ∅)) (h1 : ∀ a, Increase L ∅ a)
     simp only [mem_insert, not_or] at ha
     exact extend hs ha.2 hb ha.1 h (e a ha.2) (e b hb)
 
+def reference (s : Finset (Fin n)) : Space n := Matrix.of fun i j =>
+  ∏ a ∈ s, family 0 (i.1 a,i.2 a) (j.1 a,j.2 a)
+
+/-- The insertion ratios telescope. Keep the two factors of the comparison
+in the same score functional, even when the reference gap vanishes. -/
+theorem cumulative (h0 : Good L ∅ (active ∅)) (h1 : ∀ a, Increase L ∅ a)
+    (s : Finset (Fin n)) (hs : s.card ≤ 119) :
+    Good L s ((55:ℝ) • active s - (g s.card:ℝ) • reference s) := by
+  induction s using Finset.induction_on with
+  | empty =>
+    have e : active (n:=n) ∅ = reference ∅ := by
+      ext i j : 1
+      simp [active, reference]
+    intro x y _ _
+    simp [e, g, run]
+  | @insert a s ha ih =>
+    rw [card_insert_of_notMem ha] at hs ⊢
+    have hk : s.card ≤ 119 := by omega
+    have r : reference (insert a s) = atSite a (reference s) (family 0) := by
+      ext i j : 1
+      simp [reference, atSite, prod_insert ha, mul_comm]
+    have step := (propagate h0 h1 s hk).2 a ha
+    have t := (ih hk).reference ha
+    have e : atSite a ((55:ℝ) • active s - (g s.card:ℝ) • reference s) (family 0) =
+        (55:ℝ) • atSite a (active s) (family 0) - (g s.card:ℝ) • reference (insert a s) := by
+      rw [r]
+      ext i j : 1
+      simp [atSite, Complex.real_smul, sub_mul, mul_assoc]
+    rw [e] at t
+    intro x y hx hy
+    specialize t x y hx hy
+    specialize step x y hx hy
+    simp only [map_sub, map_smul, smul_eq_mul, sub_nonneg] at t step ⊢
+    have ht := mul_le_mul_of_nonneg_left t (ratio_pos hs).le
+    rw [← mul_assoc, ratio, div_mul_cancel₀ _ (pos _ hk).ne'] at ht
+    unfold ratio at step
+    linarith only [ht,step]
+
 end Werner.Pairs

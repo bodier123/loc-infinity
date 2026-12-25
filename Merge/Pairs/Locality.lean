@@ -1,7 +1,7 @@
 module
 
 public import Merge.Pairs.Propagation
-public import Merge.HaarShift
+public import Merge.Masked
 public import Merge.SheetLaw
 
 /-!
@@ -84,36 +84,59 @@ theorem start (a : Fin n) : Increase (slack M D f u) ∅ a := by
   exact mul_nonneg (by norm_num) (attach_slack M D f u _ _
     (fun M' D' => critical_slack (haar_shift _) M' D' f u hu zero_le_one le_rfl) z w)
 
-theorem all_active (hn : n ≤ 119) : 0 ≤ slack M D f u (onWords wernerState n).m := by
-  have base : Good (slack M D f u) ∅ (active ∅) := by
+/-- The reference is the tensor of the separable zero-swap state.
+The comparison controls even arbitrarily small classical gaps. -/
+theorem gap (hn : n ≤ 119) :
+    let P := readout M D (patch ∅ scaledFlip (family 0))
+    0 ≤ u - score P f ∧
+      (g n:ℝ) * (u - score P f) ≤
+        55 * 1448^n * (u - score (experiment M D) f) := by
+  intro P
+  let L := slack M D f u
+  let R := patch (∅ : Finset (Fin n)) scaledFlip (family 0)
+  have base : Good L ∅ (active ∅) := by
     intro x y _ _
     have e : mask x y (active ∅) = ray x ⊗ₖ ray y := by
       ext i j : 1
       simp [mask, active]
     rw [e]
     exact slack_ray M D hu x y
-  have h := (propagate base (start M D f u hu) univ (by simpa using hn)).1
-    (fun _ => 1) (fun _ => 1) (by intro _ _ _; rfl) (by intro _ _ _; rfl)
-  have e : mask (fun _ => 1) (fun _ => 1) (active univ) =
-      ((1448:ℝ)^n) • (onWords wernerState n).m := by
+  let v : Amp n := fun _ => 1
+  have hv : Outside univ v := by intro _ _ _; rfl
+  have h := cumulative base (start M D f u hu) univ (by simpa using hn) v v hv hv
+  have e : mask v v (active univ) = ((1448:ℝ)^n) • (onWords wernerState n).m := by
     ext ⟨i,j⟩ ⟨p,q⟩ : 1
-    simp [mask, ray, Matrix.vecMulVec, active, Z, onWords_apply, wernerState_matrix,
+    simp [v, mask, ray, Matrix.vecMulVec, active, Z, onWords_apply, wernerState_matrix,
       Complex.real_smul, prod_mul_distrib]
-  rw [e, map_smul, smul_eq_mul] at h
-  exact nonneg_of_mul_nonneg_right h (by positivity)
+  have r : mask v v (reference univ) = R := by
+    ext i j : 1
+    simp [R, v, mask, ray, Matrix.vecMulVec, reference, patch]
+  have l : L R = u - score P f := by
+    change u * R.trace.re - score P f = _
+    simp [R, trace_patch, family_trace]
+  have t : L (onWords wernerState n).m = u - score (experiment M D) f := by
+    change u * (onWords wernerState n).m.trace.re -
+      score (readout M D (onWords wernerState n).m) f = _
+    rw [(onWords wernerState n).tr', Complex.one_re, mul_one, readout_state, experiment_eq]
+  simp only [map_sub, map_smul, e, r, l, t, smul_eq_mul, sub_nonneg, card_univ,
+    Fintype.card_fin] at h
+  refine ⟨?_, by rwa [mul_assoc]⟩
+  rw [← l]
+  have q : R = surround univ v v := by
+    ext i j : 1
+    simp [R, patch, surround, ray, Matrix.vecMulVec, v]
+  rw [q]
+  exact surround_nonneg L (slack_ray M D hu) _ _ _
 
 omit hu in
 /-- The full, unrestricted finite-menu statement. -/
 theorem through_119 (hn : n ≤ 119) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
-  rw [experiment_eq, ← readout_state]
   apply local_of_tests
   intro f u hu
-  have h := all_active M D f u hu hn
-  change 0 ≤ u * (onWords wernerState n).m.trace.re -
-    score (readout M D (onWords wernerState n).m) f at h
-  rw [(onWords wernerState n).tr', Complex.one_re, mul_one] at h
-  exact sub_nonneg.mp h
+  obtain ⟨p,e⟩ := gap M D f u hu hn
+  apply sub_nonneg.mp
+  exact nonneg_of_mul_nonneg_right ((mul_nonneg (pos n hn).le p).trans e) (by positivity)
 
 omit hu in
 theorem local_119 [DecidableEq A] [DecidableEq B] (hn : n ≤ 119)
@@ -144,5 +167,24 @@ theorem raw_119 (hn : n ≤ 119)
   have h := congrFun hP.symm (a,b,x,y)
   simpa only [experiment, born, Wpow, E, F, POVM.effects_ofMatrices, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul, deterministic_apply] using h
+
+omit hu in
+/-- Combine the insertion bound with the earlier simultaneous mask theorem.
+The perturbation is now centered at the actual experiment on W. -/
+theorem perturb (hn : n ≤ 119) (m : ℕ) (hm : 1 ≤ m) (hk : n ≤ 50*m)
+    (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
+    InLocalHull (experiment M D + ((g n:ℝ) / (55 * 1448^n)) •
+      ∑ S ∈ univ.powerset with m ≤ S.card,
+        ξ S • readout M D (patch S (candidate - family 0) (family 0))) := by
+  apply local_of_tests
+  intro f u hu
+  obtain ⟨_,e⟩ := gap M D f u hu hn
+  have h := ceiling (masked M D m hm hk ξ hξ) hu
+  let F := scoreMap f
+  change F (_ + _) ≤ u at h ⊢
+  rw [map_add, add_comm, ← le_sub_iff_add_le] at h
+  rw [map_add, map_smul, smul_eq_mul, add_comm, ← le_sub_iff_add_le,
+    div_mul_eq_mul_div, div_le_iff₀ (by positivity), mul_comm (u - _)]
+  exact (mul_le_mul_of_nonneg_left h (pos n hn).le).trans e
 
 end Werner.Pairs

@@ -30,6 +30,18 @@ theorem signs :
     (∀ i : Fin 120, 0 < g i.val) ∧ g 120 < 0 := by
   decide +kernel
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1600000 in
+theorem margin_int : ∀ i : Fin 120, 3 * (55 * (1448:ℤ)^i.val) < 400 * g i.val := by
+  decide +kernel
+
+/-- Every certified length retains more than 0.75% of each reference gap. -/
+theorem margin {n : ℕ} (hn : n ≤ 119) : (3/400:ℝ) < (g n:ℝ) / (55 * 1448^n) := by
+  have h : (3:ℝ) * (55 * 1448^n) < 400 * (g n:ℝ) := by
+    exact_mod_cast margin_int ⟨n, by omega⟩
+  rw [div_lt_div_iff₀ (by norm_num) (by positivity), mul_comm _ (400:ℝ)]
+  exact h
+
 theorem pos (k : ℕ) (hk : k ≤ 119) : (0:ℝ) < g k := by
   exact_mod_cast signs.1 ⟨k, by omega⟩
 
