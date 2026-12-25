@@ -1,11 +1,14 @@
-.PHONY: check build audit replay test meshes full paper
+.PHONY: check alln build audit replay test meshes full paper
 
 export LEAN_NUM_THREADS ?= 2
 export OPENBLAS_NUM_THREADS = 1
 export PYTHONDONTWRITEBYTECODE = 1
 PYTHON ?= python3
 
-check: audit test
+check: audit test alln
+
+alln: build
+	lake env lean checks/AllN.lean
 
 build:
 	lake build
