@@ -172,3 +172,9 @@ open Werner.Merge
 #print axioms Lending.Probe.full_formula
 #print axioms Lending.Probe.probe_iff
 #print axioms Lending.Probe.pair_failure
+
+-- The same three scores with the third outcome retained.
+#check Lending.Probe.pooled
+#check Lending.Probe.this_test
+#print axioms Lending.Probe.pooled
+#print axioms Lending.Probe.this_test
