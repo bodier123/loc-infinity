@@ -23,10 +23,14 @@ permissions:
 jobs:
   judge:
     name: ${{ github.event_name == 'pull_request' && 'Sandbox and proof controls' || 'Verify submission' }}
-    if: github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
+      - name: Require the trusted branch for submissions
+        if: github.event_name == 'workflow_dispatch' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          echo 'Select the default branch to run the judge.' >&2
+          exit 1
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -47,7 +51,7 @@ jobs:
         with:
           auto-config: false
           use-mathlib-cache: false
-      - name: Check a conditional theorem and reject a hole in the actual N12 statement
+      - name: Accept a split proof and reject a hole and a changed statement
         if: github.event_name == 'pull_request'
         run: bash checks/judge/verify.sh --controls
       - name: Verify the requested theorem
