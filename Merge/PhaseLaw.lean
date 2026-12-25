@@ -26,9 +26,12 @@ theorem joint_moment (i k j l : Word n) :
   rw [← Fintype.prod_sum (fun s t => (weight t:ℂ) * (K t (i s) (k s) * Q t (j s) (l s)))]
   simp only [moment,Wpow]
 
-theorem reproduce (M D : Op n) (hm : M.IsHermitian) :
-    born M D = (law n).E (response (alice n) M * response (bob n) D) := by
-  have hh : (law n).complex (evalC (alice n) M * evalC (bob n) D) =
+theorem reproduce_of_moments (L : Site (Seeds n) n)
+    (starL : ∀ s i k z, conj (L s i k z) = L s k i z)
+    (moments : ∀ i k j l, (law n).complex (tensor L i k * tensor (bob n) j l) = Wpow i j k l)
+    (M D : Op n) (hm : M.IsHermitian) :
+    born M D = (law n).E (response L M * response (bob n) D) := by
+  have hh : (law n).complex (evalC L M * evalC (bob n) D) =
       ∑ i, ∑ k, ∑ j, ∑ l, M i k * D j l * Wpow k l i j := by
     simp only [evalC,sum_mul]
     simp only [mul_sum,map_sum]
@@ -36,14 +39,18 @@ theorem reproduce (M D : Op n) (hm : M.IsHermitian) :
     apply sum_congr rfl; intro k _
     apply sum_congr rfl; intro j _
     apply sum_congr rfl; intro l _
-    rw [smul_mul_assoc,mul_smul_comm,map_smul,map_smul,joint_moment,
+    rw [smul_mul_assoc,mul_smul_comm,map_smul,map_smul,moments,
       smul_eq_mul,smul_eq_mul,mul_assoc]
-  have e : reC (evalC (alice n) M * evalC (bob n) D) =
-      response (alice n) M * response (bob n) D := by
+  have e : reC (evalC L M * evalC (bob n) D) =
+      response L M * response (bob n) D := by
     ext z
     simp only [response,reC_eval,ContinuousMap.mul_apply,Complex.mul_re,
-      eval_real (alice n) M hm (fun _ _ _ _ => K_star _ _ _),zero_mul,sub_zero]
+      eval_real L M hm starL,zero_mul,sub_zero]
   rw [born,← hh,← e]; rfl
+
+theorem reproduce (M D : Op n) (hm : M.IsHermitian) :
+    born M D = (law n).E (response (alice n) M * response (bob n) D) :=
+  reproduce_of_moments (alice n) (fun _ _ _ _ => K_star _ _ _) joint_moment M D hm
 
 theorem beta (D : Op n) (z : Seeds n) : response (bob n) D z = H D z := by
   simp only [response,reC_eval,evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,

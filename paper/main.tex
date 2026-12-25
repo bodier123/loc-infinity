@@ -1,6 +1,10 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,mathpazo,microtype}
+\usepackage[T1]{fontenc}
+\renewcommand{\sfdefault}{phv}
+\renewcommand{\ttdefault}{pcr}
+\setlength{\emergencystretch}{2em}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \raggedbottom
@@ -17,6 +21,7 @@
 \newcommand{\Loc}{\mathrm{Loc}_{\infty}}
 \newcommand{\Sep}{\mathrm{Sep}}
 \begin{document}
+\raggedright
 
 {\sffamily\bfseries\fontsize{20}{23}\selectfont Bell locality of tensor powers of a Werner state\par}
 \smallskip
@@ -44,27 +49,29 @@ density matrices it is $\tr(RS)\ge0$. This proves entanglement
 distillable states. This motivates the choice of a candidate studied for
 undistillability. Our locality proof uses neither distillation result.
 
-\paragraph{Proved.}
-For $1\le n\le5$, $W^{\otimes n}$ is Bell local for arbitrary finite
-settings and outcomes on both sides (\lean{Lending.through_five}).
-This is the range of the Lean proof below.
+\paragraph{Results.}
+For $1\le n\le14$, $W^{\otimes n}$ is Bell local for arbitrary finite
+settings and outcomes on both sides (\lean{Lending.through_fourteen}).
+This is the range of the Lean proof below. The question at all lengths
+remains open.
 
-\paragraph{Open.}
-At $n\ge6$ the goal is still the same statement, with no restriction on
-joint measurements. We study the following sufficient condition.
-Let $p_i$ denote Alice's signed response for outcome $i$ of a POVM and
-let $r_i$ be any real matrix test on Bob's hidden state, as defined in
-Section~2. Is it true that
+One sufficient condition is the following. Let $p_i$ denote Alice's
+signed response for outcome $i$ of a POVM and let $r_i$ be any real
+matrix test on Bob's hidden state, as defined in Section~2. Require
 \begin{equation}\label{eq:pool}
- \E\sum_{i,j}p_i p_j\abs{r_i-r_j}\ \ge\ 0
+ \mathcal P_n(M,r)=\E\sum_{i,j}p_i p_j\abs{r_i-r_j}\ \ge\ 0
 \end{equation}
-for every such measurement and list of tests?
+for every such measurement and list of tests.
+This is \lean{Lending.Pooled}. It depends on the hidden distribution.
+The theorem \lean{Lending.local_of_pooled} proves its sufficiency at
+any fixed length.
 
-We call this condition \lean{Lending.Pooled}. It depends on our choice of hidden distribution.
-The theorem \lean{Lending.local_of_pooled} proves its sufficiency at any
-fixed length. The additional hypothesis in \lean{Lending.via_pooling}
-asks for~\eqref{eq:pool} from six copies onward. A counterexample to
-this inequality would leave the Bell question undecided.
+\textbf{The inequality fails at every $n\ge76$.}
+Section~7 gives an explicit family with its first negative value at 76.
+The first failure among all strategies lies between 15 and 76, inclusive.
+Section~8 gives a positive response on the same prior for this family,
+valid for \emph{every} linear score list. This rules out the premise of
+\lean{Lending.via_pooling} while leaving Bell locality undecided.
 
 \newpage
 \section{A finite signed representation}
@@ -173,7 +180,117 @@ absolute sum of negative ones yields $161N_-\le30nP$
 copies, which proves \lean{Lending.pooled_through_five}.
 
 \newpage
-\section{When the pairwise bound fails}
+\section{Combining the two changes at one site}
+We strengthen the estimate when both masks are zero at the chosen
+position. For two nonnegative evaluations $x,y$ the same six points obey
+\[
+ \sum_z \big[x(-z)y(z)+x(z)y(-z)\big]|h(z)|
+ \le \tfrac{29}{2}\sum_z x(z)y(z)|h(z)|.
+\]
+The sums are over the sixth roots. A wave with zero constant term that
+is nonnegative on the circle vanishes. Otherwise divide each of $x,y$
+by its positive constant term. Group opposite points using the three
+cube roots as representatives. The values are $1\pm u_i,1\pm v_i$
+and $t\pm h_i$ respectively, where we can take $t\ge0$. Each deviation
+triple sums to zero, $|u_i|,|v_i|\le1$, and
+$\sum u_i^2,\sum v_i^2\le3/2$ by projecting onto the three axes.
+
+Set $w_i=u_i+v_i$, $A_i=25+33u_iv_i$, $B_i=29w_i$, $A=\sum_i A_i$.
+The difference between the two sides, right minus left, is
+\[
+ f(t)=\tfrac12\sum_i\big[(A_i+B_i)|t+h_i|+(A_i-B_i)|t-h_i|\big].
+\]
+For distinct indices $i,j,k$ put $E_{ij}=A_i+A_j$,
+$D_{ij}=A+B_i-B_j$, $S_i=A+A_i+2B_i$. With $q=w_i-w_j$,
+\begin{align*}
+ E_{ij}&\ge 50-33\cdot3/2=1/2,\\
+ D_{ij}&\ge 51/2+(33/4)q^2+29q\ge1/66,\\
+ S_i&\ge 35/2+(99/4)w_i^2+25w_i>0 .
+\end{align*}
+Indeed $2u_iv_i=w_i^2-u_i^2-v_i^2$. For $D_{ij}$ use
+$\sum w_i^2\ge q^2/2$. For $S_i$ use $\sum w_i^2\ge3w_i^2/2$
+and $u_iv_i\ge-1-w_i$ from $(1+u_i)(1+v_i)\ge0$.
+
+Relabel and, if needed, negate all three triples together. We may write
+$(h_i,h_j,h_k)=(r+s,-r,-s)$ with $r\ge s\ge0$. The piecewise affine
+function $f$ takes these values at the boundaries.
+\[
+\begin{array}{c|l}
+0 &r E_{ij}+s E_{ik}\\
+s &(r-s)E_{ij}+s S_i\\
+r &(r-s)D_{ij}+s S_i\\
+r+s &r D_{ij}+s D_{ik}
+\end{array}
+\]
+Beyond $r+s$ the slope is $A\ge0$. This proves the estimate
+(\lean{Lending.phase_joint}) and its average (\lean{Lending.table_joint}).
+
+A negative term must have a mismatch between the masks, since identical
+masks give a squared coefficient. Charge it at every mismatch by clearing
+the single one there. At a given site the two possible children of a
+positive parent together cost at most $29/(2\cdot161)$ of that parent.
+Thus $322N_-\le29nP$ (\lean{Lending.joint_parity_bound}).
+As $29\cdot11=319$, this proves \lean{Lending.pooled_through_eleven}.
+
+\newpage
+\section{Using all twelve phases}
+In a flat draw, multiply the fourth roots on the side $a\cdot j=1$
+by $i$. This permutes the noise and changes each occurrence of $z$
+to $iz$, including inside $v(-z)$. Leave coordinate draws unchanged.
+Averaging over the old and new inputs interleaves two hexagons
+(\lean{Lending.Twelve.interleave}). We now prove
+\[
+ \sum_{z^{12}=1}\big[x(-z)y(z)+x(z)y(-z)\big]|h(z)|
+ \le \tfrac{23}{2}\sum_{z^{12}=1} x(z)y(z)|h(z)|.
+\]
+Normalize as in Section~4. Write $x=1+U$, $y=1+V$ with
+$U=\operatorname{Re}(zu)$ and $V=\operatorname{Re}(zv)$.
+The difference after multiplying by two has integrand
+\[
+ (19+23(U+V)+27UV)|h(z)|.
+\]
+This expression is separately affine in $u,v$, so it suffices to
+test $|u|=|v|=1$. Define
+\[
+ Q_{w,t}(z)=108\operatorname{Re}(zw)^2-32|w|^2+
+   184t\operatorname{Re}(zw)+108t^2 .
+\]
+If $L=|u+v|^2>0$, put $w=u+v$, $t=L/2$. The identity
+$LUV=(U+V)^2+L^2/4-L$ gives
+$Q_{w,t}=4L(19+23(U+V)+27UV)$.
+For $u+v=0$ take $w=iu$, $t=0$, which gives four times the same
+bracket. It suffices to show $\sum_z Q_{w,t}(z)|h(z)|\ge0$.
+
+\paragraph{Reduction to chords.}
+For real $c_i,x_i$, nonnegativity of $\sum_i c_i|s-x_i|$ for all $s$
+follows from checking $\sum c_i\ge0$ and the knots $s=x_j$.
+This holds by affine interpolation and the two tail slopes
+(\lean{Lending.Twelve.knots}). Apply this to the constant term of $h$.
+The unweighted sum of $Q_{w,t}$ is $264|w|^2+1296t^2$.
+At a knot, rotate a zero to $z=1$, absorbing the rotation into $w$.
+With $(X,Y)=(2\operatorname{Re}z,2\operatorname{Im}z)$ the remaining
+absolute value is $|u'(2-X)+v'Y|$. For $v'=0$ this is a multiple of
+$2-X$. Otherwise divide by $|v'|$ and apply the same lemma to
+$Y/(2-X)$, with weight $(2-X)Q_{w,t}$. The term with $X=2$ vanishes.
+Reflection allows either sign of the knot by conjugating $w$.
+
+\paragraph{Seven checks.}
+The tangent and the six chord lengths give $(u',v')$ equal, up to scale, to
+\[
+ (1,0),\ (0,1),\ (2-\sqrt3,1),\ (1,\sqrt3),\
+ (1,1),\ (\sqrt3,1),\ (2+\sqrt3,1).
+\]
+For each pair the sum is a quadratic form in
+$(\operatorname{Re}w,-\operatorname{Im}w,t)$. The seven explicit
+matrices in \texttt{Merge/TwelveForms.lean} have positive leading minors.
+The file checks them by completing squares. This proves
+\lean{Lending.Twelve.phase_twelve} and \lean{Lending.Twelve.table_twelve}.
+Now $322N_-\le23nP$. Since $23\cdot14=322$, we obtain
+\lean{Lending.pooled_through_fourteen}.
+
+\newpage
+\section{What happens to the three-outcome test}
+
 At six copies the scalar bounds alone are insufficient. Give an abstract
 table $T$ value $1$ at even parity and $15$ at odd parity. Every
 single-bit comparison holds, but the signed sum is
@@ -216,9 +333,113 @@ midpoint score gives
  &=4d^2|y|\big(1-d-dG^2y^2\big)\ge0,
 \end{align*}
 since $G^2\le2^n$. This holds pointwise at every positive length
-(\lean{Lending.Probe.pooled}). The midpoint and the specified POVM
-are essential to this calculation. The question in~\eqref{eq:pool}
-quantifies over all score lists and measurements.
+(\lean{Lending.Probe.pooled}).
+
+\paragraph{All convex combinations.}
+For $r_*=\alpha r_++(1-\alpha)r_-$ with $0\le\alpha\le1$, the full
+sum at this seed is
+\[
+ 4d^2|y|\,[1-d-d(Gy)^2+(1-2\alpha)(1-2d)Gy].
+\]
+Changing the first relative fourth root by a sign flips $y$ and
+preserves all other factors and the prior. The mean is therefore identical
+for all $\alpha$, including $0$ and $1$ (\lean{Lending.Probe.mean_convex}).
+Even for $\alpha$ outside the interval the mean is nonnegative, since
+$|\alpha|+|1-\alpha|\ge1$ (\lean{Lending.Probe.mean_nonnegative}).
+
+\newpage
+\section{An explicit failure of the full sum}
+First finish the pointwise question for the preceding test. Set $c=(81/80)^n$.
+Both extrema $Gy=\pm c$ occur. Take only separating cuts, set the
+sixth roots to one and use a single relative fourth root $\pm i$.
+Since $|Gy|\le c$, the exact condition for nonnegativity at every seed is
+\[
+ |1-2\alpha|(1-2d)c\le 1-d-dc^2 .
+\]
+The theorem \lean{Lending.Probe.pointwise_iff} proves both directions.
+Each endpoint fails at every positive length (\lean{Lending.Probe.endpoint_fails}). Only $\alpha=1/2$
+works pointwise for all lengths (\lean{Lending.Probe.uniform_iff}).
+
+\paragraph{Pairing the entire space.}
+Write $D=8^n$. For every word $w$ let $w'$ be obtained by flipping the
+low bit of each letter. Keep every word, so each unordered pair occurs
+twice. For every twelfth root $u$ put
+\[
+ M_{w,u}=\tfrac1{24}(\ket w+\bar u\ket{w'})(\langle w|+u\langle w'|),
+ \qquad r_{w,u}=\operatorname{Re}(u\langle w'|Q_{[n]}|w\rangle).
+\]
+Here $Q_{[n]}=\bigotimes_s Q_s$. Summing over $u$ cancels the off-diagonal
+terms and gives half the sum of the two diagonal projectors. The sum over
+words is $I$. The tests use $u\ket w\langle w'|$ in Section~2
+(\lean{Lending.Wheel.measure}, \lean{Lending.Wheel.allowed}).
+
+On a coordinate draw at any site every score vanishes. Otherwise the cut
+at a site treats every paired letter in the same way. Let $G$ be the
+product of the multipliers, common to all words. Then
+\[
+ t_w=D\langle w'|Q_{[n]}|w\rangle,\quad
+ x_{w,u}=\operatorname{Re}(u t_w),\quad
+ p_{w,u}=\frac{1+Gx_{w,u}}{12D},\quad r_{w,u}=\frac{x_{w,u}}D.
+\]
+Each $t_w$ is a twelfth root. As $u$ varies, every word has the same
+twelve values with multiplicity. Let $X,Y$ independently draw from that
+list. The full sum, at this seed, is
+\[
+ D^{-1}\E[(1+GX)(1+GY)|X-Y|]=D^{-1}(A-BG^2).
+\]
+Simultaneous negation kills the linear term. The radii $0,1/2,\sqrt3/2,1$
+have probabilities $(1,2,2,1)/6$, with independent fair signs. For fixed
+radii $a\le b$ the sign average gives $b(1-G^2 a^2)$. Thus
+\[
+ A=\frac5{12}+\frac{2\sqrt3}9,\qquad B=\frac{11+5\sqrt3}{72}
+ \qquad (\text{\lean{Lending.Wheel.dial_sum}}).
+\]
+
+\newpage
+\section{The crossing and a positive replacement}
+All sites are flat with probability $(160/181)^n$. Under this condition,
+\[
+  \E G^2=\left(\tfrac37+\tfrac47(81/80)^2\right)^n=(1623/1600)^n.
+\]
+Consequently
+\[
+ \boxed{\displaystyle
+ \mathcal P_n=8^{-n}\left(\frac{160}{181}\right)^n
+   \left[A-B\left(\frac{1623}{1600}\right)^n\right].}
+\]
+The bracket is decreasing. Substituting $1732/1000<\sqrt3<1733/1000$
+bounds it strictly above zero at 75 and strictly below zero at 76.
+See \lean{Lending.Wheel.full_formula}, \lean{Lending.Wheel.full_iff}
+and \lean{Lending.pooled_failure}. An independent check of all 144 ordered
+pairs and both signs uses only integer and rational arithmetic in
+\texttt{scripts/check\_wheel.py}.
+
+\paragraph{What the negative sign detects.}
+Keep the same prior and Bob's response. Replace $K$ at each site by $L$,
+retaining the diagonal and setting every off-diagonal entry to
+$L_{ij}=-(3/20)Q_{ij}$. This changes no exchange moment, since $-3/20$
+was the average multiplier. All other off-diagonal moments vanish by the
+same fourth-root calculation. Therefore $\E[L\otimes Q]=W$ and every
+linear test is still reproduced at every length (\lean{Lending.Damped.reproduce}).
+
+Both diagonal entries in any two-coordinate compression are nonnegative,
+and $|L_{ij}|^2\le L_{ii}L_{jj}$. Indeed this follows from the constant
+flat diagonals or the coordinate formula. Multiplying these inequalities
+shows that every two-coordinate compression of $L_{[n]}$ is positive
+semidefinite. Thus
+\[
+ f_{w,u}=\tr(M_{w,u} L_{[n]})\ge0, \qquad \sum_{w,u} f_{w,u}=1 .
+\]
+These probabilities work simultaneously for \emph{all} lists $r$ of linear
+tests. In particular
+\[
+ \E\sum_a p_a r_a=\E\sum_a f_a r_a\le \E\max_a r_a
+\]
+even at lengths where pooling fails. See \lean{Lending.Wheel.separation}
+for the simultaneous statement and \lean{Lending.Wheel.below_ceiling}
+for the bound. A negative pooled value cannot serve
+as a Bell witness. The replacement does have a negative eigenvalue along
+the flat ray, so this proof gives no positive row for an unrestricted POVM.
 
 \begingroup\small
 \begin{thebibliography}{2}\raggedright

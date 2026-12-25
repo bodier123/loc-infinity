@@ -3,12 +3,15 @@ import Merge
 /-!
 Can an entangled state stay Bell local at every tensor power?
 
-The candidate W is entangled (`witness`). Lean covers the first five
-powers (`Lending.through_five`). The open input in `via_pooling` below
-would settle the question in dimension eight.
+The candidate W is entangled (`witness`). Lean covers the first fourteen
+powers (`Lending.through_fourteen`). The proposed input in `via_pooling`
+fails at 76 copies. A separate paper proof with an integer certificate
+covers Bell locality through 1024 (paper/haar.tex). This leaves the
+all-power Bell question open.
 
-The order matters. Sum over all pairs of outcomes before asking for a
-sign. Requiring each pair separately fails by `Probe.pair_failure`.
+The signs refer to different tests. Requiring each pair separately
+fails by `Probe.pair_failure`. Summing all pairs still fails by
+`pooled_failure`, using a different measurement.
 -/
 
 open Finset
@@ -41,6 +44,32 @@ theorem pooled_of_pairs (h : PairSafe n) : Pooled n := by
 theorem pooled_through_five (hn : n ≤ 5) : Pooled n :=
   pooled_of_pairs (safe (by omega))
 
+theorem pooled_through_eleven (hn : n ≤ 11) : Pooled n :=
+  pooled_of_pairs (safe_eleven hn)
+
+theorem pooled_through_fourteen (hn : n ≤ 14) : Pooled n :=
+  pooled_of_pairs (safe_fourteen hn)
+
+/-- An explicit legal full list. The threshold 76 is for this family. -/
+theorem pooled_failure (hn : 76 ≤ n) : ¬ Pooled n := by
+  intro h
+  exact not_lt.mpr (h (Wheel.measure n) (Wheel.scores n) (Wheel.allowed n))
+    ((Wheel.full_iff n).mpr hn)
+
+theorem pooling_route_fails : ¬ (∀ n, 6 ≤ n → Pooled n) :=
+  fun h => pooled_failure (n:=76) le_rfl (h _ (by decide))
+
+/-- The open locality problem starts at 15 for this finite proof. -/
+theorem from_fifteen_iff :
+    (∀ n, 15 ≤ n → AllMeasurementsLocal n) ↔ localPowers candidate := by
+  rw [powers_iff]
+  constructor
+  · intro h k _
+    by_cases e : k ≤ 14
+    · exact through_fourteen e
+    · exact h k (by omega)
+  · exact fun h k hk => h k (by omega)
+
 theorem local_of_pooled (h : Pooled n) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
   apply local_of_rows _ (law n) (answers D)
@@ -71,7 +100,7 @@ theorem local_of_pooled (h : Pooled n) : AllMeasurementsLocal n := by
   have nonneg : 0 ≤ (law n).E (signedTotal p r) := h (M x) r hr
   linarith only [ub, nonneg]
 
-/-- Conditional. Proving `more` would disprove Loc∞ = Sep. -/
+/-- Historical sufficient condition. Its premise is false by `pooling_route_fails`. -/
 theorem via_pooling (more : ∀ n, 6 ≤ n → Pooled n) :
     density candidate ∧ ¬ separable candidate ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
   current_from_six fun n hn => local_of_pooled (more n hn)

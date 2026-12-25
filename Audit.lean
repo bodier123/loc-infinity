@@ -67,3 +67,29 @@ example (n : ℕ) (hn : 0 < n) (z : Lending.Seeds n) :
     0 ≤ ∑ i, ∑ j, p i * p j * |r i - r j| := Lending.Probe.pooled hn z
 example (h : ∀ n, 6 ≤ n → Lending.Pooled n) : ¬ LocEqSep8 :=
   (Lending.via_pooling h).2.2.2
+
+-- Combined charges, the full-pool obstruction and its exact positive row.
+example (n : ℕ) (hn : n ≤ 11) : AllMeasurementsLocal n := Lending.through_eleven hn
+example (n : ℕ) (hn : n ≤ 11) : Lending.Pooled n := Lending.pooled_through_eleven hn
+example (n : ℕ) : Lending.Wheel.fullValue n < 0 ↔ 76 ≤ n := Lending.Wheel.full_iff n
+example (n : ℕ) (hn : 76 ≤ n) : ¬ Lending.Pooled n := Lending.pooled_failure hn
+example : ¬ (∀ n, 6 ≤ n → Lending.Pooled n) := Lending.pooling_route_fails
+example (n : ℕ) (r : ListFn (Lending.Seeds n) (Lending.Wheel.Label n))
+    (hr : r ∈ Lending.testSpace n (Lending.Wheel.Label n)) :
+    value (Lending.law n) (Lending.signedRow (Lending.Wheel.measure n)) r ≤
+      ceiling (Lending.law n) r := Lending.Wheel.below_ceiling r hr
+
+-- The convex third score and its pointwise versus averaged guarantees.
+open Lending.Probe in
+example (n : ℕ) (hn : 0 < n) (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    meanMix hn t = meanMix hn (1/2) ∧ 0 ≤ meanMix hn t ∧
+      ((∀ z, 0 ≤ mix hn t z) ↔ inRange n t) :=
+  ⟨mean_convex hn ht ht', mean_nonnegative hn t, pointwise_iff hn ht ht'⟩
+open Lending.Probe in
+example (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    (∀ n (hn : 0 < n) z, 0 ≤ mix hn t z) ↔ t = 1/2 := uniform_iff ht ht'
+
+example (n : ℕ) (hn : n ≤ 14) : AllMeasurementsLocal n := Lending.through_fourteen hn
+example (n : ℕ) (hn : n ≤ 14) : Lending.Pooled n := Lending.pooled_through_fourteen hn
+example : (∀ n, 15 ≤ n → AllMeasurementsLocal n) ↔ localPowers candidate :=
+  Lending.from_fifteen_iff
