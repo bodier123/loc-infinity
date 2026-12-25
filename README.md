@@ -29,10 +29,10 @@ Read the [referee report](AUDIT.md) for the source comparison, the repaired roun
 
 ## Reproduce
 
-With [elan](https://lean-lang.org/install/), Make and Python 3.10+ with assertions enabled, run from this directory.
+[elan](https://lean-lang.org/install/) selects Lean 4.37.1 from [lean-toolchain](lean-toolchain). Lake pins the matching mathlib release in [lake-manifest.json](lake-manifest.json). Run these commands from the repository root with Make and Python 3.10+ with assertions enabled.
 
 ```sh
-lake exe cache get   # optional if building mathlib from source
+lake exe cache get Goal  # optional, fetch only the dependencies of Goal
 make check           # Lean, theorem types, axiom audit, arithmetic and paper references
 make replay          # second kernel pass over safe project declarations
 make full            # includes both certificate meshes and numerical controls, needs NumPy and SciPy

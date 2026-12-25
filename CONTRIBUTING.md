@@ -20,7 +20,9 @@ Use one branch per claim. Give the exact statement, its hypotheses and the step 
 
 ## Checks
 
-Use Lean 4.20.0 and the revision in [lake-manifest.json](lake-manifest.json). Run `lake exe cache get` if available. A build from source also works. Use `lake build Merge.Sphere` to build one import tree.
+Use the [Lean 4.37.1 toolchain](lean-toolchain) with the [pinned mathlib 4.37.1 revision](lake-manifest.json). Run `lake exe cache get Goal` to fetch just the dependencies of the default target. A build from source also works. Use `lake build Merge.Sphere` to build one import tree.
+
+Start new library files with `module`. Use `public import` for dependencies that downstream files need and `import` for proof-only dependencies. Mark exported declarations `public`. Follow the surrounding files for `@[expose]` when other modules need to unfold a definition. The audit and replay scripts load the full environment so their checks also reach private proofs.
 
 | Command | Scope |
 | --- | --- |

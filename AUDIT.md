@@ -154,6 +154,17 @@ The converse uses a separable decomposition. Thus this linear pooling route char
 
 ## 7. Verification record
 
+### Lean 4.37.1
+
+[Lean 4.37.1](https://github.com/leanprover/lean4/releases/tag/v4.37.1) and [mathlib 4.37.1](https://github.com/leanprover-community/mathlib4/tree/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) build the 157 modules in the reconciled project. The scope of the results is unchanged. In particular, the 30-copy theorem is unconditional. The 1,026-copy Lean implication still needs the physical estimate.
+
+* **Audit.** The 2,836 distinct theorem names include generated theorems. The audit checks private proofs and safe definitions as well. The only transitive axioms were `propext`, `Classical.choice` and `Quot.sound`. All 89 references in the formal proof guide resolved.
+* **Kernel replay.** Starting from 41 direct external imports, Lean rechecked 4,135 safe declarations. Seven unsafe or partial entries were excluded, none of them axioms. The replayer checks regenerated constructors and recursors. The project also checks the types and universe parameters of the restored declarations and requires repeated declarations with the same name to agree.
+* **Compatibility.** A separate client importing `Goal` resolved all 961 public theorems written in the original reconciled sources. Their printed types matched after accounting for binder names, `let` versus `have` and field notation. This comparison is a migration check. Compiler-generated names and counts can change across Lean releases.
+* **Regression checks.** `make full` passed, including both meshes for the 721, 725 and 1,026 certificates. The standard-library tests passed with `make test PYTHON='python3 -S'`, including byte-for-byte regeneration of `Werner/Tail.lean`. All five notes built twice with pdfLaTeX.
+
+### Original review on Lean 4.20.0
+
 **Rebuild.** Lean 4.20.0, mathlib `c211948581bde9846a99e32d97a03f0d5307c31e`. The cache endpoint returned HTTP 403, so the pinned dependencies were built from source. Each input tree had its own project build. All three original `make full` runs completed. The [replay driver](checks/Replay.lean) from the audit branch was also run on the other two builds. The original main's Tectonic download failed, so its note was compiled twice with pdfLaTeX and shell escape disabled. Both branch paper builds succeeded.
 
 | Source | Imported project modules | Theorems | Safe declarations replayed | Unsafe or partial entries excluded | Unsafe axioms among excluded | TeX references |
