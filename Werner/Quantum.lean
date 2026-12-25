@@ -178,9 +178,24 @@ def bobResponse (F : Frame Ω n) (D : Y → POVM n B) : Bob Ω Y B where
   norm y := response_sum _ (D y) F.unit
 
 
-theorem signed_identity (F : Frame Ω n) (M D : Op n) (hM : M.IsHermitian) :
-    born M D = F.μ.E (response (kernel F.v) M * response (projector F.v) D) := by
-  have hh : F.μ.complex (evalC (kernel F.v) M * evalC (projector F.v) D) =
+def responseMap (L : Site Ω n) : Op n →ₗ[ℝ] C(Ω,ℝ) where
+  toFun H := response L H
+  map_add' H K := by
+    ext z
+    simp [response,evalC,add_smul,sum_add_distrib]
+  map_smul' c H := by
+    ext z
+    simp only [response,reC_eval,evalC,Matrix.smul_apply,smul_assoc,← Finset.smul_sum,
+      ContinuousMap.smul_apply, RingHom.id_apply, Complex.real_smul,Complex.mul_re,
+      Complex.ofReal_re, Complex.ofReal_im,zero_mul,sub_zero, smul_eq_mul]
+    simp only [mul_smul, ← Finset.smul_sum, ContinuousMap.smul_apply, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+
+theorem reproduce_of_moments (μ : Mean Ω) (L R : Site Ω n)
+    (starL : ∀ s i k z, conj (L s i k z) = L s k i z)
+    (moments : ∀ i k j l, μ.complex (tensor L i k * tensor R j l) = Wpow i j k l)
+    (M D : Op n) (hm : M.IsHermitian) :
+    born M D = μ.E (response L M * response R D) := by
+  have hh : μ.complex (evalC L M * evalC R D) =
       ∑ i, ∑ k, ∑ j, ∑ l, M i k * D j l * Wpow k l i j := by
     simp only [evalC,sum_mul]
     simp only [mul_sum,map_sum]
@@ -188,14 +203,18 @@ theorem signed_identity (F : Frame Ω n) (M D : Op n) (hM : M.IsHermitian) :
     apply sum_congr rfl; intro k _
     apply sum_congr rfl; intro j _
     apply sum_congr rfl; intro l _
-    rw [smul_mul_assoc,mul_smul_comm,map_smul,map_smul,F.tensor_moment,
+    rw [smul_mul_assoc,mul_smul_comm,map_smul,map_smul,moments,
       smul_eq_mul,smul_eq_mul,mul_assoc]
-  have heq : reC (evalC (kernel F.v) M * evalC (projector F.v) D) =
-      response (kernel F.v) M * response (projector F.v) D := by
+  have e : reC (evalC L M * evalC R D) =
+      response L M * response R D := by
     ext z
     simp only [response,reC_eval,ContinuousMap.mul_apply,Complex.mul_re,
-      eval_real (kernel F.v) M hM (kernel_herm F.v),zero_mul,sub_zero]
-  rw [born,← hh,← heq]; rfl
+      eval_real L M hm starL,zero_mul,sub_zero]
+  rw [born,← hh,← e]; rfl
+
+theorem signed_identity (F : Frame Ω n) (M D : Op n) (hM : M.IsHermitian) :
+    born M D = F.μ.E (response (kernel F.v) M * response (projector F.v) D) :=
+  reproduce_of_moments F.μ _ _ (kernel_herm F.v) F.tensor_moment M D hM
 
 /-- Fully specified concrete target. This definition itself asserts no result. -/
 def AllMeasurementsLocal (n : ℕ) : Prop :=

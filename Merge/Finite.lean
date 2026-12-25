@@ -93,22 +93,27 @@ def RayProof (M : POVM n A) : Prop :=
     (F.μ.E (signed F M i * signed F M j * |observable F D|))
     (F.μ.E (|signed F M i * signed F M j| * |observable F D|))
 
+/-- Common conclusion of both ray estimates. This is a condition on the
+actual integrals for one frame and every ordered pair of outcomes. -/
+def PairEstimate (M : POVM n A) (e : ℝ) : Prop :=
+  ∀ i j (D : Op n),
+    (1-2*e)*F.μ.E (|signed F M i * signed F M j| * |observable F D|) ≤
+    F.μ.E (signed F M i * signed F M j * |observable F D|)
+
+theorem pair_repair (M : POVM n A) {e : ℝ} (he : 0 ≤ e) (he' : e < 1/2)
+    (pair : PairEstimate F M e) :
+    ∃ J : Joint F.μ A, (∀ h ∈ tests F A, J.law h = value F.μ (signed F M) h) ∧
+      ∀ h, (∀ i z, 0 ≤ h i z) →
+        retained e*value F.μ
+          (clip (signed F M) (response_sum _ M F.trace_kernel)) h ≤ J.law h :=
+  matrix_repair F.μ (observable F) (signed F M) (response_sum _ M F.trace_kernel) he he' pair
+
 theorem ray_repair (M : POVM n A) (hn : n ≤ 725) (ray : RayProof F M) :
     ∃ J : Joint F.μ A, (∀ h ∈ tests F A, J.law h = value F.μ (signed F M) h) ∧
       ∀ h, (∀ i z, 0 ≤ h i z) →
         retained (error n)*value F.μ
-          (clip (signed F M) (response_sum _ M F.trace_kernel)) h ≤ J.law h := by
-  apply repair_joint _ _ _ _ (errors hn).1 (errors hn).2
-  intro h hh
-  simp only [unsignedTotal,signedTotal,map_sum,mul_sum]
-  apply sum_le_sum
-  intro i _
-  apply sum_le_sum
-  intro j _
-  obtain ⟨D,hd⟩ := (LinearMap.range (observable F)).sub_mem
-    (hh i (Set.mem_univ i)) (hh j (Set.mem_univ j))
-  rw [← hd]
-  exact (ray i j D).compare hn
+          (clip (signed F M) (response_sum _ M F.trace_kernel)) h ≤ J.law h :=
+  pair_repair F M (errors hn).1 (errors hn).2 fun i j D => (ray i j D).compare hn
 
 theorem ray_exact (M : POVM n A) (hn : n ≤ 725) (ray : RayProof F M) : Exact F M := by
   obtain ⟨J,he,_⟩ := ray_repair F M hn ray

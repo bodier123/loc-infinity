@@ -13,11 +13,9 @@ def high(P, R, J, d, em):
     # theta(n) is a bound on the diagonal quadratic cost.
     # For this order pay d*xy*theta from (1-2em) J V_y n_w.
     t = mul(mul(J, Q - 2 * em), R.v)
-    if t <= 0:
-        return -Q
+    assert t > 0
     tt = hi(cup(d, P.y, R.y), t)
-    if tt > Q:
-        return -Q
+    assert 0 <= tt <= Q
     return mul(t, P.cost.low(tt)) - up(P.u, R.y) - P.cross
 
 
@@ -163,6 +161,7 @@ STAGES = [
     (830, 2740, 300000000, 0),
     (890, 3200, 350000000, 0),
     (895, 3800, 400000000, 0),
+    (1350, 4300, 440000000, 0),
 ]
 FEE = 202
 
@@ -199,13 +198,14 @@ def verify():
         steps = n - start
         assert e == old * growth**steps + fee * (growth**steps - 1) / (growth - 1)
         ends.append(n)
+        if len(ends) == 18:
+            assert n == 1024 and Fraction(41452, 10**5) < e < Fraction(41453, 10**5)
+            assert (1 - 2 * e) / (1 - e) > Fraction(29, 100)
         print((a, c, t, d), counts, m, n, float(e), flush=True)
     print("Stage ends", ends)
-    assert n == 1024 and Fraction(41452, 10**5) < e < Fraction(41453, 10**5)
-    assert (1 - 2 * e) / (1 - e) > Fraction(29, 100)
-    print(
-        "Verified through", n, "with positive pair coefficient and retention above 29%."
-    )
+    assert n == 1026 and Fraction(45094, 10**5) < e < Fraction(45095, 10**5)
+    assert (1 - 2 * e) / (1 - e) > Fraction(178, 1000)
+    print("Positive pair coefficient through 1026. Retention above 29% through 1024 and 17.8% through 1026.")
 
 
 if __name__ == "__main__":

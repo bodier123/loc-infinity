@@ -56,4 +56,33 @@ theorem knots {ι : Type} [Fintype ι] [Nonempty ι] (c x : ι → ℝ)
     simp only [e,sum_add_distrib,← sum_mul]
     exact add_nonneg (at_knots _) (mul_nonneg at_infinity (sub_nonneg.mpr (l _).le))
 
+variable {ι : Type} [Fintype ι]
+
+theorem knots_slope (w t : ι → ℝ) (a b : ι) (ne : t a ≠ t b)
+    (h : ∀ j, 0 ≤ ∑ i, w i * |t j - t i|) :
+    0 ≤ ∑ i, w i := by
+  obtain ⟨l,_,hl⟩ := exists_min_image univ t ⟨a, mem_univ _⟩
+  obtain ⟨r,_,hr⟩ := exists_max_image univ t ⟨a, mem_univ _⟩
+  have d : t l < t r := by
+    by_contra! c
+    exact ne (by linarith [hl a (mem_univ _),hl b (mem_univ _),hr a (mem_univ _),hr b (mem_univ _)])
+  apply nonneg_of_mul_nonneg_left _ (sub_pos.mpr d)
+  rw [sum_mul]
+  apply (add_nonneg (h l) (h r)).trans_eq
+  rw [← sum_add_distrib]
+  apply sum_congr rfl
+  intro i _
+  rw [abs_of_nonpos (sub_nonpos.mpr (hl i (mem_univ _))),
+    abs_of_nonneg (sub_nonneg.mpr (hr i (mem_univ _)))]
+  ring
+
+/-- With distinct knots the tests at infinity follow from the two extrema. -/
+theorem distinct_knots (w t : ι → ℝ) (a b : ι) (ne : t a ≠ t b)
+    (h : ∀ j, 0 ≤ ∑ i, w i * |t j - t i|) (x : ℝ) :
+    0 ≤ ∑ i, w i * |x - t i| := by
+  letI : Nonempty ι := ⟨a⟩
+  have q (j : ι) : 0 ≤ ∑ i, w i * |t i - t j| := by
+    simpa only [abs_sub_comm (t j)] using h j
+  simpa only [abs_sub_comm x] using knots w t (knots_slope w t a b ne h) q x
+
 end Werner.Merge.Lending.Twelve

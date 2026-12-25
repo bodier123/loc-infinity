@@ -26,8 +26,7 @@ def cubic_cell(v, V, T, r, j, J):
     cmin = 0 if c <= 0 <= 2 * V - T else min(sq(c), sq(2 * V - T))
     last = min(5 * sqh(T) - cmin, hi(288 * sqh(T) + 250 * c2, 110 * Q))
     var = 4 * V - 4 * mul(j if mix >= 0 else J, mix) + up(sqh(J), last)
-    if var < 0:
-        return -10 * Q
+    assert var >= 0
     return -mul(J if c < 0 else j, c) + up(s, rth(var))
 
 

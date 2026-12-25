@@ -39,8 +39,10 @@
 \medskip
 \textbf{Result.} The full inequality \texttt{Lending.Pooled} in \texttt{Goal.lean} fails at
 $28{,}000$ copies, and hence at every larger length. A product of one fixed
-projective measurement suffices. All scores can be realized by positive
-product operators, after a common scaling even by effects. The companion finite proof uses a different, joint measurement to win at 76.
+projective measurement suffices. All scores come from a product POVM after scaling.
+A different, joint measurement fails pooling at 76 (Lean).
+Sections 4--8 give the exact exponential rate for \emph{any} fixed
+repeated measurement and square-integrable i.i.d. law (paper).
 
 \textbf{Scope.} The state under study is $W=(23I-3F)/1448$ on $\C^8\otimes\C^8$,
 where $F$ swaps the factors. The trace $\tr(FW)=-1/181$ certifies entanglement.
@@ -56,7 +58,7 @@ leaves the Bell question open. In fact, with just one Alice setting any
 quantum experiment has a local model. Sample Alice's answer in advance and
 for each Bob setting sample from his conditional law given that answer.
 
-\note{The game being refuted.}
+\note{The pooling test.}
 Draw a hidden seed with a trace-one Hermitian matrix $K$ for Alice and a density
 matrix $Q$ for Bob. The repository gives $\E[K\otimes Q]=W$. On $n$ independent
 draws write $K_{[n]}=\bigotimes_j K_j$ and similarly for $Q$. Choose a complete
@@ -144,8 +146,9 @@ The eight vectors are orthonormal. Give the outcome the score
 $h_{j,b}=1+t X_{j,b}$ for $0<t<1/8$. In a matrix unit notation this is
 the test on $Q$ with operator
 $D_{j,b}=I+8tb(\bar\xi E_{jk}+\xi E_{kj})$. Its eigenvalues lie in
-$[1-8t,1+8t]$. Dividing every $n$-site operator by $(1+8t)^n$ makes it
-an effect and preserves the sign in (1). The following calculation uses
+$[1-8t,1+8t]$. The two signs cancel in each pair, so $\sum D_{j,b}=8I$.
+Dividing the product tests by $8^n$ gives one Bob POVM and preserves
+the sign in (1). The calculation uses
 the unscaled scores.
 
 \note{The prior in \texttt{Merge/PhaseBase.lean}.}
@@ -392,102 +395,83 @@ This is the exact asymptotic base in (5), independently of the finite
 choice of frequency.
 
 \newpage
-\head{7}{Continuous hidden distributions}
-The finite-support assumption can be dropped from the obstruction. Here
-is a proof that avoids encoding a separate phase for each atom. Assume
-$K$ is square integrable, $Q$ is a density matrix in finite dimension,
-$\tr K=1$ and the pairs $(K,Q)$ are independent and identically distributed
-across sites. Fix one finite POVM. Then pooling at every length for its
-repetitions still implies (6) almost surely.
+\head{7}{Exact rate for general hidden laws}
+Allow an arbitrary distribution of $(K,Q)$ with $K$ square integrable.
+Keep the trace conditions, independence across sites and a fixed finite
+POVM. Then (5) still holds, and (6) is now required almost surely. The
+upper bound in Section 4 is unchanged. Use conditional expectations on
+the compact space of density matrices. The function $d$ is continuous
+as a maximum over a compact set, with $d(C)\le\sum_{i,j}|C_{ij}|$.
+In particular $\eta$ is finite. Scores are bounded on the support.
 
-\note{Linear scores.}
-Suppose (1) is nonnegative for all allowed scores. For a real score list
-$r$ with $|r_a|\le R$, shift by $R$ and integrate thresholds over $[0,2R]$.
-By (2), $\E\int S^2\le\E\int S\le(2R\E\int S^2)^{1/2}$.
-Thus $\E\int S^2\le 2R$. Integrating the derivative of $\exp(\ii v)$ and
-using Cauchy--Schwarz gives
+\note{A common polynomial phase estimate.}
+Group the draws into blocks of length $k$, writing $q=Q_{[k]}$ and
+$i$ for a block answer. For a fixed list of real polynomials $g_i(q)$
+put $J=\E|\sum_i p_i e^{\ii g_i(q)}|^2$.
+The phase estimate (9) of \texttt{correlated.tex}, Section 4, gives
+a constant $C$ independent of the number $m$ of blocks with
 \[
- \left\|\sum_a p_a\exp(\ii r_a)\right\|_{L^2}\le 1+2R.\tag{8}
+               J^{m/2}\le C(1+m)^C\sqrt{G_{km}} .                     \tag{8}
 \]
-This bound holds for every length, with $a$ then denoting the entire word.
+To apply that estimate take one block as a single site, put
+$P(s,q)=\sum_i s_i g_i(q)$ on the label indicators and matrix
+coordinates, use all signs $+1$ and all frequencies zero. The left
+side is the norm of the signed sum of product phases, by independence.
+A joint linear score on $m$ such blocks is a legal score on $km$ sites.
+The estimate requires only square integrability, total signed mass one
+and product visible states. It uses no assumption that pooling holds.
 
-\note{Polynomial phases.}
-For each local label $i$, let $g_i(q)$ be a real polynomial in the real
-coordinates of $q$. By polarization it is a finite sum of powers of real
-linear forms, including constants via trace. For instance the product of
-$d$ numbers is $1/d!$ times the alternating sum of the $d$th powers of
-their subset sums. Combine all labels' lists, using zero on other labels,
-and rescale so each linear form $x_i(q)$ is in $[-1,1]$.
+The distinction between a score and a phase matters here. A polynomial
+of the entries of $q$ is generally outside the single-block test space.
+On repeated blocks Newton's identities write the sum of those polynomials
+as a polynomial in a fixed number of legal scores, with at most polynomial
+growth of the coefficients. Section 4 of the correlated note bounds the
+Fourier expansion in those scores. It gives (8) for fixed approximants,
+with the dependence on $m$ displayed explicitly.
 
-For each such list and exponent $d$, the power sum of $x_{a_j}(Q_j)$ over
-all positions $j$ is, by Newton's identities, a fixed polynomial in the
-first $d$ elementary symmetric functions of these numbers. Each elementary
-symmetric function is a legal linear test of $Q_{[n]}$, since every site
-occurs at most once per monomial. Normalize the function of order $r$ by
-$n^r$. Collect these scores into $Y_a\in[-1,1]^D$, with $D$ independent of $n$.
-Then $\sum_j g_{a_j}(Q_j)=P_n(Y_a)$ for polynomials $P_n$ of bounded degree
-whose coefficients grow at most polynomially in $n$.
-
-On $[-2,2]^D$ multiply $\exp(\ii P_n)$ by a smooth cutoff equal to one on
-$[-1,1]^D$ and supported in the interior. Extend periodically. Its Fourier
-coefficients $c_k$ satisfy
-$\sum_k(1+\|k\|_1)|c_k|\le\operatorname{poly}(n)$.
-Indeed all derivatives of each fixed order grow at most polynomially,
-and $D+3$ integrations by parts along the largest frequency coordinate
-give the summable bound. Applying (8) to the linear phases
-$(\pi/2)k\cdot Y_a$ and summing the series by the triangle inequality yields
-\[
- \left\|\sum_i p_i\exp(\ii g_i(Q))\right\|_2^n
- =\left\|\sum_a p_a\exp(\ii P_n(Y_a))\right\|_2
- \le \operatorname{poly}(n).
-\]
+\note{What remains to choose.}
+In the finite argument, logarithms distinguished every visible block.
+For a general law we need only approximate one measurable sign choice
+on each fixed block. The measure for this approximation must also account
+for the mass of the signed row.
 
 \newpage
-\head{8}{The boundary of the obstruction}
-Take $n$th roots of the last bound. For a real vector $v$, a real polynomial
-$f$ and any real $t$, choose $g_i=t v_i f$. Then
+\head{8}{Approximating the signs}
+\note{Selecting the phases.}
+For fixed $k$, at each $q$ take the first maximizing sign vector for
+$b^{\mathsf T}C_{[k]} b$ in a fixed ordering. This is measurable since
+the choice is finite, and the factors of $q$ are known by partial traces.
+By Section 5 this vector satisfies (7). Write its entries as
+$e^{\ii\theta_i(q)}$ with $\theta_i\in\{0,\pi\}$. Approximate all
+$\theta_i$ in $L^2$ of the finite measure
 \[
- \E\left|\sum_i p_i\exp(\ii t v_i f(Q))\right|^2\le1.
+                  \nu(E)=\E[\one_{\{q\in E\}}(\sum_i|p_i|)^2]
 \]
-Equality holds at $t=0$. Its second derivative there is nonpositive.
-Differentiation is valid since $f$ is bounded on the compact set of density
-matrices and $K$ is square integrable. Consequently
-\[
- \E\big[f(Q)^2 v^{\mathsf T}\big(\diag(m(Q))-C(Q)\big)v\big]\ge0 .
-\]
-Approximate square roots of nonnegative continuous tests uniformly by
-polynomials. By regularity of finite Borel measures on this compact set,
-the quadratic form is nonnegative almost surely. Intersect over rational
-vectors and use continuity in $v$ to get (6). In particular, intersecting
-over a countable dense set of rank-one projector tests gives the same
-separability consequence as for finite support. The barycenter belongs to
-the separable set by compactness in finite dimension.
+by real polynomials $g_i$. Regularity gives density of continuous functions
+and Stone--Weierstrass gives uniform polynomial approximation. The squared
+$L^2$ error of the signed sum of the phases is at most
+$\sum_i\|\theta_i-g_i\|_{L^2(\nu)}^2$ since $|e^{\ii u}-e^{\ii v}|\le |u-v|$.
+Thus $J$ can approach the left side of (7) arbitrarily closely.
 
-\note{What has been solved.}
-The proposed all-length condition in the repository is false. Even allowing
-a different fixed independent distribution of signed matrices cannot make
-this condition hold at every length for an entangled state. For a fixed
-repeated measurement and a finite seed law, (5) gives an exact value on
-the exponential scale, and (6) decides whether any repetition wins.
+Keep the approximants fixed as $m$ grows. By (8) and padding,
+$\liminf_n G_n^{1/n}\ge J^{1/k}$. Letting the error tend to zero and
+then $k$ to infinity proves (5). This argument only needs approximation
+at one fixed block size at a time. It places no approximation error
+inside a growing signed product.
 
-\note{What remains open.}
-Neither (6) nor a fixed independent signed representation is required by the
-ordinary Bell rules. Only the final conditional probability table must be
-in the convex hull of deterministic local tables, and a different decomposition
-may be used for each experiment. Nothing here infers a Bell violation for
-$W$, nor does it supply a local model for arbitrary collective measurements
-at all lengths.
+\note{Consequences.}
+Section 6 gives the equivalence with (6), using failure on a set of
+positive probability in place of failure on an atom. For all measurements,
+intersect the full-measure sets for a countable dense family of rank-one
+projectors. Continuity then gives $\E[K\mid Q]\succeq0$ almost surely.
+The barycenter belongs to the separable set by compactness. Thus no
+entangled state admits this proof of locality at all lengths. The correlated
+note removes independence for the obstruction. The exact rate here uses it.
 
-\raggedright\note{Sources and verification.}
-The definitions come from
-\href{https://github.com/bodier123/loc-infinity/tree/a8e863e9651e3a4d0b1f39a62526702e6a4583b1}{\texttt{bodier123/loc-infinity}, revision \texttt{a8e863e}},
-in particular \texttt{Goal.lean}, \texttt{Merge/PhaseBase.lean},
-\texttt{Merge/PhaseLaw.lean} and \texttt{Werner/Threshold.lean}. The
-distinction between the Bell question and a common linear response also
-appears in the supplied \emph{LocInfinity} research archive.
-For the unrestricted problem see
-\href{https://openquantumproblems.com/p/N12}{Open Quantum Problems, N12}.
-The separate note on correlated hidden states removes the independence assumption. The proof above is mathematical. The exact arithmetic script verifies the
-finite calculations in Sections 2 and 3. Its checks can be repeated without
-the Lean toolchain.
+\small\raggedright\note{Status.}
+Paper proof for the pooling criterion. The script checks Sections 2--3.
+The real test space and the threshold argument are in
+\texttt{Merge/Lending.lean} and \texttt{Werner/Threshold.lean}.
+Bell strategies may depend on the whole measurement menu. The question
+for $W$ at all lengths stays open.
 \end{document}

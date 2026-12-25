@@ -16,6 +16,9 @@ spec.loader.exec_module(s)
 assert s.audit == ('--audit' in sys.argv)
 assert s.Q == (10**27 if s.audit else 10**21)
 assert s.Q % 10**13 == 0
+# The old double rounding encloses the root at these two precisions.
+# It need not do so at other scales. Guard the original file unchanged.
+assert 7*s.ll**2 <= 9*s.Q**2 < 7*s.l**2
 s.absolute_affine_check()
 print("audit",s.audit,"scale",s.Q, "mesh", '1/125' if s.audit else '1/100')
 print("delta/1e4 C/1e4 incoming/1e6 epsilon/1e13 leaf_counts min_integer_slack n error(display)")
