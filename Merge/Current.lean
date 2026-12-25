@@ -33,7 +33,7 @@ theorem all_powers (input : OpenInput) : AllPowers :=
 /-- This is a conditional counterexample at the specified matrix.
 Inspect OpenInput before using the theorem. -/
 theorem current (input : OpenInput) :
-    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers wernerState ∧ ¬ LocEqSep8 :=
   ⟨witness.1,witness.2.2,powers_iff.mpr (all_powers input),refute_of_powers (all_powers input)⟩
 
 def LateInput : Prop :=
@@ -74,7 +74,7 @@ theorem from_sqrt (bound : ∀ m, 0 < m →
       ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM m A) (h : ListFn Ω A),
         Centered F M h → ∃ᶠ n : ℕ in atTop,
           Evidence F.μ (value F.μ (signed F M) h) h (1/2) 2 n (exp (-√(n:ℝ)))) :
-    localPowers candidate ∧ ¬ LocEqSep8 := by
+    localPowers wernerState ∧ ¬ LocEqSep8 := by
   have h : OpenInput := by
     intro m hm
     obtain ⟨Ω,inst,F,H⟩ := bound m hm
@@ -87,13 +87,13 @@ the unformalized direction of Swap Games, p. 2. No local entangled
 parameter or existence of a largest parameter is assumed. -/
 def SwapCover (w : ℕ → ℝ) : Prop :=
   ∀ τ : ℝ, 0 < τ → τ < 1 →
-    (∀ t : ℝ, τ ≤ t → t ≤ 1 → ¬ localPowers (family t)) →
+    (∀ t : ℝ, τ ≤ t → t ≤ 1 → ¬ localParameter t) →
     ∀ η : ℝ, 0 < η → ∃ N, ∀ n ≥ N, w n ≤ (8+τ)/9 + η
 
 theorem some_parameter {w : ℕ → ℝ} (cover : SwapCover w)
     {d : ℝ} (hd : 1000000 ≤ d)
     (near : Swap.ApproxSequence w d (2000000*d) (1/(20*d))) :
-    ∃ t : ℝ, 9/(20*d) ≤ t ∧ t ≤ 1 ∧ localPowers (family t) := by
+    ∃ t : ℝ, 9/(20*d) ≤ t ∧ t ≤ 1 ∧ localParameter t := by
   have hp : 0 < d := by linarith
   have hi : 9/(20*d) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
   by_contra! no
@@ -104,9 +104,9 @@ theorem swap_route {w : ℕ → ℝ} (cover : SwapCover w)
     {d : ℝ} (hd : 1000000 ≤ d)
     (near : Swap.ApproxSequence w d (2000000*d) (1/(20*d))) :
     ¬ LocEqSep8 := by
-  obtain ⟨t,ht,hu,loc⟩ := some_parameter cover hd near
+  obtain ⟨t,ht,_,loc⟩ := some_parameter cover hd near
   have hp : 0 < d := by linarith
-  exact refute_of_parameter (lt_of_lt_of_le (by positivity) ht) hu loc
+  exact refute_of_parameter (lt_of_lt_of_le (by positivity) ht) loc
 
 theorem cutoff_route {w : ℕ → ℝ} (cover : SwapCover w)
     {k : ℕ} {d : ℝ} (hk : 2 ≤ k) (hd : d = 2000000^k)
@@ -116,8 +116,8 @@ theorem cutoff_route {w : ℕ → ℝ} (cover : SwapCover w)
   have hp : 0 < d := by linarith
   have hi : 1/(3*d) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
   intro eq
-  have up := cover (1/(3*d)) (by positivity) hi (fun t ht hu loc =>
-    refute_of_parameter (lt_of_lt_of_le (by positivity) ht) hu loc eq)
+  have up := cover (1/(3*d)) (by positivity) hi (fun t ht _ loc =>
+    refute_of_parameter (lt_of_lt_of_le (by positivity) ht) loc eq)
   have low := (Swap.parameter_from_cutoff up hk hd near).2
   rw [div_le_div_iff₀ (by positivity) (by positivity)] at low
   linarith

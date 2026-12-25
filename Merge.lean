@@ -28,5 +28,6 @@ public import Merge.Shift
 public import Merge.Critical
 public import Merge.Masked
 public import Merge.Endpoint
+public import Merge.Shared
 
 @[expose] public section

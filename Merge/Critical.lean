@@ -150,20 +150,4 @@ theorem critical_slack (geom : ShiftLaw ι) (M : X → POVM A ι) (D : Y → POV
   rw [row_critical]
   exact bound_meas geom (M x) (answerOp D f x) hc hc1
 
-/-- The simultaneous conclusion, for arbitrary joint measurements.
-The remaining input only concerns Haar integration on a single sphere. -/
-theorem masked_from_shift {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
-    (geom : ∀ S : Finset (Fin n), S.Nonempty → ShiftLaw (S → Letter))
-    (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m)
-    (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
-    InLocalHull (readout M D (patch ∅ scaledFlip (family 0)) +
-      ∑ S ∈ univ.powerset with m ≤ S.card,
-        ξ S • readout M D (patch S (candidate - family 0) (family 0))) := by
-  apply masked_of_slacks M D
-    (fun _ _ hu => symBlock_nonneg _ (slack_ray M D hu)) _ m hm hn ξ hξ
-  intro f u hu S hs h hp h1
-  obtain ⟨lo,hi⟩ := bracketZC hp h1
-  exact step_slack M D f u S h fun M' D' =>
-    critical_slack (geom S hs) M' D' f u hu ((sub_nonneg.mpr h1.le).trans lo) hi
-
 end Werner.Alignment

@@ -14,26 +14,23 @@ open scoped ComplexOrder Matrix Kronecker
 namespace Werner.Merge
 
 abbrev Pair := Letter × Letter
-abbrev State := Matrix Pair Pair ℂ
+abbrev PairMatrix := Matrix Pair Pair ℂ
 abbrev Single := Matrix Letter Letter ℂ
-def paired {n : ℕ} (ρ : State) (M B : Op n) : ℝ :=
-  (∑ i, ∑ k, ∑ j, ∑ l, M i k * B j l *
-    ∏ s, ρ (k s,l s) (i s,j s)).re
 
-def localPowers (ρ : State) : Prop :=
+/-- The open problem is stated entirely on QuantumLib objects. -/
+def localPowers (ρ : MState Pair) : Prop :=
   ∀ n : ℕ, 0 < n → ∀ {X Y A B : Type} [Fintype X] [Fintype Y]
-    [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
-    (M : X → WordPOVM n A) (D : Y → WordPOVM n B),
-    InLocalHull (fun c : Cells X Y A B =>
-      paired ρ ((M c.2.2.1).effects c.1) ((D c.2.2.2).effects c.2.1))
+    [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
+    (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)),
+    QIT.Bell.IsLocal (measured (onWords ρ n) M D)
 
 def LocEqSep8 : Prop :=
-  ∀ ρ : MState Pair, localPowers ρ.m ↔ QIT.IsSeparable.{0,0,0} ρ
+  ∀ ρ : MState Pair, localPowers ρ ↔ QIT.IsSeparable.{0,0,0} ρ
 
-def flipOp : State := fun i j => if i = j.swap then 1 else 0
-def family (t : ℝ) : State :=
-  ((8+t)/504 : ℝ) • (1 : State) - ((1+8*t)/504 : ℝ) • flipOp
-def candidate : State := fun i j => W i.1 i.2 j.1 j.2
+def flipOp : PairMatrix := fun i j => if i = j.swap then 1 else 0
+def family (t : ℝ) : PairMatrix :=
+  ((8+t)/504 : ℝ) • (1 : PairMatrix) - ((1+8*t)/504 : ℝ) • flipOp
+def candidate : PairMatrix := fun i j => W i.1 i.2 j.1 j.2
 
 theorem candidate_eq : candidate = family (1/181) := by
   ext ⟨i,j⟩ ⟨k,l⟩ : 1
@@ -41,13 +38,6 @@ theorem candidate_eq : candidate = family (1/181) := by
     Matrix.one_apply, flipOp, Prod.swap_prod_mk, Prod.mk.injEq, Complex.ofReal_div,
     Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_one]
   split_ifs <;> first | solve | ring1 | exfalso; tauto
-
-theorem powers_iff : localPowers candidate ↔ AllPowers := by
-  constructor
-  · intro h n hn X Y A B _ _ _ _ _ _ M D
-    exact h n hn M D
-  · intro h n hn X Y A B _ _ _ _ _ _ M D
-    exact h n hn M D
 
 theorem flip_square : flipOp * flipOp = 1 := by
   ext i j : 1
@@ -85,7 +75,7 @@ theorem family_trace (t : ℝ) : (family t).trace = 1 := by
   simp [Pair, Letter, Complex.real_smul]
   ring
 
-def swapMean : State →ₗ[ℝ] ℝ where
+def swapMean : PairMatrix →ₗ[ℝ] ℝ where
   toFun R := (R * flipOp).trace.re
   map_add' R S := by simp [Matrix.add_mul]
   map_smul' c R := by simp [Matrix.smul_mul,Complex.real_smul]
@@ -105,7 +95,7 @@ theorem product_swap (R S : Single) :
 
 theorem swap_nonneg {ρ : MState Pair} (hs : QIT.IsSeparable.{0,0,0} ρ) :
     0 ≤ swapMean ρ.m := by
-  have c : Convex ℝ {T : State | 0 ≤ swapMean T} :=
+  have c : Convex ℝ {T : PairMatrix | 0 ≤ swapMean T} :=
     convex_halfSpace_ge swapMean.isLinear 0
   refine convexHull_min ?_ c ((separable_iff_matrices ρ).mp hs)
   rintro _ ⟨R,S,hR,hS,rfl⟩
@@ -132,32 +122,16 @@ theorem witness : wernerState.m = candidate ∧ swapMean candidate = -1/181 ∧
   ⟨wernerState_matrix, by rw [candidate_eq, swap_family]; ring,
     entangled_family (t:=1/181) (by norm_num) (wernerState_matrix.trans candidate_eq)⟩
 
-theorem refute_of_powers (h : AllPowers) : ¬ LocEqSep8 := by
-  intro eq
-  apply witness.2.2
-  apply (eq wernerState).mp
-  rw [wernerState_matrix]
-  exact powers_iff.mpr h
-
-theorem refute_of_parameter {t : ℝ} (ht : 0 < t) (hu : t ≤ 1)
-    (loc : localPowers (family t)) : ¬ LocEqSep8 := by
-  intro eq
-  let ρ := MState.ofMatrix (family t) (family_pos ht.le hu) (family_trace _)
-  have hm : ρ.m = family t := MState.matrix_ofMatrix _ _ _
-  apply entangled_family ht hm
-  apply (eq ρ).mp
-  rw [hm]
-  exact loc
-
 variable {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B] {n : ℕ}
 
 /-- Equality for every menu and every outcome, with no restriction on joint POVMs. -/
 theorem paired_eq_prob (ρ : MState Pair) (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
     (a : A) (b : B) (x : X) (y : Y) :
-    paired ρ.m ((M x).effects a) ((D y).effects b) =
+    (∑ i, ∑ k, ∑ j, ∑ l, (M x).effects a i k * (D y).effects b j l *
+      ∏ s, ρ.m (k s,l s) (i s,j s)).re =
       (measured (onWords ρ n) M D).realTable (a,b,x,y) := by
   rw [measured_entry]
-  simp only [paired, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
     Fintype.sum_prod_type, Matrix.kronecker_apply, onWords_apply]
   congr 1
   apply sum_congr rfl
@@ -167,16 +141,18 @@ theorem paired_eq_prob (ρ : MState Pair) (M : X → WordPOVM n A) (D : Y → Wo
 theorem experiment_eq (M : X → WordPOVM n A) (D : Y → WordPOVM n B) :
     experiment M D = (measured (onWords wernerState n) M D).realTable := by
   funext ⟨a,b,x,y⟩
+  change born ((M x).effects a) ((D y).effects b) = _
   rw [← paired_eq_prob,wernerState_matrix]
   rfl
 
 /-- The old entrywise all-powers target in the native state and Bell APIs. -/
 theorem localPowers_iff (ρ : MState Pair) :
-    localPowers ρ.m ↔
-      ∀ n : ℕ, 0 < n → ∀ {X Y A B : Type} [Fintype X] [Fintype Y]
-        [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
-        (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)),
-        QIT.Bell.IsLocal (measured (onWords ρ n) M D) := by
+    (∀ n : ℕ, 0 < n → ∀ {X Y A B : Type} [Fintype X] [Fintype Y]
+      [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
+      (M : X → WordPOVM n A) (D : Y → WordPOVM n B),
+      InLocalHull (fun c : Cells X Y A B =>
+        (∑ i, ∑ k, ∑ j, ∑ l, (M c.2.2.1).effects c.1 i k * (D c.2.2.2).effects c.2.1 j l *
+          ∏ s, ρ.m (k s,l s) (i s,j s)).re)) ↔ localPowers ρ := by
   constructor
   · intro h n hn X Y A B _ _ _ _ _ _ _ _ M D
     rw [← local_iff]
@@ -186,5 +162,27 @@ theorem localPowers_iff (ρ : MState Pair) :
     classical
     have H := (local_iff _).mpr (h n hn M D)
     simpa only [paired_eq_prob] using H
+
+theorem powers_iff : localPowers wernerState ↔ AllPowers := by
+  constructor
+  · intro h n hn X Y A B _ _ _ _ _ _ M D
+    classical
+    rw [experiment_eq,local_iff]
+    exact h n hn M D
+  · intro h n hn X Y A B _ _ _ _ _ _ _ _ M D
+    rw [← local_iff,← experiment_eq]
+    exact h n hn M D
+
+theorem refute_of_powers (h : AllPowers) : ¬ LocEqSep8 :=
+  fun eq => witness.2.2 ((eq wernerState).mp (powers_iff.mpr h))
+
+/-- The signed family is used in polynomial identities outside its physical range.
+The parameter criterion asks for an actual density matrix on that line. -/
+def localParameter (t : ℝ) := ∃ ρ : MState Pair, ρ.m = family t ∧ localPowers ρ
+
+theorem refute_of_parameter {t : ℝ} (ht : 0 < t) (loc : localParameter t) :
+    ¬ LocEqSep8 := by
+  obtain ⟨ρ,he,h⟩ := loc
+  exact fun eq => entangled_family ht he ((eq ρ).mp h)
 
 end Werner.Merge

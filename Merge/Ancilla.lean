@@ -144,26 +144,26 @@ def exchange (ι : Type) [DecidableEq ι] : PairOp ι :=
 def critical (ι : Type) [Fintype ι] [DecidableEq ι] (c : ℝ) : PairOp ι :=
   (1+c*(Fintype.card ι : ℝ)⁻¹) • (1 : PairOp ι) - c • exchange ι
 
-theorem stepBlock_eq (S : Finset (Fin n)) (h : ℝ) :
-    stepBlock S h = ((1/72:ℝ)^S.card) •
-      liftBlock S (critical (S → Letter) (coeffZC h)) := by
+theorem criticalBlock_eq (S : Finset (Fin n)) :
+    criticalBlock S = ((1/72:ℝ)^S.card) •
+      liftBlock S (critical (S → Letter) 1) := by
   have e : ((Fintype.card (S → Letter) : ℝ))⁻¹ = (1/8:ℝ)^S.card := by
     simp [Letter,one_div]
   ext ⟨i,j⟩ ⟨p,q⟩ : 1
-  simp only [stepBlock,Matrix.sub_apply,split_patch,white,scaledFlip,Matrix.smul_apply,
+  simp only [criticalBlock,Matrix.sub_apply,split_patch,white,scaledFlip,Matrix.smul_apply,
     Complex.real_smul,prod_mul_distrib,prod_const,Matrix.one_apply,flipOp,
     Prod.swap_prod_mk,same_words,liftBlock_apply,critical,exchange,Matrix.of_apply,
-    Complex.ofReal_pow,e]
+    Complex.ofReal_pow,e,one_smul,one_mul]
   ring
 
 /-- Reduction to a single pair of dimension 8^|S|. No locality assumption
 for auxiliary systems, even when both measurements couple all registers. -/
-theorem step_slack (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
-    (f : Behavior X Y A B) (u : ℝ) (S : Finset (Fin n)) (h : ℝ)
+theorem criticalBlock_slack (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (f : Behavior X Y A B) (u : ℝ) (S : Finset (Fin n))
     (model : ∀ (M' : X → POVM A (S → Letter)) (D' : Y → POVM B (S → Letter)),
-      0 ≤ slack M' D' f u (critical (S → Letter) (coeffZC h))) :
-    0 ≤ slack M D f u (stepBlock S h) := by
-  rw [stepBlock_eq,map_smul,smul_eq_mul]
+      0 ≤ slack M' D' f u (critical (S → Letter) 1)) :
+    0 ≤ slack M D f u (criticalBlock S) := by
+  rw [criticalBlock_eq,map_smul,smul_eq_mul]
   exact mul_nonneg (by positivity) (absorb M D f u S _ model)
 
 end Werner.Alignment

@@ -76,7 +76,7 @@ theorem two_verified :
 
 def FromSix := ∀ n : ℕ, 6 ≤ n → AllMeasurementsLocal n
 
-theorem from_six_iff : FromSix ↔ localPowers candidate := by
+theorem from_six_iff : FromSix ↔ localPowers wernerState := by
   rw [powers_iff]
   constructor
   · intro later n _
@@ -87,7 +87,7 @@ theorem from_six_iff : FromSix ↔ localPowers candidate := by
 
 /-- Conditional. Only the finite initial segment is proved here. -/
 theorem current_from_six (later : FromSix) :
-    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers wernerState ∧ ¬ LocEqSep8 :=
   ⟨witness.1,witness.2.2,from_six_iff.mp later,
     refute_of_powers (powers_iff.mp (from_six_iff.mp later))⟩
 

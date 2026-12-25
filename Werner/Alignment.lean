@@ -7,10 +7,10 @@ public import Mathlib.Data.Nat.Choose.Bounds
 
 @[expose] public section
 /-!
-A single score and a single pair of menus. This file checks the downstream
-implications in Alignment.tex. The operator constructions, amplification,
-and the realization of the polynomials by POVMs are mathematical proofs
-in the note. The Gaussian endpoint is derived from finite-step gap inequalities.
+Scalar estimates for one score on fixed menus. Merge.Masked supplies
+the two block comparisons directly at the critical endpoint. Merge.Shared
+constructs a single reference law for all high-order signs. The Gaussian
+limit below is an independent check of the paper's finite-step argument.
 -/
 noncomputable section
 open Finset

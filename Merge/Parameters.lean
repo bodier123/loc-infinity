@@ -50,7 +50,7 @@ theorem interval {d t : ℝ} (hd : 2 ≤ d) (lo : 1/d < t) (hi : t ≤ 17037/100
 theorem candidate_parameters :
     negSwap 8 (3/23) = 1/181 ∧ coeff 8 (1/181) = 3/23 ∧
     1/8 < (3/23:ℝ) ∧ (3/23:ℝ) ≤ 17037/100000 ∧
-    candidate = ((1/(8*(8-3/23)) : ℝ) • ((1 : State) - (3/23:ℝ) • flipOp)) := by
+    candidate = ((1/(8*(8-3/23)) : ℝ) • ((1 : PairMatrix) - (3/23:ℝ) • flipOp)) := by
   refine ⟨by norm_num [negSwap],by norm_num [coeff],by norm_num,by norm_num,?_⟩
   rw [candidate_eq,family,smul_sub,smul_smul]
   norm_num

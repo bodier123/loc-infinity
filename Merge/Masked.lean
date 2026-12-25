@@ -13,13 +13,30 @@ open Werner.Merge
 variable {n : ℕ} {X Y A B : Type} [Fintype X] [Fintype Y]
   [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
 
+/-- Produce both comparisons and the signed score expansion for a fixed menu. -/
+theorem quantum_tests (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (f : Behavior X Y A B) (u : ℝ)
+    (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u) :
+    ∃ b : Finset (Fin n) → ℝ, Tests b ∧
+      b ∅ = u-score (readout M D (patch ∅ scaledFlip (family 0))) f ∧
+      ∀ S : Finset (Fin n), S.Nonempty →
+        score (readout M D (patch S (candidate - family 0) (family 0))) f = -term b S := by
+  apply tests_of_slacks M D (fun _ _ hb => symBlock_nonneg _ (slack_ray M D hb)) _ f u hu
+  intro g r hr S _
+  exact criticalBlock_slack M D g r S fun M' D' =>
+    critical_slack (haar_shift (S → Letter)) M' D' g r hr zero_le_one le_rfl
+
 theorem masked (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
     (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m)
     (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
     InLocalHull (readout M D (patch ∅ scaledFlip (family 0)) +
       ∑ S ∈ univ.powerset with m ≤ S.card,
-        ξ S • readout M D (patch S (candidate - family 0) (family 0))) :=
-  masked_from_shift M D (fun S _ => haar_shift (S → Letter)) m hm hn ξ hξ
+        ξ S • readout M D (patch S (candidate - family 0) (family 0))) := by
+  refine masked_local _ (fun S => readout M D (patch S (candidate - family 0) (family 0)))
+    univ m hm (by simpa using hn) ?_ ξ hξ
+  intro f u hu
+  obtain ⟨b,hb,h₀,e⟩ := quantum_tests M D f u hu
+  exact ⟨b,hb,h₀,fun S _ hs => e S (card_pos.mp (hm.trans hs))⟩
 
 theorem through_fifty (hn : n ≤ 50) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D

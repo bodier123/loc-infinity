@@ -122,7 +122,7 @@ theorem not_all_pooled : ¬ ∀ n, Pooled n :=
 
 /-- Historical sufficient condition. Its premise is false by `pooling_route_fails`. -/
 theorem via_pooling (more : ∀ n, 6 ≤ n → Pooled n) :
-    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers wernerState ∧ ¬ LocEqSep8 :=
   current_from_six fun n hn => local_of_pooled (more n hn)
 
 /-- Ignoring an extra site preserves every score and both responses. -/
@@ -170,7 +170,7 @@ theorem failure_windows :
 
 /-- For the actual Bell target, proving locality on any cofinal collection
 of lengths suffices, with no signed inequality as a hypothesis. -/
-theorem cofinal_iff : localPowers candidate ↔
+theorem cofinal_iff : localPowers wernerState ↔
     ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n := by
   rw [powers_iff]
   constructor
@@ -188,7 +188,7 @@ theorem pair_failure_with_locality (lo : 27 ≤ n) (hi : n ≤ 30) :
   ⟨Probe.pair_failure lo,through_thirty hi⟩
 
 /-- Only a reduction. It imposes neither PairSafe nor Pooled. -/
-theorem from_fifty_one_iff : localPowers candidate ↔
+theorem from_fifty_one_iff : localPowers wernerState ↔
     ∀ n, 51 ≤ n → AllMeasurementsLocal n := by
   rw [powers_iff]
   constructor
@@ -200,7 +200,7 @@ theorem from_fifty_one_iff : localPowers candidate ↔
 
 /-- If a violation exists, it has a permanent first length. The
 unconditional Lean lower bound here is independent of the 1,026-copy estimate. -/
-theorem violation_iff : ¬ localPowers candidate ↔
+theorem violation_iff : ¬ localPowers wernerState ↔
     ∃ k, 51 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := by
   constructor
   · intro h

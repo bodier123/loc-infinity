@@ -40,8 +40,8 @@ def slack {κ : Type} [Fintype κ] [DecidableEq κ] (M : X → POVM A κ) (D : Y
     ring
 
 /-- Q/9 is signed. The trace factor in slack is essential. -/
-def scaledFlip : State := (1/72 : ℝ) • flipOp
-def white : State := (1/72 : ℝ) • (1 : State)
+def scaledFlip : PairMatrix := (1/72 : ℝ) • flipOp
+def white : PairMatrix := (1/72 : ℝ) • (1 : PairMatrix)
 
 theorem scaledFlip_trace : scaledFlip.trace = 1/9 := by
   rw [scaledFlip,Matrix.trace_smul,flip_trace,Complex.real_smul]
@@ -77,44 +77,23 @@ theorem change_trace (S : Finset ι) (hs : S.Nonempty) :
   exact prod_eq_zero (mem_univ i) (by rw [if_pos hi,candidate_eq,Matrix.trace_sub,
     family_trace, family_trace, sub_self])
 
-/-- Unnormalized positive multiples let the two blocks use the same scale.
-A witness must give one QuantumLib-local table for the entire menu. -/
-def localRay (M : X → WordPOVM n A) (D : Y → WordPOVM n B) (T : PairOp (Word n)) : Prop :=
-  ∃ (ρ : MState (Word n × Word n)) (r : ℝ), 0 ≤ r ∧ T = r • ρ.m ∧
-    InLocalHull (measured ρ M D).realTable
-
-theorem localRay.slack_nonneg {M : X → WordPOVM n A} {D : Y → WordPOVM n B}
-    {T : PairOp (Word n)} (h : localRay M D T) {f : Behavior X Y A B} {u : ℝ}
-    (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u) :
-    0 ≤ slack M D f u T := by
-  obtain ⟨ρ,r,hr,rfl,hl⟩ := h
-  rw [map_smul,smul_eq_mul]
-  apply mul_nonneg hr
-  change 0 ≤ u * ρ.m.trace.re - score (readout M D ρ.m) f
-  rw [ρ.tr',Complex.one_re,mul_one,readout_state]
-  exact sub_nonneg.mpr (ceiling hl hu)
-
 def symBlock (S : Finset ι) :=
   patch S white (family 0) + patch S scaledFlip (family 0)
 
-def stepBlock (S : Finset ι) (h : ℝ) :=
-  (1 + coeffZC h * (1/8 : ℝ)^S.card) • patch S white (family 0) -
-    coeffZC h • patch S scaledFlip (family 0)
+def criticalBlock (S : Finset ι) :=
+  (1 + (1/8 : ℝ)^S.card) • patch S white (family 0) - patch S scaledFlip (family 0)
 
-theorem masked_of_slacks (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+theorem tests_of_slacks (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
     (sym : ∀ f u, (∀ t : Table X Y A B, score (deterministic t) f ≤ u) →
       ∀ S : Finset (Fin n), 0 ≤ slack M D f u (symBlock S))
-    (step : ∀ f u, (∀ t : Table X Y A B, score (deterministic t) f ≤ u) →
-      ∀ S : Finset (Fin n), S.Nonempty → ∀ h : ℝ, 0 < h → h < 1 →
-      0 ≤ slack M D f u (stepBlock S h))
-    (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m)
-    (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
-    InLocalHull (readout M D (patch ∅ scaledFlip (family 0)) +
-      ∑ S ∈ univ.powerset with m ≤ S.card,
-        ξ S • readout M D (patch S (candidate - family 0) (family 0))) := by
-  refine masked_local _ (fun S => readout M D (patch S (candidate - family 0) (family 0)))
-    univ m hm (by simpa using hn) ?_ ξ hξ
-  intro f u hu
+    (crit : ∀ f u, (∀ t : Table X Y A B, score (deterministic t) f ≤ u) →
+      ∀ S : Finset (Fin n), S.Nonempty → 0 ≤ slack M D f u (criticalBlock S))
+    (f : Behavior X Y A B) (u : ℝ)
+    (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u) :
+    ∃ b : Finset (Fin n) → ℝ, Tests b ∧
+      b ∅ = u-score (readout M D (patch ∅ scaledFlip (family 0))) f ∧
+      ∀ S : Finset (Fin n), S.Nonempty → score (readout M D (patch S (candidate - family 0) (family 0))) f =
+        -term b S := by
   let L := slack M D f u
   have lo (S : Finset (Fin n)) : 0 ≤ L (patch S white (family 0)) +
       L (patch S scaledFlip (family 0)) := by
@@ -127,18 +106,17 @@ theorem masked_of_slacks (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
     have h := lo ∅
     rw [e] at h
     linarith
-  refine ⟨fun S => L (patch S scaledFlip (family 0)), of_steps base ?_ ?_, ?_, ?_⟩
+  refine ⟨fun S => L (patch S scaledFlip (family 0)), ⟨base,?_,?_⟩, ?_, ?_⟩
   · intro S _
     rw [mix_eq]
     exact neg_le_iff_add_nonneg'.mpr (lo S)
-  · intro S hs h hp hu'
-    have H : 0 ≤ L (stepBlock S h) := step f u hu S hs h hp hu'
+  · intro S hs
+    have H : 0 ≤ L (criticalBlock S) := crit f u hu S hs
     rw [mix_eq]
-    simpa only [stepBlock,map_sub,map_smul,smul_eq_mul] using H
+    simpa only [criticalBlock,map_sub,map_smul,smul_eq_mul,sub_nonneg] using H
   · change u * (patch (∅ : Finset (Fin n)) scaledFlip (family 0)).trace.re - _ = _
     simp [trace_patch, family_trace, scoreMap]
-  · intro S _ hS
-    have hs := card_pos.mp (hm.trans hS)
+  · intro S hs
     rw [term_eq]
     change _ = -(u * (patch S (candidate - family 0) (family 0)).trace.re - _)
     rw [change_trace S hs, Complex.zero_re,mul_zero,zero_sub,neg_neg]

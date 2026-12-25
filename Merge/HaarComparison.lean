@@ -53,7 +53,7 @@ theorem twirl_nonneg (L : PairOp α →ₗ[ℝ] ℝ)
   rw [columns]
   exact pos _ _
 
-theorem reference_nonneg (L : State →ₗ[ℝ] ℝ)
+theorem reference_nonneg (L : PairMatrix →ₗ[ℝ] ℝ)
     (pos : ∀ u v, 0 ≤ L (ray u ⊗ₖ ray v)) : 0 ≤ L (family 0) := by
   rw [← twirl_reference (i:=0) (j:=1) (by decide)]
   exact twirl_nonneg L pos 0 1
@@ -96,9 +96,10 @@ theorem slack_ray (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
   have ty := MState.posSemidef_trace_pos_of_ne_zero py hy
   let R := MState.normalizePSD (ray x) px tx.ne'
   let S := MState.normalizePSD (ray y) py ty.ne'
-  have h : localRay M D (R.prod S).m :=
-    ⟨_,1,zero_le_one,(one_smul ℝ _).symm,measured_product R S M D⟩
-  have g := h.slack_nonneg hu
+  have g : 0 ≤ slack M D f u (R.prod S).m := by
+    change 0 ≤ u * (R.prod S).m.trace.re - score (readout M D (R.prod S).m) f
+    rw [(R.prod S).tr',Complex.one_re,mul_one,readout_state]
+    exact sub_nonneg.mpr (ceiling (measured_product R S M D) hu)
   unfold R S at g
   rw [MState.prod_m,MState.normalizePSD_matrix,MState.normalizePSD_matrix,
       Matrix.smul_kronecker,Matrix.kronecker_smul,map_smul,map_smul,
@@ -123,11 +124,11 @@ theorem surround_nonneg (L : PairOp ((ι → Letter)) →ₗ[ℝ] ℝ)
     rw [e]
     exact pos x y
   | @insert k T hk ih =>
-    let e : State →ₗ[ℝ] PairOp ((ι → Letter)) :=
+    let e : PairMatrix →ₗ[ℝ] PairOp ((ι → Letter)) :=
       { toFun := fun R => Matrix.of fun i j => surround T x y i j * R (i.1 k,i.2 k) (j.1 k,j.2 k)
         map_add' := by intro R S; ext i j : 1; simp [mul_add]
         map_smul' := by intro c R; ext i j : 1; simp [Complex.real_smul]; ring }
-    have value (R : State) (i j : (ι → Letter) × (ι → Letter)) :
+    have value (R : PairMatrix) (i j : (ι → Letter) × (ι → Letter)) :
         e R i j = surround T x y i j * R (i.1 k,i.2 k) (j.1 k,j.2 k) := rfl
     have E : surround (insert k T) x y = e (family 0) := by
       ext i j : 1
@@ -166,7 +167,7 @@ theorem liftBlock_nonneg (L : PairOp (Word n) →ₗ[ℝ] ℝ)
     (a b : (S → Letter) → ℂ) : 0 ≤ L (liftBlock S (ray a ⊗ₖ ray b)) :=
   surround_nonneg L pos (univ \ S) (a ∘ restrictWord S) (b ∘ restrictWord S)
 
-theorem split_patch (S : Finset (Fin n)) (R : State) (i j : Word n × Word n) :
+theorem split_patch (S : Finset (Fin n)) (R : PairMatrix) (i j : Word n × Word n) :
     patch S R (family 0) i j = (∏ s ∈ S, R (i.1 s,i.2 s) (j.1 s,j.2 s)) *
       ∏ k ∈ univ \ S, family 0 (i.1 k,i.2 k) (j.1 k,j.2 k) := by
   unfold patch
@@ -206,20 +207,5 @@ theorem symBlock_nonneg (L : PairOp (Word n) →ₗ[ℝ] ℝ)
     rw [symBlock_eq,map_smul,smul_eq_mul]
     exact mul_nonneg (by positivity)
       (together_nonneg (L.comp (liftBlock S)) (liftBlock_nonneg L pos S))
-
-/-- The sole remaining model input is the finite Zhang–Chen step. All masks,
-including simultaneous negative coefficients, use the same two POVM menus. -/
-theorem masked_measurement (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
-    (step : ∀ S : Finset (Fin n), S.Nonempty → ∀ h : ℝ, 0 < h → h < 1 →
-      localRay M D (stepBlock S h))
-    (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m)
-    (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
-    InLocalHull (readout M D (patch ∅ scaledFlip (family 0)) +
-      ∑ S ∈ univ.powerset with m ≤ S.card,
-        ξ S • readout M D (patch S (candidate - family 0) (family 0))) :=
-  masked_of_slacks M D
-    (fun _ _ hu => symBlock_nonneg _ (slack_ray M D hu))
-    (fun _ _ hu S hs h hp h1 => (step S hs h hp h1).slack_nonneg hu)
-    m hm hn ξ hξ
 
 end Werner.Alignment

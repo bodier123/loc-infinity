@@ -18,7 +18,7 @@ Each laboratory can use any finite collection of joint POVMs on all its copies. 
 
 Bob's measurements are unrestricted in each row. **Lean** denotes a kernel-checked statement including its displayed hypotheses. **Paper** denotes a mathematical proof outside the kernel, sometimes with exact finite computations. **Open** means unresolved here. Numerical controls are diagnostics only.
 
-[Alignment](paper/Alignment.tex) leaves one question. Can the lower orders exhaust the classical gap? The [Haar comparison](Merge/HaarShift.lean) and the [critical Werner model](Merge/Endpoint.lean) are checked for every finite dimension. The [audit](AUDIT.md#alignment) covers the polynomial argument and its limits.
+[Alignment](paper/Alignment.tex) leaves one question. Can the lower orders exhaust the classical gap? For any fixed menus, [one reference law](Merge/Shared.lean) handles all high-order multipliers in $[-1,1]$. Each complete sheet keeps between half and one and a half times its reference weight. The [Haar comparison](Merge/HaarShift.lean) and the [critical Werner model](Merge/Endpoint.lean) are checked for every finite dimension. The [audit](AUDIT.md#alignment) covers the polynomial argument and its limits.
 
 ## What failed
 

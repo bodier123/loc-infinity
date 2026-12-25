@@ -1,10 +1,10 @@
 # Working on the all-copy question
 
-Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target is `localPowers candidate`. Its Lean reduction `from_thirty_one_iff` starts at 31. The [paper proof](paper/haar.tex) covers the next 996 lengths. Any cofinal set of lengths suffices by `cofinal_iff`.
+Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target is `localPowers wernerState`. Its Lean reduction `from_fifty_one_iff` starts at 51. The [paper proof](paper/haar.tex) covers the next 976 lengths. Any cofinal set of lengths suffices by `cofinal_iff`.
 
 ## Questions worth pursuing
 
-1. **Open.** Can the physical Haar comparison be formalized? The [estimate](Merge/Haar.lean) requires one frame for all measurements at a length. The [row schedule](Merge/HaarSchedule.lean) alone cannot supply it. The [weighted proof](paper/weighted.tex) also has analytic inputs.
+1. **Open.** Can the 1,026-copy Haar estimate be formalized? The [estimate](Merge/Haar.lean) requires one frame for all measurements at a length. The [row schedule](Merge/HaarSchedule.lean) alone cannot supply it. The [weighted proof](paper/weighted.tex) also has analytic inputs.
 2. **Open.** Can one use responses that depend on the entire local measurement, or prove a score ceiling directly at unbounded lengths? The [support condition](Merge/Completion.lean) and [fresh-block protocol](Merge/Fresh.lean) give two precise all-length classes. An unrestricted quantum memory across blocks is a different problem.
 3. **Open.** What are the first failures of the original `PairSafe` and `Pooled`? Any sharp value needs both a witness and a lower range. See [the windows](Goal.lean). The six-copy case and [constant affine third scores](Merge/AffineThird.lean) have been resolved in Lean.
 4. **Open.** Is there a Bell functional with a rigorously certified violation by this state? Specify every setting, effect and output and prove the classical bound against whole-setting strategies. A counterexample to [pooling](Merge/FullPool.lean) closes that particular route.

@@ -33,7 +33,7 @@ theorem remaining_iff : Remaining ↔ OpenInput := by
 
 /-- The all-copy conclusion still takes its remaining premises. -/
 theorem current_from_two (later : Remaining) :
-    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers wernerState ∧ ¬ LocEqSep8 :=
   current (remaining_iff.mp later)
 
 theorem failure_test {m : ℕ} (hm : 0 < m) (bad : ¬ AllMeasurementsLocal m) :

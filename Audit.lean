@@ -22,7 +22,7 @@ run_cmd do
   let mut roots : Array Name := #[]
   let mut thms : Nat := 0
   let libs := [`Werner, `Dichotomy, `Merge, `Goal]
-  for mod, data in env.header.moduleNames, env.header.moduleData do
+  for mod in env.header.moduleNames, data in env.header.moduleData do
     if libs.any (·.isPrefixOf mod) then
       for info in data.constants do
         let name := info.name
@@ -136,12 +136,12 @@ example (n : ℕ) (hn : 0 < n) (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1) :
 example (n : ℕ) (hn : n ≤ 30) : AllMeasurementsLocal n := through_thirty hn
 example : ¬ PairSafe 27 ∧ AllMeasurementsLocal 27 :=
   pair_failure_with_locality le_rfl (by decide)
-example : localPowers candidate ↔ ∀ n, 51 ≤ n → AllMeasurementsLocal n :=
+example : localPowers wernerState ↔ ∀ n, 51 ≤ n → AllMeasurementsLocal n :=
   from_fifty_one_iff
-example : localPowers candidate ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
+example : localPowers wernerState ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
   cofinal_iff
 
-example : ¬ localPowers candidate ↔
+example : ¬ localPowers wernerState ↔
     ∃ k, 51 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := violation_iff
 
 section
@@ -235,3 +235,17 @@ example {ι X Y A B : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     [DecidableEq A] [DecidableEq B] (M : X → POVM A ι) (D : Y → POVM B ι) :
     QIT.Bell.IsLocal (measured (Alignment.endpoint ι) M D) :=
   Alignment.endpoint_local M D
+
+-- In (6) the reference distribution precedes the choice of all the signs.
+open Werner.Alignment Finset Classical in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m) :
+    let P := readout M D (patch ∅ scaledFlip (family 0))
+    let δ := fun S : Finset (Fin n) => readout M D (patch S (candidate - family 0) (family 0))
+    let H := (univ : Finset (Fin n)).powerset.filter fun S => m ≤ S.card
+    ∃ p : Table X Y A B → ℝ, 0 ≤ p ∧ decode p = (1,P) ∧
+      ∀ ξ : Finset (Fin n) → ℝ, (∀ S ∈ H, |ξ S| ≤ 1) → ∃ q : Table X Y A B → ℝ,
+        0 ≤ q ∧ decode q = (1,P + ∑ S ∈ H, ξ S • δ S) ∧
+        ∀ t, p t/2 ≤ q t ∧ q t ≤ 3*p t/2 :=
+  shared M D m hm hn
