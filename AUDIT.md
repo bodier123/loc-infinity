@@ -196,4 +196,6 @@ The 19 Haar stages accepted 219,188 boxes at $Q=10^{23}$ and 327,474 at $Q=10^{2
 
 [Step](Merge/Step.lean) counts how often a named set survives uniform activation. [StepScore](Merge/StepScore.lean) proves the strict 2% increment bound in (7) for the same joint measurements at two consecutive steps. Only the sums at each order through the step must be nonnegative. The classical ceiling can be any deterministic upper bound, provided its positive gap is reached.
 
+[Sector](Merge/Sector.lean) pulls the six-dimensional orthogonal-ray twirl back to each fixed coordinate sector. At $t=2/47$ the matrix is $(6I-F)/376$. The unmatched diagonal terms are product rays. [SectorScore](Merge/SectorScore.lean) handles all powers, and [SectorGain](Merge/SectorGain.lean) proves (9) on the $6+2$ split without a safety premise. The adaptive instrument in §11 remains a paper argument.
+
 [Physical](Werner/Physical.lean) gives the old matrix and ensemble characterizations, including zero effects. [SeparableLocal](Werner/SeparableLocal.lean) compares the original cell order with the library polytope. [State](Merge/State.lean) identifies the Born table and the all-powers quantifier. Signed arrays remain necessary for score differences. The amplification and polynomial realization in §§7–10 remain paper proofs.

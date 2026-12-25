@@ -110,40 +110,48 @@ theorem slack_ray (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
 section
 variable {ι : Type} [DecidableEq ι]
 
-/-- Multiply by the reference entries on T. Outside T the original amplitudes
+/-- Multiply by the entries of a pair operator on T. Outside T the original amplitudes
 need not factor across registers. -/
-def surround (T : Finset ι) (x y : (ι → Letter) → ℂ) : PairOp ((ι → Letter)) := fun i j =>
-  (ray x ⊗ₖ ray y) i j * ∏ k ∈ T, family 0 (i.1 k,i.2 k) (j.1 k,j.2 k)
+def surround (T : Finset ι) (x y : (ι → Letter) → ℂ)
+    (R : PairMatrix := family 0) : PairOp ((ι → Letter)) := fun i j =>
+  (ray x ⊗ₖ ray y) i j * ∏ k ∈ T, R (i.1 k,i.2 k) (j.1 k,j.2 k)
 
-theorem surround_nonneg (L : PairOp ((ι → Letter)) →ₗ[ℝ] ℝ)
+theorem surround_of_nonneg (B : PairMatrix)
+    (hb : ∀ f : PairMatrix →ₗ[ℝ] ℝ, (∀ x y, 0 ≤ f (ray x ⊗ₖ ray y)) → 0 ≤ f B)
+    (L : PairOp ((ι → Letter)) →ₗ[ℝ] ℝ)
     (pos : ∀ x y, 0 ≤ L (ray x ⊗ₖ ray y)) (T : Finset ι) (x y : (ι → Letter) → ℂ) :
-    0 ≤ L (surround T x y) := by
+    0 ≤ L (surround T x y B) := by
   induction T using Finset.induction_on generalizing x y with
   | empty =>
-    have e : surround ∅ x y = ray x ⊗ₖ ray y := by ext i j : 1; simp [surround]
+    have e : surround ∅ x y B = ray x ⊗ₖ ray y := by ext i j : 1; simp [surround]
     rw [e]
     exact pos x y
   | @insert k T hk ih =>
     let e : PairMatrix →ₗ[ℝ] PairOp ((ι → Letter)) :=
-      { toFun := fun R => Matrix.of fun i j => surround T x y i j * R (i.1 k,i.2 k) (j.1 k,j.2 k)
+      { toFun := fun R => Matrix.of fun i j => surround T x y B i j * R (i.1 k,i.2 k) (j.1 k,j.2 k)
         map_add' := by intro R S; ext i j : 1; simp [mul_add]
         map_smul' := by intro c R; ext i j : 1; simp [Complex.real_smul]; ring }
     have value (R : PairMatrix) (i j : (ι → Letter) × (ι → Letter)) :
-        e R i j = surround T x y i j * R (i.1 k,i.2 k) (j.1 k,j.2 k) := rfl
-    have E : surround (insert k T) x y = e (family 0) := by
+        e R i j = surround T x y B i j * R (i.1 k,i.2 k) (j.1 k,j.2 k) := rfl
+    have E : surround (insert k T) x y B = e B := by
       ext i j : 1
       simp [value,surround,prod_insert hk]
       ring
     rw [E]
-    apply reference_nonneg (L.comp e)
+    apply hb (L.comp e)
     intro a b
     have F : e (ray a ⊗ₖ ray b) =
-        surround T (fun i => x i * a (i k)) (fun j => y j * b (j k)) := by
+        surround T (fun i => x i * a (i k)) (fun j => y j * b (j k)) B := by
       ext ⟨i,j⟩ ⟨p,q⟩ : 1
       simp [value,surround,ray,Matrix.vecMulVec]
       ring
     rw [LinearMap.comp_apply,F]
     exact ih _ _
+
+theorem surround_nonneg (L : PairOp ((ι → Letter)) →ₗ[ℝ] ℝ)
+    (pos : ∀ x y, 0 ≤ L (ray x ⊗ₖ ray y)) (T : Finset ι) (x y : (ι → Letter) → ℂ) :
+    0 ≤ L (surround T x y) :=
+  surround_of_nonneg (family 0) reference_nonneg L pos T x y
 
 
 end

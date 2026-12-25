@@ -260,3 +260,13 @@ example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (pos : 0 < u - baseline M D f) (hit : u - baseline M D f ≤ activeGain M D f (k+1)) :
     activeGain M D f (k+1) - activeGain M D f k < activeGain M D f (k+1)/50 :=
   step_of_alignment M D f u hu k hk aligned pos hit
+
+open Werner.Alignment Finset in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (f : Behavior X Y A B) (hM : respects splitSix M)
+    (u : ℝ) (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u)
+    (m : ℕ) (low : ∀ j ∈ range (n+1), orderScore M D f j ≠ 0 → m ≤ j)
+    (pos : ∀ j ∈ range (n+1), 0 ≤ orderScore M D f j) :
+    score (experiment M D) f - baseline M D f ≤ (47/362)^m * (u - baseline M D f) :=
+  sector_gain M D f hM u hu m low pos

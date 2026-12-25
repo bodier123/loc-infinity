@@ -23,15 +23,27 @@ private def recheck (cs : Std.HashMap Name ConstantInfo) (env : Environment) : I
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let source ← importModules #[{module := `Goal}] {}
+  -- Walk only the project files. Importing Goal into a second environment
+  -- would load Mathlib twice. The private part includes all theorem bodies.
+  let mut todo := [`Goal]
+  let mut seen : NameSet := ∅
   let mut imports : Array Import := #[]
   let mut constants : Std.HashMap Name ConstantInfo := {}
   let mut modules : Nat := 0
-  for mod in source.header.moduleNames, data in source.header.moduleData do
-    if project mod then
+  while !todo.isEmpty do
+    let mod := todo.head!
+    todo := todo.tail!
+    unless seen.contains mod do
+      seen := seen.insert mod
+      let path ← findOLean mod
+      let parts ← readModuleDataParts #[path, OLeanLevel.server.adjustFileName path,
+        OLeanLevel.private.adjustFileName path]
+      let some (data, _) := parts[2]? | throw <| IO.userError s!"Missing private part for {mod}"
       modules := modules + 1
       for i in data.imports do
-        unless project i.module || imports.any (·.module == i.module) do
+        if project i.module then
+          todo := i.module :: todo
+        else if !imports.any (·.module == i.module) then
           imports := imports.push i
       for c in data.constants do
         if let .axiomInfo a := c then

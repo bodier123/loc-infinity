@@ -95,7 +95,7 @@ theorem liftBlock_eq_attach (S : Finset (Fin n)) (R : PairOp (S → Letter)) :
   ext i j : 1
   rw [liftBlock_apply]
   change _ = R (restrictWord S i.1,restrictWord S i.2) (restrictWord S j.1,restrictWord S j.2) *
-    surround univ (fun _ => 1) (fun _ => 1)
+    surround univ (fun _ => 1) (fun _ => 1) (family 0)
       ((splitWord S i.1).2,(splitWord S i.2).2) ((splitWord S j.1).2,(splitWord S j.2).2)
   congr 1
   simp only [surround,Matrix.kroneckerMap_apply,ray,Matrix.vecMulVec_apply,

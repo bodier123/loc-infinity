@@ -893,11 +893,13 @@ out normalization and the marginals. \texttt{endpoint\_local} and
 \texttt{activeGain\_eq} proves the sampling formula for $A_k$.
 \texttt{step\_of\_alignment} proves the strict increment bound in (7)
 for joint POVMs. Only the aggregate signs through the current step are
-needed. The scalar development also checks the endpoint limit, sector
-constants and uniform perturbation on the finite alphabet. The Gaussian
-construction, repeated-game amplification and the polynomial
-realization in §§7--10 are paper arguments. Run \texttt{make check} for Lean and the separate exact
-arithmetic checks. The value of $z_*$ is unknown.
+needed. For fixed coordinate sectors of size at most six,
+\texttt{sector\_endpoint} proves locality at $t=2/47$ for all powers.
+\texttt{sector\_gain} derives (9) for the $6+2$ split.
+The Gaussian construction, the controls, amplification and polynomial
+realization in §§7--10, and the adaptive sectors in §11 are paper
+arguments. Run \texttt{make check} for Lean and the separate arithmetic
+checks. The value of $z_*$ is unknown.
 
 \sub{Sources.}
 [1] Y.-X. Zhang and J.-L. Chen,

@@ -30,5 +30,6 @@ public import Merge.Masked
 public import Merge.Endpoint
 public import Merge.Shared
 public import Merge.StepScore
+public import Merge.SectorGain
 
 @[expose] public section
