@@ -1,12 +1,69 @@
 # Referee report on the Werner-state argument
 
-**Verdict — open.** The evidence proves that $W=(23I-3F)/1448$ is entangled and that every finite Bell experiment on $W^{\otimes n}$ is local through **119 copies in Lean** and **1,026 copies on paper**. The strongest submitted bounds were 29 and 1,024 respectively. The extensions are part of this reconciliation. There is no all-copy proof or Bell-inequality violation here.
+**Open.** For $W=(23I-3F)/1448$, every finite Bell experiment with arbitrary joint POVMs is local through **119 copies in Lean** and **1,026 copies on paper**. The state is entangled. No argument here establishes locality at every length or exhibits a Bell violation.
 
-**Defect requiring review.** The submitted fine Haar checker rounded an upper bound in the wrong direction. It returned success. The integer counterexample and the repair are below. The old all-copy pooling hypothesis is also false. The original repository correctly treated it as a hypothesis.
+## Pull request review
 
-## 1. What was reviewed
+**Correction required in the inputs.** A claim labeled open in three branches has a [counterexample](#the-all-order-counterexample). The corrected [paper](paper/Alignment.tex) and [Lean proof](Merge/MaskLimit.lean) retain the order cutoff.
 
-These were all the remote branch tips at the start of the review. The two additional branches descend from the same baseline. Both histories are retained.
+The starting point was [main at 6a458c6](https://github.com/bodier123/loc-infinity/tree/6a458c650b7f5c238568d090f62152c78b454c47), with 30 copies in Lean and the corrected 1,026-copy paper bound. The four inputs share that history. Each row records the contribution beyond its own base.
+
+| Reviewed head | What survives review | Boundary |
+| --- | --- | --- |
+| [#2](https://github.com/bodier123/loc-infinity/pull/2) · [f0bced7](https://github.com/bodier123/loc-infinity/tree/f0bced7f0647112e211aca0c7348e787fbf9218c) | **Lean** subset inequalities and a conditional transfer to the local polytope. **Paper** phase comparison, amplification, two controls and the polynomial price formula. | Physical menus need the two comparisons proved in #3. The price involves an unknown endpoint. |
+| [#3](https://github.com/bodier123/loc-infinity/pull/3) · [c97a59a](https://github.com/bodier123/loc-infinity/tree/c97a59a1c72c9856a12a9d9d0e3a4ddea7a4d380) | **Lean** closes those hypotheses, giving locality through 50, a shared high-order law around the reference, the conditional 2% step bound, and the fixed-sector result. | One critical pair with separable spectators suffices. The proof never assumes that arbitrary tensor products of local states stay local. |
+| [#4](https://github.com/bodier123/loc-infinity/pull/4) · [48688e3](https://github.com/bodier123/loc-infinity/tree/48688e320d3ceae6a48fa317d0773cd075447eb6) | **Lean** 4.37.1 port of the 30-copy tree. All 961 source-level public theorems from main resolved with matching normalized printed types in a separate client. | This comparison covers the stand-alone port. The QuantumLib port changes the interface. |
+| [#5](https://github.com/bodier123/loc-infinity/pull/5) · [0dfb36f](https://github.com/bodier123/loc-infinity/tree/0dfb36fa9d8e917925b88ef62561b14a0bc5bf6f) | **Lean** arbitrary joint POVMs through 119, a uniform relative gap, and one starting law at $W$ before choosing high-order signs. | The two-site recurrence loses its positive lower bound at 120. This leaves the physical question undecided there by that method. |
+
+### The all-order counterexample
+
+**Wrong in the submitted text.** [The last sentence of §3 in #2](https://github.com/bodier123/loc-infinity/blob/f0bced7f0647112e211aca0c7348e787fbf9218c/paper/Alignment.tex#L230-L241), carried into #3 and #5, describes including the lower orders in (6) as open. The unrestricted extension is false. The high-order theorem in [Shared](Merge/Shared.lean) keeps the hypotheses $m\ge1$ and $n\le50m$.
+
+**Lean.** [MaskLimit](Merge/MaskLimit.lean) uses the coordinate POVM in both labs with one setting each. Let $E$ be the event that both labs return the all-zero word. On one site it has reference probability $1/72$ and actual probability $5/362$. The change relative to the reference is $-1/181$. Now include every nonempty subset $S$ and choose $\xi_S=-(-1)^{|S|}$. Relative to the reference event probability, the signed array has entry
+
+$$
+\frac{P_\xi(E)}{P_0(E)}
+=1-\sum_{j=1}^n\binom nj 181^{-j}
+=2-(182/181)^n .
+$$
+
+* From **74** copies the ratio is below $1/2$. A pointwise lower bound $q(t)\ge p(t)/2$ on complete tables would survive summing over $E$. This fails even for one sign pattern. Doubling the signs already gives a negative entry at 74.
+* From **126** copies the unit-sign expression itself is negative. The [independent calculation](scripts/check_alignment.py) sums the rational terms directly, including the two preceding lengths.
+* The physical experiment on $W$ uses **all positive signs**. Its event ratio is $(180/181)^n$. This counterexample rules out the proposed extension and leaves the locality bounds intact. These two thresholds refer to this event and choice of signs only.
+
+### How the proofs fit together
+
+* **Lean.** [Compatibility](Merge/Compatibility.lean) proves the equivalence of the full all-powers statement with the original matrix statement, in both directions for every density matrix. This checks the order of tensor indices, the $(x,a,y,b)$ convention, zero effects, the single hull over complete tables and the product-state hull in the conjecture. It also equates Physlib and QuantumLib measurement probabilities and separability definitions. [The 119-copy theorem](Merge/Pairs/Locality.lean) gives the actual weights for raw effects. The law may depend on the menus and length, and must work for every setting and outcome within them.
+* **Lean.** [The paired comparison](#paired-comparison) transfers the [alignment](#alignment) estimate from the reference to $W$ through 119. It preserves the order of quantifiers for the common law. The 30-copy construction supplies a one-sided response for [fresh blocks](Merge/Sphere/Fresh.lean). Larger unrestricted Bell bounds alone do not justify using larger blocks in that protocol.
+* **Lean.** The proof of (9) uses the fixed-sector result at $t=2/47$. [The general bound](Merge/SectorGain.lean) now works for **any** fixed coordinate partition into sectors of size at most six, with the same partition on each site. The $6+2$ statement is a corollary. Nonnegative aggregate orders and the lower order cutoff are still required for the gain bound. **Paper.** The adaptive projection argument is in [§§11–12](paper/Alignment.tex).
+* **Paper.** In [§10](paper/Alignment.tex) the limiting classical ceiling for $p(z)$ on $W_{z/181}$ equals $\max_{[-181,z_*]}p$. The proof treats fabricated answer strings and detects both ends of the line. **Open.** It does not determine $z_*$. The original question is exactly $z_*\ge1$.
+
+### Failed inferences and version choice
+
+**Lean.** The original pooling premise fails by 76 while unrestricted locality still holds there. At 105 a negative scalar example passes both older block tests and violates the new two-site comparison. At 120 a lower bound becomes negative. None of these is a counterexample to locality. [Section 6](#6-dead-ends-and-remaining-premises) records the other unsuccessful routes. The [rounding error](#a-reproducible-rounding-counterexample) in the original submission was repaired before these four PRs.
+
+**Paper.** Classical values cannot in general be multiplied across repetitions. The [exact check](scripts/check_alignment.py) includes a deterministic two-round CHSH strategy with success $10/16>9/16$. The proof samples coordinates after complete replies and bounds the conditioning cost. The 1,026-copy Haar estimate remains a separate analytic obligation despite the formal proof of the one-direction Haar inequality in #3.
+
+**Build.** The combined tree uses the pinned Lean 4.33.0, Mathlib, Physlib and QuantumLib revisions from #3. Trying the pinned QuantumLib source on 4.37.1 failed in `QuantumLib/Core/ForMathlib/Matrix.lean`. Further incompatibilities included `DensityOp.ofMat` and `MState.ext`. The exact 4.37.1 tree is retained at the commit linked above. This tree uses its Gram factorization lemma, public module conventions, stricter declaration audit and replay comparisons together with #3's single pass over private project files. There is one dependency manifest and one proof tree.
+
+### Verification on the reviewed heads
+
+The numbers below count distinct theorem names in the second kernel pass. Each replay starts from external imports. The last column counts names resolved in the papers by that revision's audit. It does not measure how much of the surrounding argument is formalized.
+
+| Tree | Lean | Modules | Safe declarations | Theorems | Unsafe or partial excluded | Paper references |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| #2 | 4.20.0 | 158 | 3,957 | 2,710 | 1,330 | 89 |
+| #3 | 4.33.0 | 182 | 4,548 | 3,175 | 6 | 89 |
+| #4 | 4.37.1 | 157 | 4,135 | 2,836 | 7 | 89 |
+| #5 | 4.33.0 | 188 | 4,721 | 3,313 | 7 | 105 |
+
+In #2, 133 of the excluded entries were compiler-generated unsafe axioms. The other replays excluded no unsafe axioms. The only transitive axioms in the audited results were `propext`, `Classical.choice` and `Quot.sound`. In #3 the audit counted 3,186 entries, including 11 duplicate generated theorems. The reconciled replay checks duplicate bodies and the restored types and universe parameters. On disposable fixtures the checks rejected a new axiom, admitted proofs in a private theorem and a definition, and conflicting definitions under the same name.
+
+For the **stand-alone #4 port**, the additional `lake check --paranoid` run reported acceptance by Lean paranoid, lean4lean, nanoda, con-leche, con-ron and the default Lean kernel. The independent checkers have different export and axiom handling. These results apply only to that port.
+
+## 1. Original submissions
+
+These are the three trees from the earlier review in [PR #1](https://github.com/bodier123/loc-infinity/pull/1). The remaining numbered sections document that review, including its original toolchain and arithmetic defect. The later [paired comparison](#paired-comparison) and [alignment](#alignment) sections give the new proof details.
 
 | Snapshot | Results before reconciliation |
 | --- | --- |
@@ -210,6 +267,6 @@ For every Bell score and every valid deterministic ceiling, [the gap theorem](Me
 
 [Step](Merge/Step.lean) counts how often a named set survives uniform activation. [StepScore](Merge/StepScore.lean) proves the strict 2% increment bound in (7) for the same joint measurements at two consecutive steps. Only the sums at each order through the step must be nonnegative. The classical ceiling can be any deterministic upper bound, provided its positive gap is reached.
 
-[Sector](Merge/Sector.lean) pulls the six-dimensional orthogonal-ray twirl back to each fixed coordinate sector. At $t=2/47$ the matrix is $(6I-F)/376$. The unmatched diagonal terms are product rays. [SectorScore](Merge/SectorScore.lean) handles all powers, and [SectorGain](Merge/SectorGain.lean) proves (9) on the $6+2$ split without a safety premise. The adaptive instrument in §11 remains a paper argument.
+[Sector](Merge/Sector.lean) pulls the six-dimensional orthogonal-ray twirl back to each fixed coordinate sector. At $t=2/47$ the matrix is $(6I-F)/376$. The unmatched diagonal terms are product rays. [SectorScore](Merge/SectorScore.lean) handles all powers, and [SectorGain](Merge/SectorGain.lean) derives (9) for all fixed partitions of this size, including $6+2$, without a safety premise. The adaptive instrument in §11 remains a paper argument.
 
 [Physical](Werner/Physical.lean) gives the old matrix and ensemble characterizations, including zero effects. [SeparableLocal](Werner/SeparableLocal.lean) compares the original cell order with the library polytope. [State](Merge/State.lean) identifies the Born table and the all-powers quantifier. Signed arrays remain necessary for score differences. The amplification and polynomial realization in §§7–10 remain paper proofs.
