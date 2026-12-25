@@ -3,8 +3,9 @@ import Merge
 /-!
 Can an entangled state stay Bell local at every tensor power?
 
-The candidate W is entangled (`witness`) and local through 14 copies.
-The all-copy question remains open.
+The candidate W is entangled (`witness`). A 24-direction construction
+proves Bell locality through 29 copies (`through_twenty_nine`).
+The all-copy question is still open (`from_thirty_iff`).
 
 The older finite prior has two distinct tests. The pairwise test fails
 from 27 copies. The pooled test below holds through 14 copies and fails
@@ -145,5 +146,25 @@ theorem cofinal_iff : localPowers candidate ↔
   · intro h m _
     obtain ⟨n,e,p⟩ := h m
     exact local_down e p
+
+/-- A different finite prior establishes actual Bell locality past the
+length where the original representation's pair test fails. -/
+theorem through_twenty_nine (hn : n ≤ 29) : AllMeasurementsLocal n :=
+  local_down hn Sphere.local_29
+
+theorem pair_failure_with_locality (lo : 27 ≤ n) (hi : n ≤ 29) :
+    ¬ PairSafe n ∧ AllMeasurementsLocal n :=
+  ⟨Probe.pair_failure lo,through_twenty_nine hi⟩
+
+/-- The remaining Bell problem, independent of either signed criterion. -/
+theorem from_thirty_iff : localPowers candidate ↔
+    ∀ n, 30 ≤ n → AllMeasurementsLocal n := by
+  rw [powers_iff]
+  constructor
+  · exact fun h n hn => h n (by omega)
+  · intro h n _
+    by_cases e : n ≤ 29
+    · exact through_twenty_nine e
+    · exact h n (by omega)
 
 end Werner.Merge.Lending

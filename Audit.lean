@@ -97,3 +97,12 @@ example (n : ℕ) (hn : 0 < n) (t : ℝ) :
 example (t : ℝ) :
     (∀ n, ∀ h : 0 < n, ∀ z, 0 < mass z → 0 ≤ Probe.payout h t z) ↔ t = 1/2 :=
   Probe.all_pointwise_iff t
+
+-- Keep the statements about the state separate from statements about a prior.
+example (n : ℕ) (hn : n ≤ 29) : AllMeasurementsLocal n := through_twenty_nine hn
+example : ¬ PairSafe 27 ∧ AllMeasurementsLocal 27 :=
+  pair_failure_with_locality le_rfl (by decide)
+example : localPowers candidate ↔ ∀ n, 30 ≤ n → AllMeasurementsLocal n :=
+  from_thirty_iff
+example : localPowers candidate ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
+  cofinal_iff

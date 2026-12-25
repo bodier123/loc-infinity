@@ -12,3 +12,4 @@ import Merge.Angular.Physical
 import Merge.JointFlip
 import Merge.Padding
 import Merge.AffineThird
+import Merge.Sphere

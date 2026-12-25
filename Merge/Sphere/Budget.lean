@@ -1,0 +1,170 @@
+import Merge.Charges
+import Mathlib.Tactic.FinCases
+
+/-! The loss from one mismatch can also be charged to configurations
+with two mismatches. For the first layer use 99/100 of the forward
+comparison and 1/4 of the reverse comparison. At all higher even layers
+a third of the forward bound suffices. -/
+
+noncomputable section
+open Finset
+namespace Werner.Merge.Sphere
+open Lending (Mask toggle at_toggle away_toggle)
+variable {n : ℕ}
+
+def coeff (b : Bool) : ℝ := if b then -1/181 else 182/181
+def amp (f : Mask n) := ∏ i, coeff (f i)
+def mismatch (f g : Mask n) := univ.filter fun i => f i ≠ g i
+def radius (f g : Mask n) := (mismatch f g).card
+
+private def eqPay (k : ℕ) : ℝ :=
+  if k % 2 = 0 then (if k=0 then 99/100 else 1/3) * (19/546)
+  else if k=1 then -3/(4*1729) else 0
+
+private def nePay (k : ℕ) : ℝ :=
+  if k % 2 = 0 then (if k=2 then 1/4 else 0)
+  else if k=1 then -99/100 else -1/3
+
+private theorem budget (k : ℕ) (hk : k ≤ 29) :
+    (29-k:ℝ)*eqPay k + k*nePay k ≤ (-1:ℝ)^k := by
+  suffices h : ∀ i : Fin 30, (29-i.val:ℝ)*eqPay i.val + i.val*nePay i.val ≤
+      (-1:ℝ)^i.val from h ⟨k,by omega⟩
+  intro i
+  fin_cases i <;> norm_num [eqPay,nePay]
+
+private theorem pay {a b : ℝ} (up : 546*b ≤ 19*a) (down : 3*a ≤ 1729*b)
+    (k : ℕ) : 0 ≤ eqPay k * a + nePay (k+1) * b := by
+  by_cases z : k = 0
+  · subst k; norm_num [eqPay,nePay]; linarith only [up]
+  by_cases o : k = 1
+  · subst k; norm_num [eqPay,nePay]; linarith only [down]
+  by_cases e : k % 2 = 0
+  · simp only [eqPay,nePay,e,if_true,if_neg z,if_neg (show (k+1)%2 ≠ 0 by omega),
+      if_neg (show k+1 ≠ 1 by omega)]
+    linarith only [up]
+  · simp [eqPay,nePay,e,o,show (k+1)%2 = 0 by omega,show k+1 ≠ 2 by omega]
+
+private theorem core (t : Bool) {a b c d : ℝ} (pa : 0 ≤ a) (pd : 0 ≤ d)
+    (fa : 3*(b+c) ≤ 19*a) (fd : 3*(b+c) ≤ 19*d)
+    (fb : 3*(a+d) ≤ 19*b) (fc : 3*(a+d) ≤ 19*c) (k : ℕ) :
+    0 ≤ eqPay k * (|coeff t| * |coeff t| * a + |coeff (!t)| * |coeff (!t)| * d) +
+      nePay (k+1) * (|coeff (!t)| * |coeff t| * b + |coeff t| * |coeff (!t)| * c) := by
+  apply pay
+  all_goals cases t <;> norm_num [coeff,abs_div] <;> linarith
+
+theorem twice (i : Fin n) (f : Mask n) : toggle i (toggle i f) = f := by
+  funext j
+  by_cases h : j=i
+  · subst j; rw [at_toggle,at_toggle,Bool.not_not]
+  · rw [away_toggle h,away_toggle h]
+
+private theorem diff_left (f g : Mask n) (i : Fin n) (h : f i = g i) :
+    radius (toggle i f) g = radius f g + 1 := by
+  have e : mismatch (toggle i f) g = insert i (mismatch f g) := by
+    ext j
+    by_cases p : j=i
+    · subst j
+      cases u : g i <;> simp [mismatch,at_toggle,h,u]
+    · simp [mismatch,away_toggle p,p]
+  rw [radius,e,card_insert_of_notMem (by simp [mismatch,h])]
+  rfl
+
+private theorem diff_swap (f g : Mask n) : radius f g = radius g f := by
+  simp [radius,mismatch, ne_comm]
+
+private theorem diff_both (f g : Mask n) (i : Fin n) :
+    radius (toggle i f) (toggle i g) = radius f g := by
+  unfold radius
+  congr 1
+  ext j
+  by_cases e : j=i
+  · subst j; simp [mismatch,at_toggle]
+  · simp [mismatch,away_toggle e]
+
+variable (T : Mask n → Mask n → ℝ)
+private def size (f g : Mask n) := |amp f| * |amp g| * T f g
+private def bill (i : Fin n) (f g : Mask n) :=
+  (if f i = g i then eqPay (radius f g) else nePay (radius f g))*size T f g
+
+def Loan : Prop := ∀ f g i,
+  3 * (T (toggle i f) g + T f (toggle i g)) ≤ 19 * T f g
+
+private theorem clear (pos : ∀ f g, 0 ≤ T f g) (L : Loan T) (i : Fin n) (f g : Mask n)
+    (h : f i = g i) :
+    0 ≤ bill T i f g + bill T i (toggle i f) g + bill T i f (toggle i g) +
+      bill T i (toggle i f) (toggle i g) := by
+  have fd := L (toggle i f) (toggle i g) i
+  have fb := L (toggle i f) g i
+  have fc := L f (toggle i g) i
+  simp only [twice] at fd fb fc
+  rw [add_comm] at fd fc
+  let w (a : Mask n) := ∏ j ∈ univ.erase i, |coeff (a j)|
+  have nn (a) : 0 ≤ w a := prod_nonneg fun _ _ => abs_nonneg _
+  have e (a : Mask n) : |amp a| = |coeff (a i)| * w a := by
+    rw [amp,abs_prod,← mul_prod_erase _ _ (mem_univ i)]
+  have t (a : Mask n) : w (toggle i a) = w a :=
+    prod_congr rfl fun j hj => by rw [away_toggle (mem_erase.mp hj).1]
+  have b := core (g i) (pos f g) (pos (toggle i f) (toggle i g))
+    (L f g i) fd fb fc (radius f g)
+  have ne : (!g i) ≠ g i := by cases g i <;> decide
+  have u : radius f (toggle i g) = radius f g + 1 := by
+    rw [diff_swap,diff_left g f i h.symm,diff_swap g f]
+  simp only [bill, diff_left f g i h,u,diff_both,at_toggle,h,if_true,
+    if_neg ne,if_neg (Ne.symm ne),size,e,t]
+  apply (mul_nonneg (mul_nonneg (nn f) (nn g)) b).trans_eq
+  ring
+
+private theorem four (pos : ∀ f g, 0 ≤ T f g) (L : Loan T) (i : Fin n) (f g : Mask n) :
+    0 ≤ bill T i f g + bill T i (toggle i f) g + bill T i f (toggle i g) +
+      bill T i (toggle i f) (toggle i g) := by
+  by_cases h : f i = g i
+  · exact clear T pos L i f g h
+  have e : toggle i f i = g i := by
+    rw [at_toggle]
+    cases a : f i <;> cases b : g i <;> simp [a,b] at h ⊢
+  have u := clear T pos L i (toggle i f) g e
+  rw [twice] at u
+  linarith only [u]
+
+private theorem paid (pos : ∀ f g, 0 ≤ T f g) (L : Loan T) (i : Fin n) :
+    0 ≤ ∑ f, ∑ g, bill T i f g := by
+  have h := sum_nonneg (s:=univ) fun f _ => sum_nonneg (s:=univ) fun g _ => four T pos L i f g
+  simp only [sum_add_distrib,Equiv.sum_comp (toggle i) (bill T i _)] at h
+  rw [Equiv.sum_comp (toggle i) (fun f => ∑ g, bill T i f g)] at h
+  linarith only [h]
+
+private theorem signs (f g : Mask n) :
+    amp f * amp g * T f g = (-1:ℝ)^radius f g * size T f g := by
+  have e (i) : coeff (f i) * coeff (g i) =
+      (if f i ≠ g i then -1 else 1) * (|coeff (f i)| * |coeff (g i)|) := by
+    cases f i <;> cases g i <;> norm_num [coeff,abs_div]
+  have v := prod_congr (s₁:=univ) rfl (fun i _ => e i)
+  rw [prod_mul_distrib,prod_mul_distrib,prod_mul_distrib,← prod_filter,
+    prod_const,← abs_prod,← abs_prod] at v
+  rw [size,← mul_assoc]
+  exact congrArg (· * T f g) v
+
+theorem parity (hn : n = 29) (pos : ∀ f g, 0 ≤ T f g) (L : Loan T) :
+    0 ≤ ∑ f, ∑ g, amp f * amp g * T f g := by
+  have h := sum_nonneg (s:=univ) fun i _ => paid T pos L i
+  rw [sum_comm] at h
+  apply h.trans
+  apply sum_le_sum
+  intro f _
+  rw [sum_comm]
+  apply sum_le_sum
+  intro g _
+  have e (i) : bill T i f g = (eqPay (radius f g) +
+      if f i ≠ g i then nePay (radius f g) - eqPay (radius f g) else 0)*size T f g := by
+    unfold bill; split_ifs <;> first | ring1 | contradiction
+  have a : radius f g ≤ 29 :=
+    (card_le_univ _).trans_eq ((Fintype.card_fin n).trans hn)
+  simp only [e,← sum_mul,sum_add_distrib,← sum_filter,sum_const,card_univ,Fintype.card_fin,
+    hn,nsmul_eq_mul,signs]
+  have p : 0 ≤ size T f g := mul_nonneg (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (pos _ _)
+  change ((↑(29:ℕ):ℝ)*eqPay (radius f g) + (radius f g:ℝ) * _) * _ ≤ _
+  push_cast
+  apply le_trans _ (mul_le_mul_of_nonneg_right (budget _ a) p)
+  exact le_of_eq (by ring)
+
+end Werner.Merge.Sphere
