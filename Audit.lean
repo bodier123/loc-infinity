@@ -104,6 +104,10 @@ example : localPowers wernerState ↔
 example {s : ℕ → ℝ} (h : SomeWerner s) : ¬ LocEqSep8 := h.refutes
 example {ρ : MState Pair} (h : localPowers ρ) (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep8 :=
   refute_of_state h e
+example {ρ : MState (Fin 9 × Fin 17)} (h : localPowersOn ρ)
+    (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep := refute_any h e
+example : (¬ LocEqSep8) → ¬ LocEqSep := refute_of_eight
+example (ρ : MState Pair) : localPowersOn ρ ↔ localPowers ρ := Iff.rfl
 end
 
 -- Pin the quantifiers and the actual prior, including the complete ordered sum.

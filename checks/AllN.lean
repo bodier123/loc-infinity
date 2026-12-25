@@ -53,6 +53,7 @@ open Lean Elab Command
 -- assumption about the schedule or a conditional proof.
 private meta def classify (env : Environment) (ty : Expr) : Option Gate := Id.run do
   let eq := Kernel.isDefEqGuarded env {}
+  if eq ty (mkApp (mkConst ``Not) (mkConst ``LocEqSep)) then return some Gate.any
   if eq ty (mkApp (mkConst ``Not) (mkConst ``LocEqSep8)) then return some Gate.n12
   if eq ty (mkApp (mkConst ``localPowers) (mkConst ``wernerState)) then return some Gate.w
   -- The exact state formulations used for the independent questions.
@@ -70,6 +71,7 @@ private meta def targetGate : String → Option Gate
   | "werner" => some .werner
   | "w" => some .w
   | "n12" => some .n12
+  | "any" => some .any
   | _ => none
 
 -- Module imports can expose a proved constant with its body hidden. Check
@@ -89,7 +91,8 @@ run_cmd do
   for (name, gate) in [(``Scaling, Gate.scale), (``SomeWerner, Gate.werner), (``FixedW, Gate.w)] do
     unless classify env (mkApp (mkConst name) (mkConst ``inverse)) == some gate do
       throwError "Wrong gate for {name}"
-  unless classify env (mkApp (mkConst ``Not) (mkConst ``LocEqSep8)) == some Gate.n12 &&
+  unless classify env (mkApp (mkConst ``Not) (mkConst ``LocEqSep)) == some Gate.any &&
+      classify env (mkApp (mkConst ``Not) (mkConst ``LocEqSep8)) == some Gate.n12 &&
       classify env (mkApp (mkConst ``localPowers) (mkConst ``wernerState)) == some Gate.w do
     throwError "Direct proofs must be accepted"
   for (name, gate) in [(``scaling_iff, Gate.scale), (``someWerner_iff, Gate.werner), (``fixedW_iff, Gate.w)] do
@@ -104,7 +107,8 @@ run_cmd do
       ``Alignment.through_fifty, ``Pairs.through_119, ``refute_of_state, ``FixedW.localPowers, ``fixedW_iff, ``SomeWerner.refutes] do
     unless classify env (← checkedType name) == none do
       throwError "False positive for {name}"
-  unless Gate.meets Gate.werner Gate.n12 && !Gate.meets Gate.n12 Gate.w && !Gate.meets Gate.werner Gate.w &&
+  unless Gate.meets Gate.n12 Gate.any && !Gate.meets Gate.any Gate.n12 &&
+      Gate.meets Gate.werner Gate.n12 && !Gate.meets Gate.n12 Gate.w && !Gate.meets Gate.werner Gate.w &&
       !Gate.meets Gate.scale Gate.n12 do throwError "Incorrect implication between gates"
 
 run_cmd do
@@ -116,13 +120,14 @@ run_cmd do
   let some raw := input | throwError "Missing CERT=Fully.Qualified.theorem"
   let name := raw.toName
   let some gate := classify (← getEnv) (← checkedType name)
-    | throwError "{name} needs a closed Scaling, SomeWerner, FixedW, localPowers wernerState or ¬ LocEqSep8 proof"
+    | throwError "{name} needs a closed Scaling, SomeWerner, FixedW, localPowers wernerState, ¬ LocEqSep8 or ¬ LocEqSep proof"
   if let some target := want then
-    let some g := targetGate target | throwError "Choose GATE=scale, werner, w or n12"
+    let some g := targetGate target | throwError "Choose GATE=scale, werner, w, n12 or any"
     unless gate.meets g do throwError "{name} does not establish '{target}'"
-  let result := match gate with
-    | .scale => "Scaling only. No fixed state established."
-    | .werner => "N12 refuted by an entangled Werner state. W not established."
-    | .w => "W is local at all powers. N12 refuted."
-    | .n12 => "N12 refuted. No claim about W."
-  logInfo m!"{name} — {result}"
+  let label := match gate with
+    | .scale => "scale"
+    | .werner => "werner"
+    | .w => "w"
+    | .n12 => "n12"
+    | .any => "any"
+  logInfo m!"Local precheck only. Submit {name} for Comparator gate '{label}'."

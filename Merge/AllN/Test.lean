@@ -1,5 +1,6 @@
 module
 
+public import Merge.AllN.Dimensions
 public import Merge.AllN.Rate
 public import Merge.AllN.Safety
 
@@ -138,7 +139,7 @@ theorem finite_record {h : ℕ → ℝ} {N : ℕ} (endpos : 0 ≤ h N)
 /-- The comparisons used by the command-line test. A direct refutation
 can be independent of every Werner claim. -/
 inductive Gate where
-  | scale | werner | w | n12
+  | scale | werner | w | n12 | any
   deriving DecidableEq
 
 def Gate.Claim : Gate → Prop
@@ -146,9 +147,10 @@ def Gate.Claim : Gate → Prop
   | .werner => ∃ s, SomeWerner s
   | .w => localPowers wernerState
   | .n12 => ¬ LocEqSep8
+  | .any => ¬ LocEqSep
 
 def Gate.meets : Gate → Gate → Bool
-  | .w, _ | .werner, .n12 | .werner, .scale => true
+  | .w, _ | .werner, .n12 | .werner, .scale | .werner, .any | .n12, .any => true
   | a, b => decide (a = b)
 
 theorem Gate.sound {a b : Gate} (ok : a.meets b) (proof : a.Claim) : b.Claim := by
@@ -160,6 +162,7 @@ theorem Gate.sound {a b : Gate} (ok : a.meets b) (proof : a.Claim) : b.Claim := 
     | werner => exact ⟨s,hs.someWerner⟩
     | w => exact proof
     | n12 => exact hs.someWerner.refutes
+    | any => exact refute_of_eight hs.someWerner.refutes
   | werner =>
     obtain ⟨s,hs⟩ := proof
     cases b with
@@ -167,7 +170,9 @@ theorem Gate.sound {a b : Gate} (ok : a.meets b) (proof : a.Claim) : b.Claim := 
     | werner => exact ⟨s,hs⟩
     | w => contradiction
     | n12 => exact hs.refutes
+    | any => exact refute_of_eight hs.refutes
   | scale => cases b <;> first | exact proof | contradiction
-  | n12 => cases b <;> first | exact proof | contradiction
+  | n12 => cases b <;> first | exact proof | exact refute_of_eight proof | contradiction
+  | any => cases b <;> first | exact proof | contradiction
 
 end Werner.AllN

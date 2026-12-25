@@ -11,30 +11,37 @@ Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target
 
 ## All-copy test
 
-Run `make alln` for regressions. To check a claim, import its proof through `Goal` and pass its **fully qualified theorem name**. For example, `make alln CERT=MyBranch.result GATE=scale`. Omitting `GATE` reports what the theorem establishes. Omitting both inputs makes no research claim.
+**Only the trusted Comparator run can certify a submission.** The [five statements](checks/judge/Challenge.lean) use the pinned [state definitions](Merge/State.lean) and their [finite-dimensional extension](Merge/AllN/Dimensions.lean). The holes in that isolated file are Comparator questions. Nothing in `Goal` imports it.
 
-| Gate | Accepted conclusion | What it proves |
+Use `make alln` for regressions. For a local precheck, import the proposed theorem through `Goal` and run `make alln CERT=MyBranch.result GATE=scale`. Omitting `GATE` reports its strongest recognized type.
+
+| Gate | Local precheck | What it proves |
 | --- | --- | --- |
 | `scale` | `Scaling s` | $n s(n)$ is unbounded. The state can still approach separability. |
 | `werner` | `SomeWerner s` | $\limsup s(n)>0$. One fixed entangled Werner state works forever. |
 | `w` | `FixedW s` or `localPowers wernerState` | $\limsup s(n)\ge 1$. W itself works forever. The schedule may approach one from below. |
-| `n12` | `¬ LocEqSep8` | The conjecture fails. Any state in the dimension-eight problem qualifies. |
+| `n12` | `¬ LocEqSep8` | A refutation in dimension 8, with any state. |
+| `any` | `¬ LocEqSep` | A counterexample in some finite dimensions. Alice and Bob can have different dimensions. |
 
-The first three predicates live in [`Werner.AllN`](Merge/AllN/Test.lean). Each includes a proof of [safety](Merge/AllN/Safety.lean) for every positive length and every finite menu of joint POVMs. Strength is the Werner angle divided by the angle at $t=1/181$, so W has strength one. The checker also accepts the existential form, e.g. `∃ s, Scaling s`. A proof for W satisfies every gate. A proof for a fixed entangled Werner state also satisfies `scale` and `n12`. A direct refutation alone makes no Werner claim.
+The first three predicates live in [`Werner.AllN`](Merge/AllN/Test.lean). Each includes a proof of [safety](Merge/AllN/Safety.lean) for every positive length and every finite menu of joint POVMs. Strength is the Werner angle divided by the angle at $t=1/181$, so W has strength one. The checker also accepts the existential form, e.g. `∃ s, Scaling s`. For local testing, a proof for W satisfies every gate. A proof for a fixed entangled Werner state also satisfies `scale`, `n12` and `any`. A direct refutation alone makes no Werner claim.
 
 * **Working in $t$?** Use `scaling_iff.mpr`. For every real $C$, exhibit a length and a physical local parameter with $nt\ge C$. This avoids choosing a schedule or doing trigonometry.
-* **Working with another state?** Apply `refute_of_state` to all-power locality and entanglement, or prove `¬ LocEqSep8` directly.
+* **Working with another state?** Use `Werner.Merge.refute_any` with proofs of `localPowersOn ρ` and entanglement. For the 8-by-8 instance use `refute_of_state`.
 * **Extending a cutoff?** [`finite_record`](Merge/AllN/Test.lean) proves that the speed inequalities allow any consistent finite record to continue with constant total strength. [`inverse_certified`](Merge/AllN/Baseline.lean) proves locality at $t=50/(181n)$ for every positive length. Lean proves this very schedule fails `scale`.
 
-[The checker](checks/AllN.lean) requires a closed theorem and audits its transitive axioms. Lean verifies the implications between gates in `Gate.sound`. A conditional reduction, a rate calculation alone or an unrecognized theorem shape fails. Wrap an equivalent result in one of the types above. Failure says only that this submission lacks the requested certificate.
+[The precheck](checks/AllN.lean) requires a closed theorem and audits its transitive axioms. Lean verifies the implications between gates in `Gate.sound`. A conditional reduction, a rate calculation alone or an unrecognized theorem shape fails. Wrap an equivalent result in one of the types above. Failure says only that this submission lacks the requested certificate.
+
+The named local test also recognizes the physical `scale` and `werner` conclusions of [`scaling_iff_states`](Merge/AllN/Criteria.lean) and [`someWerner_iff`](Merge/AllN/Test.lean). Local test success and independent verification are separate results.
 
 ### Independent Comparator check
 
-The [Comparator workflow](.github/workflows/comparator.yml) has a separate verdict. On a PR that changes the judge or its workflow, the job tests the sandbox, a valid conditional proof and a deliberately unfinished proof. It makes no claim about a solution.
+The [Comparator workflow](.github/workflows/comparator.yml) reports separately from the repository build. Its [trusted project](https://github.com/bodier123/loc-infinity/tree/6f70c1d175a344222bfb2509813b5a188a0c2304) is the pinned snapshot from #6. The 119-copy modules and the later combined results are outside that snapshot. Include any additional lemmas you need under `Solution/`.
 
-To verify an actual solution, run the workflow on the default branch with the selected gate and the full commit ID of a revision in this repository containing `Solution.lean` at the root. That single file must prove the matching `AllCopies` theorem with the exact type in [Challenge](checks/judge/Challenge.lean). Import the needed library modules from the [pinned source tree](https://github.com/bodier123/loc-infinity/tree/8025f6e4f2eb3c6740b9525b083700a57eecd29e). The judge uses its own [trusted checkout](checks/judge/verify.sh) and does not fetch other project changes from the submission. The placeholders in the challenge specify questions only. Never import the challenge into a proof or the library.
+1. Start `Solution.lean` with `import Goal` and `open Werner Werner.Merge`. Copy the selected statement under its exact name, e.g. `AllCopies.n12`. Commit it at the root of a branch. Put helpers in `Solution/*.lean` or subdirectories and import them, e.g. `import Solution.Bounds`. No helper needs to land on main first.
+2. Once the workflow is on the default branch, run [Comparator](https://github.com/bodier123/loc-infinity/actions/workflows/comparator.yml) from Actions with the gate and the full submission commit SHA. It reads regular Lean sources under `Solution/` and `Solution.lean` from that commit. The [launcher](checks/judge/verify.sh) reconstructs the pinned tree, checks the challenge hash, requires Landlock and the socket restriction, then invokes Comparator with both Lean and Nanoda. Both kernels must accept. Only the selected theorem is compared.
+3. Check the exit status of **Verify the requested theorem**. The PR controls test a two-file, 9-by-17 conditional theorem and reject an unfinished N12 proof. A green controls job, a skipped step, a missing sandbox or a local precheck certifies no research claim.
 
-The named local test also recognizes the physical `scale` and `werner` conclusions of [`scaling_iff_states`](Merge/AllN/Criteria.lean) and [`someWerner_iff`](Merge/AllN/Test.lean). Local test success and independent verification are separate results.
+The trusted inputs include the statement and its imports, verifier, pinned dependencies, kernels and runner. Review changes to them separately. The standalone Comparator matches this branch's Lean 4.33 toolchain. See [Lean's validation guide](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
 
 ## Evidence and review
 

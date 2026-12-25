@@ -10,7 +10,7 @@ on:
       gate:
         description: The exact claim in the trusted challenge
         type: choice
-        options: [scale, werner, w, n12]
+        options: [scale, werner, w, n12, any]
         required: true
       submission:
         description: Full commit SHA in this repo containing Solution.lean
@@ -50,17 +50,9 @@ jobs:
       - name: Check a conditional theorem and reject a hole in the actual N12 statement
         if: github.event_name == 'pull_request'
         run: bash checks/judge/verify.sh --controls
-      - name: Fetch only the proposed proof
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          SUBMISSION: ${{ inputs.submission }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [[ "$SUBMISSION" =~ ^[a-f0-9]{40}$ ]] || exit 1
-          gh api -H 'Accept: application/vnd.github.raw+json' \
-            "repos/$GITHUB_REPOSITORY/contents/Solution.lean?ref=$SUBMISSION" > "$RUNNER_TEMP/Solution.lean"
       - name: Verify the requested theorem
         if: github.event_name == 'workflow_dispatch'
         env:
           GATE: ${{ inputs.gate }}
-        run: bash checks/judge/verify.sh "$GATE" "$RUNNER_TEMP/Solution.lean"
+          SUBMISSION: ${{ inputs.submission }}
+        run: bash checks/judge/verify.sh "$GATE" "$SUBMISSION"

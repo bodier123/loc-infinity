@@ -1,6 +1,6 @@
-import Merge.State
+import Merge.AllN.Dimensions
 
-/- Comparator's trusted questions. These four holes belong only to the
+/- Comparator's trusted questions. These five holes belong only to the
 challenge. The submission must prove the selected theorem without holes. -/
 
 open Werner Werner.Merge
@@ -19,5 +19,7 @@ theorem werner : ∃ t ∈ Set.Ioc (0:ℝ) 1, localParameter t := by sorry
 theorem w : localPowers wernerState := by sorry
 
 theorem n12 : ¬ LocEqSep8 := by sorry
+
+theorem any : ¬ LocEqSep := by sorry
 
 end AllCopies
