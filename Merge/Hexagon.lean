@@ -31,22 +31,26 @@ theorem spread {p q : Hex} (ne : p ≠ q) : ‖point p + point q‖ ≤ 7/4 := b
 def Wave (f : ℂ → ℝ) : Prop :=
   ∃ (t : ℝ) (c : ℂ), ∀ z, ‖z‖ = 1 → f z = t + (z*c).re
 
+theorem wave_cap {x : ℂ → ℝ} {t : ℝ} {c : ℂ}
+    (h : ∀ z, ‖z‖ = 1 → x z = t + (z*c).re)
+    (pos : ∀ z, ‖z‖ = 1 → 0 ≤ x z) : ‖c‖ ≤ t := by
+  by_cases e : c = 0
+  · simpa [h 1 (norm_one),e] using pos 1 norm_one
+  let z := -conj c / (‖c‖ : ℂ)
+  have hn : ‖c‖ ≠ 0 := norm_ne_zero_iff.mpr e
+  have hz : ‖z‖ = 1 := by simp [z,norm_div,hn]
+  have hz' : z*c = -(‖c‖:ℂ) := by
+    rw [show z*c = -(c*conj c)/(‖c‖:ℂ) by unfold z; ring,Complex.mul_conj']
+    rw [neg_div, sq, mul_div_cancel_right₀ _ (by exact_mod_cast hn)]
+  have p := pos z hz
+  rw [h z hz,hz',Complex.neg_re,Complex.ofReal_re] at p
+  linarith
+
 theorem wave_bound {x : ℂ → ℝ} (hx : Wave x) (pos : ∀ z, ‖z‖ = 1 → 0 ≤ x z) :
     ∃ t : ℝ, (∀ p, x (-(point p)) = 2*t - x (point p)) ∧
       ∀ p q, p ≠ q → t/4 ≤ x (point p) + x (point q) := by
   obtain ⟨t,c,h⟩ := hx
-  have cap : ‖c‖ ≤ t := by
-    by_cases e : c = 0
-    · simpa [h 1 (norm_one),e] using pos 1 norm_one
-    let z := -conj c / (‖c‖ : ℂ)
-    have hn : ‖c‖ ≠ 0 := norm_ne_zero_iff.mpr e
-    have hz : ‖z‖ = 1 := by simp [z,norm_div,hn]
-    have hz' : z*c = -(‖c‖:ℂ) := by
-      rw [show z*c = -(c*conj c)/(‖c‖:ℂ) by unfold z; ring,Complex.mul_conj']
-      rw [neg_div, sq, mul_div_cancel_right₀ _ (by exact_mod_cast hn)]
-    have p := pos z hz
-    rw [h z hz,hz',Complex.neg_re,Complex.ofReal_re] at p
-    linarith
+  have cap := wave_cap h pos
   refine ⟨t,?_,?_⟩
   · intro p
     rw [h _ (by simp [point_unit]),h _ (point_unit p),neg_mul,Complex.neg_re]

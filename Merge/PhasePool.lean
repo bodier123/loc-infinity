@@ -15,10 +15,10 @@ theorem mass_sum (n : ℕ) : ∑ z : Seeds n, mass z = 1 := by
   rw [← Fintype.prod_sum (fun (_ : Fin n) z => weight z)]
   simp [weight_sum]
 
-theorem conditional_sum (s : Fin n) (a b : Seeds n → ℝ)
+theorem conditional_sum {C : ℝ} (s : Fin n) (a b : Seeds n → ℝ)
     (h : ∀ z c, (∑ p, a (Function.update z s (c,p))) ≤
-      15 * ∑ p, b (Function.update z s (c,p))) :
-    (∑ z, mass z * a z) ≤ 15 * ∑ z, mass z * b z := by
+      C * ∑ p, b (Function.update z s (c,p))) :
+    (∑ z, mass z * a z) ≤ C * ∑ z, mass z * b z := by
   let e := Equiv.piSplitAt s (fun _ => SiteSeed)
   rw [← Equiv.sum_comp e.symm (fun z => mass z * a z),
     ← Equiv.sum_comp e.symm (fun z => mass z * b z),Fintype.sum_prod_type,
@@ -43,7 +43,7 @@ theorem conditional_sum (s : Fin n) (a b : Seeds n → ℝ)
     congr 1
     exact prod_congr rfl fun j hj => by rw [Function.update_of_ne (mem_erase.mp hj).1]
   simp only [eq,eqm,← mul_sum]
-  rw [mul_left_comm (15:ℝ)]
+  rw [mul_left_comm C]
   exact mul_le_mul_of_nonneg_left (h z c) (eqm (0,true) ▸ mass_nn _)
 
 def table (M N D : Op n) (f g : Mask n) :=
