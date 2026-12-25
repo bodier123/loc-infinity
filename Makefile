@@ -1,4 +1,4 @@
-.PHONY: check build audit test full paper
+.PHONY: check build audit test full paper replay
 
 export LEAN_NUM_THREADS ?= 2
 export OPENBLAS_NUM_THREADS = 1
@@ -12,8 +12,14 @@ build:
 
 audit: build
 	lake env lean Audit.lean
+	$(PYTHON) scripts/check_schedules.py
+
+replay: build
+	lake env lean --run checks/Replay.lean
 
 test:
+	$(PYTHON) scripts/check_angular.py
+	$(PYTHON) scripts/check_sphere.py
 	$(PYTHON) scripts/check_lending.py
 	$(PYTHON) scripts/check_one_copy.py
 	$(PYTHON) scripts/sanity.py
@@ -35,4 +41,11 @@ full: check
 
 paper:
 	mkdir -p build
-	tectonic -X compile --outdir build paper/main.tex
+	@if command -v pdflatex >/dev/null; then \
+	  set -e; for pass in 1 2; do \
+	    pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error \
+	      -output-directory=build paper/main.tex; \
+	  done; \
+	else \
+	  tectonic -X compile --outdir build paper/main.tex; \
+	fi
