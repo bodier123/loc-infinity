@@ -27,7 +27,9 @@ def check_recurrence():
                   for j in range(1, n+1, 2))
         assert g == 55*even - 567*odd
         if n <= 119:
-            assert Q(3, 400) < Q(g, 55 * 1448**n) <= 1
+            factor = Q(g, 55 * 1448**n)
+            assert Q(3, 400) < factor
+            assert (factor == 1 if n == 0 else factor < 1)
         else:
             assert g < 0
         g, nxt = nxt, 2898*nxt - 2099664*g

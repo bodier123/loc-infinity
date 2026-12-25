@@ -259,6 +259,20 @@ example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
         ξ S • readout M D (patch S (candidate - family 0) (family 0))) :=
   Pairs.perturb M D hn m hm hk ξ hξ
 
+-- The base law precedes every choice of multipliers, even at W itself.
+open Werner.Alignment Finset in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (hn : n ≤ 119) (m : ℕ) (hm : 1 ≤ m) (hk : n ≤ 50*m) :
+    let δ := fun S : Finset (Fin n) => readout M D (patch S (candidate - family 0) (family 0))
+    let H := (univ : Finset (Fin n)).powerset.filter fun S => m ≤ S.card
+    let c := (Pairs.g n:ℝ) / (55 * 1448^n)
+    ∃ p : Table X Y A B → ℝ, 0 ≤ p ∧ decode p = (1,experiment M D) ∧
+      ∀ ξ : Finset (Fin n) → ℝ, (∀ S ∈ H, |ξ S| ≤ 1) → ∃ q : Table X Y A B → ℝ,
+        0 ≤ q ∧ decode q = (1,experiment M D + c • ∑ S ∈ H, ξ S • δ S) ∧
+        ∀ t, p t/2 ≤ q t ∧ q t ≤ 3*p t/2 :=
+  Pairs.shared M D hn m hm hk
+
 open Werner.Alignment Finset in
 example {ι : Type} [DecidableEq ι] {b : Finset ι → ℝ}
     (s : Finset ι) (hs : s.card = 104) (h : Tests b) :

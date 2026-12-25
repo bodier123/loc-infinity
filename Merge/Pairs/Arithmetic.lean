@@ -42,6 +42,15 @@ theorem margin {n : ℕ} (hn : n ≤ 119) : (3/400:ℝ) < (g n:ℝ) / (55 * 1448
   rw [div_lt_div_iff₀ (by norm_num) (by positivity), mul_comm _ (400:ℝ)]
   exact h
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1600000 in
+theorem margin_lt_one {n : ℕ} (hn : n ≤ 119) (h : n ≠ 0) :
+    (g n:ℝ) / (55 * 1448^n) < 1 := by
+  have cert : ∀ i : Fin 120, i.val ≠ 0 → g i.val < 55 * (1448:ℤ)^i.val := by
+    decide +kernel
+  rw [div_lt_one (by positivity)]
+  exact_mod_cast cert ⟨n,by omega⟩ h
+
 theorem pos (k : ℕ) (hk : k ≤ 119) : (0:ℝ) < g k := by
   exact_mod_cast signs.1 ⟨k, by omega⟩
 

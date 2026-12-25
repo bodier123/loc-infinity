@@ -149,6 +149,12 @@ the other ordering. Positivity itself propagates one site at a time via
 $q_k>0$. No division by a gap and no symmetry of the menus is required.
 With every site active, dividing by $1448^n$ proves the theorem.
 
+\paragraph{Open.}
+The sign of $g_{120}$ stops this induction. At lengths 76 through 119
+the old pooling criterion fails while every Bell test is local.
+The independent paper bound remains 1,026. Locality for every length
+remains open.
+
 \newpage
 \section{How much of the reference gap remains?}
 Telescoping the comparisons with separable $R$ on the inactive sites gives
@@ -156,8 +162,7 @@ Telescoping the comparisons with separable $R$ on the inactive sites gives
   \gap(W^{\otimes n})\ge \lambda_n\gap(R^{\otimes n}),\qquad
   \lambda_n=\frac{g_n}{55\cdot1448^n}>\frac{3}{400}\quad(0\le n\le119).
 \]
-This bound refers to a score gap. It gives no pointwise lower bound on
-a particular hidden response. For $m\ge1$ take
+For $m\ge1$ take
 \[
  \Delta=\sum_{\abs{S}\ge m}\xi_S P\bigl((W-R)_S R_{S^c}\bigr),
  \qquad \abs{\xi_S}\le2 .
@@ -168,6 +173,17 @@ is at most the reference gap for every ceiling. It follows that
 $P(W^{\otimes n})+\lambda_n\Delta$ is local as well.
 See \lean{Werner.Pairs.gap}, \lean{Werner.Pairs.margin} and
 \lean{Werner.Pairs.perturb}.
+
+\paragraph{One law before the signs.}
+Write $Q=P(W^{\otimes n})$ and $P_0=P(R^{\otimes n})$.
+For $n>0$, $\lambda_n<1$. By separation the gap bound makes
+$(Q-\lambda_nP_0)/(1-\lambda_n)$ local. Give its law mass
+$1-\lambda_n$ and call the result $r$. At zero copies use $r=0$.
+For $\abs{\xi_S}\le1$, \lean{Werner.Alignment.shared} supplies
+a fixed law $p$ for $P_0$ and a law $q$ for $P_0+\Delta$ with
+$p/2\le q\le3p/2$. Then $r+\lambda_n p$ and $r+\lambda_n q$
+obey the same bounds on every table and give $Q$ and
+$Q+\lambda_n\Delta$. See \lean{Werner.Pairs.shared}.
 
 \section{Why the two block tests alone lose information}
 For $b_S=\gap(B_S R_{S^c})$ write $b_j$ for the average over sets of
@@ -197,10 +213,4 @@ The signed gap is $-11959/23847320$. The two-site comparison rules
 out this array immediately since $63b_0+81b_2=-18$.
 See \texttt{Werner/SubsetLimit.lean}. This is a counterexample only
 to the scalar implication.
-
-\paragraph{Open.}
-The sign of $g_{120}$ stops this induction. On copies 76 through 119
-the old pooling criterion fails while every Bell test is local.
-The independent paper bound remains 1,026. Locality for every length
-remains open.
 \end{document}

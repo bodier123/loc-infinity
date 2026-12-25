@@ -19,9 +19,9 @@ Each laboratory can use any finite collection of joint POVMs on all its copies. 
 
 Bob's measurements are unrestricted in each row. **Lean** denotes a kernel-checked statement including its displayed hypotheses. **Paper** denotes a mathematical proof outside the kernel, sometimes with exact finite computations. **Open** means unresolved here. Numerical controls are diagnostics only.
 
-The [119-copy argument](AUDIT.md#paired-comparison) uses a separable average on two sites. Combining its gap estimate with the [high-order estimate](Merge/Masked.lean) also allows simultaneous changes of the high orders around the actual $W$ experiment, scaled by $g_n/(55\cdot1448^n)$ for $n\le119$. This controls Bell scores. The separate sphere result gives the stronger one-sided response needed for fresh blocks.
+The [119-copy argument](AUDIT.md#paired-comparison) uses a separable average on two sites. It also transfers the [high-order changes](Merge/Masked.lean) to the actual $W$ experiment at scale $g_n/(55\cdot1448^n)$. For multipliers in $[-1,1]$, [one law](Merge/Pairs/Shared.lean) works as the starting point for every choice of signs. Each complete table keeps between half and one and a half times its original weight. The separate sphere result gives the one-sided response needed for fresh blocks.
 
-[Alignment](paper/Alignment.tex) leaves one question. Can the lower orders exhaust the classical gap? For any fixed menus, [one reference law](Merge/Shared.lean) handles all high-order multipliers in $[-1,1]$. Each complete sheet keeps between half and one and a half times its reference weight. The [Haar comparison](Merge/HaarShift.lean) and the [critical Werner model](Merge/Endpoint.lean) are checked for every finite dimension. The [audit](AUDIT.md#alignment) covers the polynomial argument and its limits.
+[Alignment](paper/Alignment.tex) leaves one question. Can the lower orders exhaust the classical gap? The [original shared law](Merge/Shared.lean) around the reference works at every length. The [Haar comparison](Merge/HaarShift.lean) and the [critical Werner model](Merge/Endpoint.lean) are checked for every finite dimension. The [audit](AUDIT.md#alignment) covers the polynomial argument and its limits.
 
 ## What failed
 
