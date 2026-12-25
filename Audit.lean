@@ -126,3 +126,37 @@ open Werner.Merge
 #check Archive.endpoint
 #check Archive.interval
 #check Archive.candidate_parameters
+
+-- Third checkpoint. Joint POVMs in both laboratories.
+#check Lending.phase_loan
+#check Lending.moment
+#check Lending.reproduce
+#check Lending.slice_loan
+#check Lending.table_loan
+#check Lending.parity_bound
+#check Lending.pair_nonneg
+#check Lending.common_row
+#check Lending.rule
+#check Lending.through_five
+#check Lending.two_copy
+#check Lending.three_copy
+#check Lending.four_copy
+#check Lending.five_copy
+#check Lending.necessary
+#check Lending.charging_fails
+#check two_verified
+#print FromSix
+#check from_six_iff
+#check current_from_six
+#print axioms Lending.phase_loan
+#print axioms Lending.moment
+#print axioms Lending.parity_bound
+#print axioms Lending.common_row
+#print axioms Lending.two_copy
+#print axioms Lending.three_copy
+#print axioms Lending.four_copy
+#print axioms Lending.five_copy
+#print axioms Lending.charging_fails
+#print axioms Lending.necessary
+#print axioms two_verified
+#print axioms current_from_six
