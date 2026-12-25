@@ -28,6 +28,7 @@ public import Werner.ChainAudit
 public import Werner.Combine
 public import Werner.SwapAudit
 public import Werner.Alignment
+public import Werner.SubsetLimit
 public import Werner.AlignmentQuantum
 
 @[expose] public section
