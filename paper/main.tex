@@ -1,0 +1,233 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-1ex}{.5ex}{\sffamily\bfseries\large}}
+\makeatother
+\newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\proj}[1]{\lvert #1\rangle\langle #1\rvert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Loc}{\mathrm{Loc}_{\infty}}
+\newcommand{\Sep}{\mathrm{Sep}}
+\begin{document}
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont Bell locality of tensor powers of a Werner state\par}
+\smallskip
+{\small Names in typewriter font refer to declarations in the
+\texttt{Werner.Merge} namespace.}
+
+\section{The question}
+Let $\Loc$ be the set of bipartite states $\rho$ for which every finite
+Bell experiment on $\rho^{\otimes n}$ has a local model, for every $n\ge1$.
+Each laboratory may perform a joint POVM on all its local copies.
+Locality means that the complete table of conditional probabilities belongs
+to the convex hull of deterministic local tables.
+
+Every separable state has this property. Does the converse hold?
+To disprove $\Loc=\Sep$ it would suffice to exhibit one entangled state
+that stays local at every power. We use the dimension-eight example
+from Faisal~\cite{faisal},
+\[
+ W=\frac{23I-3F}{1448},\qquad F(u\otimes v)=v\otimes u
+ \quad (u,v\in\C^8).
+\]
+The swap expectation $\tr(FW)=-1/181$ is negative. On a product of
+density matrices it is $\tr(RS)\ge0$. This proves entanglement
+(\lean{witness}). Zhang, Wang and Chen~\cite{zhang} give a many-copy Bell violation for
+distillable states. This motivates the choice of a candidate studied for
+undistillability. Our locality proof uses neither distillation result.
+
+\paragraph{Proved.}
+For $1\le n\le5$, $W^{\otimes n}$ is Bell local for arbitrary finite
+settings and outcomes on both sides (\lean{Lending.through_five}).
+This is the range of the Lean proof below.
+
+\paragraph{Open.}
+At $n\ge6$ the goal is still the same statement, with no restriction on
+joint measurements. We study the following sufficient condition.
+Let $p_i$ denote Alice's signed response for outcome $i$ of a POVM and
+let $r_i$ be any real matrix test on Bob's hidden state, as defined in
+Section~2. Is it true that
+\begin{equation}\label{eq:pool}
+ \E\sum_{i,j}p_i p_j\abs{r_i-r_j}\ \ge\ 0
+\end{equation}
+for every such measurement and list of tests?
+
+We call this condition \lean{Lending.Pooled}. It depends on our choice of hidden distribution.
+The theorem \lean{Lending.local_of_pooled} proves its sufficiency at any
+fixed length. The additional hypothesis in \lean{Lending.via_pooling}
+asks for~\eqref{eq:pool} from six copies onward. A counterexample to
+this inequality would leave the Bell question undecided.
+
+\newpage
+\section{A finite signed representation}
+Write $P_v=\proj{v}$. One hidden input supplies Alice with a trace-one
+Hermitian matrix $K$ and Bob with a projector $Q$. There are two cases.
+
+\paragraph{Flat vectors, with probability $160/181$.}
+Index the eight coordinates by the elements of $\mathbb F_2^3$.
+Choose $a\ne0$ uniformly in that space. Choose independent uniform fourth
+roots $u_j$ and a uniform sixth root $z$. Reading $a\cdot j$ as a bit, put
+\[
+ v_j(z)=\tfrac{1+i}{4}u_j z^{a\cdot j},\qquad
+ Q=P_{v(z)},\qquad
+ K=\frac{161P_{v(-z)}-P_{v(z)}}{160}.
+\]
+The cut divides the mass equally, so $v(z)$ and $v(-z)$ are orthogonal
+unit vectors. In particular $K$ has a negative eigenvalue.
+
+\paragraph{Coordinate vectors, with probability $21/181$.}
+Choose an ordered pair $(j,k)$ of distinct coordinates uniformly. Take
+$K=P_{e_j}$ and $Q=P_{e_k}$. For the expansion in Section~3 we can use
+$e_j$ for both Alice vectors since the two coefficients sum to one.
+
+\paragraph{Moment calculation.}
+The fourth roots eliminate all entries of $\E[K\otimes Q]$ except direct
+and exchange entries. The flat vectors contribute $20/1448$ to each
+diagonal entry. The second case adds $3/1448$ when the indices differ.
+Of the seven cuts, three keep two distinct coordinates together and
+four separate them. An exchange entry has multiplier
+\[
+ \tfrac37-\tfrac47\cdot\tfrac{81}{80}=-\tfrac3{20},
+\]
+so the exchange entry is $-3/1448$. Hence $\E[K\otimes Q]=W$
+(\lean{Lending.moment}).
+
+Sample independently at the $n$ sites. Let $M=(M_i)_i$ be an Alice
+POVM. For any matrix $D$ on Bob's full space define
+\[
+ p_i=\tr\Big(M_i\bigotimes_s K_s\Big),\qquad
+ h_D=\operatorname{Re}\tr\Big(D\bigotimes_s Q_s\Big).
+\]
+The $p_i$ sum to one. When $D$ is a Bob effect, $h_D$ is his ordinary
+response and $\E[p_i h_D]$ is the joint Born probability
+(\lean{Lending.reproduce}).
+
+\paragraph{From a score to a Bell inequality.}
+For any list $r_i=h_{D_i}$ let $m=\max_i r_i$. The elementary signed-row
+inequality in {\small\texttt{Werner/Threshold.lean}} gives, pointwise,
+\[
+ \sum_{i,j}p_i p_j\abs{r_i-r_j}\le 2\Big(m-\sum_i p_i r_i\Big).
+\]
+Thus~\eqref{eq:pool} bounds Alice's expected score by $\E m$. Apply this
+to the real linear combinations of Bob's responses in a Bell functional,
+one Alice setting at a time. Maximizing Alice's answer for each input,
+then optimizing Bob's answers, gives the local bound. Separation gives
+membership in the local polytope.
+
+\newpage
+\section{Why five copies follow}
+For the first five powers we may bound each expected pair in
+\eqref{eq:pool} separately. Fix two effects $M,N$ and a test $h=h_D$.
+Expand each $K$ into its two projectors. A mask $f\in\{0,1\}^n$ chooses
+the positive coefficient $161/160$ at zeros and $-1/160$ at ones. Let
+$c(f)$ be their product. Write $X_{M,f}$ for the evaluation using the
+selected projectors without coefficients. Then
+\[
+ T(f,g)=\E[X_{M,f}X_{N,g}|h|]\ge0,\qquad
+ \E[p_M p_N|h|]=\sum_{f,g}c(f)c(g)T(f,g).
+\]
+
+\paragraph{Changing a single choice.}
+Freeze everything except one sixth root $z$. Each vector at that site
+is affine in $z$. Tracing the resulting projector against any joint
+operator gives a real test of the form $t+\operatorname{Re}(zc)$ on
+$|z|=1$. For a positive effect $t\ge |c|$. Crucially the argument uses
+no factorization of the effect across copies.
+
+Let $x(z)$ be the evaluation with the positive choice at this site, and
+$y(z)$ the evaluation of the second effect. The negative choice replaces
+$x(z)$ by $x(-z)$. Put $z_j=e^{\pi i j/3}$ and
+$g_j=(-1)^j y(z_j)h(z_j)$, $0\le j<6$. The frequencies of $yh$ lie
+between $-2$ and $2$, so $\sum_j g_j=0$. Thus no point holds more than
+half the total absolute weight.
+
+For distinct $j,k$ we have $|z_j+z_k|\le\sqrt3\le7/4$. Consequently
+$x(z_j)+x(z_k)\ge t/4$. At most one point falls below $t/8$, and all
+other points exceed $t/8$ by at least that deficit. This proves
+$\sum_j x(z_j)|g_j|\ge (t/8)\sum_j |g_j|$. Since $x(-z)=2t-x(z)$,
+\[
+ \sum_j x(-z_j)y(z_j)|h(z_j)|\le15\sum_j x(z_j)y(z_j)|h(z_j)|.
+\]
+This is \lean{Lending.phase_loan}. It survives averaging over the frozen
+choices (\lean{Lending.table_loan}).
+
+\paragraph{Counting uses of a positive term.}
+A negative term has at least one set bit. Clearing it multiplies the
+coefficient magnitude by $161$, and the underlying average can drop by
+a factor of at most $15$. Each positive term has at most $2n$ reverse
+moves. At two copies, for instance, the all-zero term can cover the
+four possible single-bit terms at a total cost of at most $60/161$ of
+its value. Terms with three set bits use terms with two.
+
+Writing $P$ for the sum of positive contributions and $N_-$ for the
+absolute sum of negative ones yields $161N_-\le30nP$
+(\lean{Lending.parity_bound}). Therefore $P-N_-\ge0$ through five
+copies, which proves \lean{Lending.pooled_through_five}.
+
+\newpage
+\section{When the pairwise bound fails}
+At six copies the scalar bounds alone are insufficient. Give an abstract
+table $T$ value $1$ at even parity and $15$ at odd parity. Every
+single-bit comparison holds, but the signed sum is
+$8-7(81/80)^{2n}<0$ for $n\ge6$ (\lean{Lending.charging_fails}).
+This construction does not realize $T$ by a measurement.
+
+\paragraph{A physical test.}
+In both labs use the three-outcome POVM
+\[
+ \psi_\pm=(\ket{0^n}\pm i\ket{1^n})/\sqrt2,\qquad
+ M_\pm=P_{\psi_\pm},\qquad M_*=I-M_+-M_-.
+\]
+Take $r_\pm=h_{M_\pm}$ and $r_*=(r_++r_-)/2$. Write $d=8^{-n}$.
+For the cut separating even and odd coordinates, with all $u_j=1$,
+the pair $p_+p_-|r_+-r_-|$ equals
+$2d^3 |y|(1-(81/80)^{2n}y^2)$ where $y$ is the imaginary part of the
+product of sixth roots. The only nonzero value of $y^2$ is $3/4$.
+The conditional sum first turns negative at twelve copies
+(\lean{Lending.Probe.fixed_iff}).
+
+Under the full distribution, divide this pair's expectation by the positive
+factor $d^3(160/181)^n$. The result is
+\[
+ \frac{2+\sqrt3}{3}
+ -\frac{5+3\sqrt3}{12}\left(\frac{1623}{1600}\right)^n
+ -\left(\frac14+\frac{\sqrt3}{12}\right)\left(\frac37\right)^n.
+\]
+The sign is negative exactly for $n\ge27$ (\lean{Lending.Probe.probe_iff}).
+This rules out the separate-pair proof for the present distribution.
+
+\paragraph{Restoring the third outcome.}
+If any input uses coordinate vectors then $r_+=r_-$ and the entire sum
+vanishes. Otherwise let $G$ be the product of the cut multipliers $1$ or
+$-81/80$, and $y$ the imaginary part of the product of the relative phases
+on coordinates $0,1$. Then $p_\pm=d(1\pm Gy)$ and $p_*=1-2d$. The
+midpoint score gives
+\begin{align*}
+ \sum_{i,j}p_i p_j |r_i-r_j|
+ &=\big[2p_+p_-+(p_++p_-)p_*\big]|r_+-r_-|\\
+ &=4d^2|y|\big(1-d-dG^2y^2\big)\ge0,
+\end{align*}
+since $G^2\le2^n$. This holds pointwise at every positive length
+(\lean{Lending.Probe.pooled}). The midpoint and the specified POVM
+are essential to this calculation. The question in~\eqref{eq:pool}
+quantifies over all score lists and measurements.
+
+\begingroup\small
+\begin{thebibliography}{2}\raggedright
+\bibitem{faisal} I. Faisal. \emph{Bound Entanglement with Negative Partial
+Transpose Exists in Every Local Dimension at Least Three}.
+arXiv:2611.34921v2, p.~14.
+\bibitem{zhang} Y.-X. Zhang, P. Wang and J.-L. Chen.
+\emph{Distillability Implies Many-Copy Bell Nonlocality}.
+arXiv:2612.26335v2.
+\end{thebibliography}
+\endgroup
+\end{document}

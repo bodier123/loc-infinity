@@ -1,180 +1,69 @@
-import Merge
+import Goal
 import Lean.Util.CollectAxioms
 
-/-! Audit all declarations of theorem kind, including generated lemmas.
-Reject project axioms and transitive logical dependencies outside Lean's
-usual three. A project theorem may still take unproved hypotheses. -/
+/-! Run with `lake env lean Audit.lean` at the project root. -/
+
 open Lean
+
+-- A new proof file must be reachable from the default build.
+run_cmd do
+  let env ← getEnv
+  let dirs := ["Werner", "Dichotomy", "Merge"]
+  for dir in dirs do
+    for file in ← System.FilePath.walkDir dir do
+      if file.extension == some "lean" then
+        let mod := (String.intercalate "." (file.withExtension "").components).toName
+        unless env.header.moduleNames.contains mod do
+          throwError "Missing import for {file} in the Goal dependency tree"
+
+-- Check all theorems, including generated ones, and safe definitions.
 run_cmd do
   let env ← getEnv
   let mut roots : Array Name := #[]
-  for lib in [`Werner,`Dichotomy,`Merge] do
-    let mut count := 0
-    let mut mods := 0
-    for mod in env.header.moduleNames do
-      if lib.isPrefixOf mod then mods := mods + 1
-    for (name, info) in env.constants do
-      if let some idx := env.getModuleIdxFor? name then
-        if lib.isPrefixOf (env.header.moduleNames[idx.toNat]!) then
-          match info with
-          | .thmInfo _ =>
-            roots := roots.push name
-            count := count + 1
-          | .axiomInfo a =>
-            unless a.isUnsafe do throwError "Unexpected project axiom {name}"
-          | _ => pure ()
-    if count < 40 then throwError "Check aggregate imports of {lib}"
-    logInfo m!"{lib}  {mods} modules  {count} theorem declarations"
+  let mut thms := 0
+  let libs := [`Werner, `Dichotomy, `Merge, `Goal]
+  for (name, info) in env.constants do
+    if let some idx := env.getModuleIdxFor? name then
+      let mod := env.header.moduleNames[idx.toNat]!
+      if libs.any (·.isPrefixOf mod) then
+        match info with
+        | .axiomInfo a => unless a.isUnsafe do throwError "Project axiom {name}"
+        | .thmInfo _ =>
+          thms := thms + 1
+          roots := roots.push name
+        | .defnInfo _ | .opaqueInfo _ =>
+          unless info.isUnsafe do roots := roots.push name
+        | _ => pure ()
   let check : CollectAxioms.M Unit := roots.forM CollectAxioms.collect
   let (_, report) := (check.run env).run {}
   for a in report.axioms do
-    unless [`propext,`Classical.choice,`Quot.sound].contains a do
+    unless [`propext, `Classical.choice, `Quot.sound].contains a do
       throwError "Unexpected transitive axiom {a}"
-  logInfo m!"Total {roots.size} including generated lemmas"
-  logInfo m!"Transitive axioms {report.axioms}"
+  logInfo m!"Checked {thms} theorem declarations. Axioms {report.axioms}"
 
-open Werner.Merge
-#print axioms witness
-#print axioms current
-#print axioms from_sqrt
-#print axioms majority_iff
-#print axioms necessary_at_failure
-#print axioms through725
-#print axioms repeated_iff
-#print axioms frozen_bound
-#print axioms WernerAudit725.scheduleChecked
-#print axioms WernerAudit725.schedule725
-#print axioms swap_route
-#print axioms Werner.Diagonal.all_powers
-#check current
-#print LocEqSep8
-#print OpenInput
-#print Block
-#check witness
-#check powers_iff
-#check necessary_at_failure
-#check exact_iff
-#check all_of_exact
-#check extend_retained
-#check repair_joint
-#print RayProof
-#print Slice
-#check through725
-#check last_retention
-#check Werner.Schedule.feasible_iff
-#check interior_separator
-#check common_bound
-#check frozen_bound
-#check diagnostic
-#check sqrt_suffices
-#check repeated_iff
-#check majority_iff
-#check majority_rule
-#check mixed_effect
-#check centered_separator
-#check majority_bound
-#check from_sqrt
-#print Mixed
-#print Centered
-#print Majority
-#print Subexp
-#print Repeated
-#print Evidence
-#print Survival
-#print Prefix
-#print Frozen
-#print SwapCover
-#check some_parameter
-#check swap_route
-#check cutoff_route
-#check sparse_route
-#check Dichotomy.Game.dichotomy
-#check Dichotomy.Game.critical_iff
-#check Coupling.target
-#check Coupling.with_prefix
-#print axioms Coupling.with_prefix
+-- In the paper, each Lean reference is relative to Werner.Merge.
+run_cmd do
+  let env ← getEnv
+  let paper ← IO.FS.readFile "paper/main.tex"
+  let refs := (paper.splitOn "\\lean{").drop 1
+  if refs.isEmpty then throwError "No Lean references in paper/main.tex"
+  for ref in refs do
+    let name := ("Werner.Merge." ++ (ref.takeWhile (· != '}'))).toName
+    unless env.contains name do throwError "Unknown declaration in paper/main.tex: {name}"
+  logInfo m!"Checked {refs.length} references in the paper"
 
--- Version two. The concrete frame and the one-copy claims.
-#print axioms Six.frames_exist
-#print axioms Six.frame_sampling
-#print axioms Six.words_sampling
-#print axioms Six.row_value
-#print axioms Six.one_exact
-#print axioms Six.one_copy
-#print axioms one_verified
-#print axioms one_block
-#print axioms failure_test
-#print axioms current_from_two
-#print axioms nine_bases_fail
-#print axioms Archive.interval
-#check Six.frames_exist
-#check Six.frame_sampling
-#check Six.row_nonneg
-#check Six.row_sum
-#check Six.row_value
-#check Six.one_exact
-#check Six.one_copy
-#print Werner.AllMeasurementsLocal
-#check one_verified
-#check one_majority
-#check one_block
-#check product_majority_iff
-#check failure_test
-#print Remaining
-#check current_from_two
-#check nine_bases_fail
-#check Archive.endpoint
-#check Archive.interval
-#check Archive.candidate_parameters
+-- Check types as well as names. Extra hypotheses would break these examples.
+open Werner Werner.Merge
 
--- Third checkpoint. Joint POVMs in both laboratories.
-#check Lending.phase_loan
-#check Lending.moment
-#check Lending.reproduce
-#check Lending.slice_loan
-#check Lending.table_loan
-#check Lending.parity_bound
-#check Lending.pair_nonneg
-#check Lending.common_row
-#check Lending.rule
-#check Lending.through_five
-#check Lending.two_copy
-#check Lending.three_copy
-#check Lending.four_copy
-#check Lending.five_copy
-#check Lending.necessary
-#check Lending.charging_fails
-#check two_verified
-#print FromSix
-#check from_six_iff
-#check current_from_six
-#print axioms Lending.phase_loan
-#print axioms Lending.moment
-#print axioms Lending.parity_bound
-#print axioms Lending.common_row
-#print axioms Lending.two_copy
-#print axioms Lending.three_copy
-#print axioms Lending.four_copy
-#print axioms Lending.five_copy
-#print axioms Lending.charging_fails
-#print axioms Lending.necessary
-#print axioms two_verified
-#print axioms current_from_six
-
--- Exact tests for the limitations of the new prior.
-#check Lending.Probe.measurement
-#check Lending.Probe.fixed_iff
-#check Lending.Probe.full_formula
-#check Lending.Probe.probe_iff
-#check Lending.Probe.pair_failure
-#print axioms Lending.Probe.measurement
-#print axioms Lending.Probe.fixed_iff
-#print axioms Lending.Probe.full_formula
-#print axioms Lending.Probe.probe_iff
-#print axioms Lending.Probe.pair_failure
-
--- The same three scores with the third outcome retained.
-#check Lending.Probe.pooled
-#check Lending.Probe.this_test
-#print axioms Lending.Probe.pooled
-#print axioms Lending.Probe.this_test
+example : density candidate ∧ swapMean candidate = -1/181 ∧ ¬ separable candidate := witness
+example (n : ℕ) (hn : n ≤ 5) : AllMeasurementsLocal n := Lending.through_five hn
+example (n : ℕ) (hn : n ≤ 5) : Lending.Pooled n := Lending.pooled_through_five hn
+example (n : ℕ) (hn : 27 ≤ n) : ¬ Lending.PairSafe n := Lending.Probe.pair_failure hn
+example (n : ℕ) (hn : 0 < n) : Lending.Probe.pairValue n < 0 ↔ 27 ≤ n :=
+  Lending.Probe.probe_iff hn
+example (n : ℕ) (hn : 0 < n) (z : Lending.Seeds n) :
+    let p := Lending.Probe.row hn z
+    let r := Lending.Probe.scores hn z
+    0 ≤ ∑ i, ∑ j, p i * p j * |r i - r j| := Lending.Probe.pooled hn z
+example (h : ∀ n, 6 ≤ n → Lending.Pooled n) : ¬ LocEqSep8 :=
+  (Lending.via_pooling h).2.2.2
