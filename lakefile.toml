@@ -1,6 +1,6 @@
 name = "werner"
 version = "0.1.0"
-defaultTargets = ["Merge"]
+defaultTargets = ["Goal"]
 
 [[require]]
 name = "mathlib"
@@ -15,3 +15,6 @@ name = "Dichotomy"
 
 [[lean_lib]]
 name = "Merge"
+
+[[lean_lib]]
+name = "Goal"
