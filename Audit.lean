@@ -75,6 +75,8 @@ example (n : ℕ) : Pooled n ↔
     ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A)
       (r : ListFn (Seeds n) A), r ∈ testSpace n A →
         0 ≤ (law n).E (signedTotal (signedRow M) r) := Iff.rfl
+example (n : ℕ) (hn : n ≤ 14) : PairSafe n := JointFlip.safe hn
+example (n : ℕ) (hn : n ≤ 14) : Pooled n := pooled_through_fourteen hn
 example (n : ℕ) (hn : 4911135 ≤ n) : ¬ Pooled n := not_pooled hn
 example : ¬ ∀ n, Pooled n := not_all_pooled
 example : ¬ ∀ n, 6 ≤ n → Pooled n := not_via_pooling_input
@@ -88,3 +90,10 @@ example (n : ℕ) (hn : 4911135 ≤ n) :
 example (n : ℕ) :
     ∃ J : Joint (law n) Bool, ∀ r ∈ testSpace n Bool,
       J.law r = value (law n) (signedRow (Angular.binary n)) r := Angular.simulated n
+example : ∃ j k : ℕ, 15 ≤ j ∧ j ≤ 27 ∧ j ≤ k ∧ k ≤ 4911135 ∧
+    (∀ n, PairSafe n ↔ n < j) ∧ (∀ n, Pooled n ↔ n < k) := failure_windows
+example (n : ℕ) (hn : 0 < n) (t : ℝ) :
+    0 ≤ (law n).E (Probe.payout hn t) := Probe.affine_nonnegative hn t
+example (t : ℝ) :
+    (∀ n, ∀ h : 0 < n, ∀ z, 0 < mass z → 0 ≤ Probe.payout h t z) ↔ t = 1/2 :=
+  Probe.all_pointwise_iff t

@@ -3,10 +3,12 @@ import Merge
 /-!
 Can an entangled state stay Bell local at every tensor power?
 
-The candidate W is entangled (`witness`) and local through five copies.
-The proposed pooled inequality on the given finite prior fails for
-every n ≥ 4,911,135 (`not_pooled`). Its binary witness has a positive
-simulation (`Angular.simulated`). The all-copy question remains open.
+The candidate W is entangled (`witness`) and local through 14 copies.
+The all-copy question remains open.
+
+The older finite prior has two distinct tests. The pairwise test fails
+from 27 copies. The pooled test below holds through 14 copies and fails
+for every n ≥ 4,911,135. Neither counterexample is a Bell violation.
 -/
 
 open Finset
@@ -74,6 +76,9 @@ theorem via_pooling (more : ∀ n, 6 ≤ n → Pooled n) :
     density candidate ∧ ¬ separable candidate ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
   current_from_six fun n hn => local_of_pooled (more n hn)
 
+theorem pooled_through_fourteen (hn : n ≤ 14) : Pooled n :=
+  pooled_of_pairs (JointFlip.safe hn)
+
 /-- The full-prior binary test violates the ordered sum. This gives an
 upper bound on the first failure, with no minimality claim. -/
 theorem not_pooled (hn : 4911135 ≤ n) : ¬ Pooled n :=
@@ -86,5 +91,59 @@ theorem not_all_pooled : ¬ ∀ n, Pooled n :=
 /-- The hypothesis of via_pooling is false. The Bell question remains open. -/
 theorem not_via_pooling_input : ¬ ∀ n, 6 ≤ n → Pooled n :=
   fun h => not_pooled (n := 4911135) le_rfl (h _ (by decide))
+
+/-- Ignoring an extra site preserves every score and both responses. -/
+theorem pooled_step (h : Pooled (n+1)) : Pooled n := by
+  intro A _ _ M r hr
+  rw [← Padding.pooled]
+  exact h _ _ (Padding.test hr)
+
+theorem pooled_down {m : ℕ} (le : m ≤ n) (h : Pooled n) : Pooled m := by
+  induction n,le using Nat.le_induction with
+  | base => exact h
+  | succ _ _ ih => exact ih (pooled_step h)
+
+theorem pairs_down {m : ℕ} (le : m ≤ n) (h : PairSafe n) : PairSafe m := by
+  induction n,le using Nat.le_induction with
+  | base => exact h
+  | succ _ _ ih => exact ih (Padding.pairs h)
+
+theorem local_down {m : ℕ} (le : m ≤ n) (h : AllMeasurementsLocal n) : AllMeasurementsLocal m := by
+  induction n,le using Nat.le_induction with
+  | base => exact h
+  | succ _ _ ih => exact ih (Padding.local_step h)
+
+private theorem threshold_exists {P : ℕ → Prop} {l u : ℕ}
+    (down : ∀ {m n}, m ≤ n → P n → P m) (lo : P l) (hi : ¬ P u) :
+    ∃ k, l < k ∧ k ≤ u ∧ ∀ n, P n ↔ n < k := by
+  classical
+  have ex : ∃ k, ¬ P k := ⟨u,hi⟩
+  refine ⟨Nat.find ex, ?_, Nat.find_min' ex hi, fun n => ⟨?_,?_⟩⟩
+  · exact lt_of_not_ge fun e => Nat.find_spec ex (down e lo)
+  · exact fun h => lt_of_not_ge fun e => Nat.find_spec ex (down e h)
+  · exact fun e => not_not.mp (Nat.find_min ex e)
+
+/-- Each criterion has a first and permanent failure. These are bounds,
+with no assertion that either endpoint is sharp. -/
+theorem failure_windows :
+    ∃ j k : ℕ, 15 ≤ j ∧ j ≤ 27 ∧ j ≤ k ∧ k ≤ 4911135 ∧
+      (∀ n, PairSafe n ↔ n < j) ∧ (∀ n, Pooled n ↔ n < k) := by
+  obtain ⟨j,l,r,p⟩ := threshold_exists (P := PairSafe) (l := 14) (u := 27)
+    pairs_down (JointFlip.safe le_rfl) (Probe.pair_failure le_rfl)
+  obtain ⟨k,_,s,q⟩ := threshold_exists (P := Pooled) (l := 14) (u := 4911135)
+    pooled_down (pooled_through_fourteen le_rfl) (not_pooled le_rfl)
+  exact ⟨j,k,l,r,le_of_not_gt fun e => lt_irrefl k ((q k).mp
+    (pooled_of_pairs ((p k).mpr e))),s,p,q⟩
+
+/-- For the actual Bell target, proving locality on any cofinal collection
+of lengths suffices, with no signed inequality as a hypothesis. -/
+theorem cofinal_iff : localPowers candidate ↔
+    ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n := by
+  rw [powers_iff]
+  constructor
+  · exact fun h m => ⟨m+1, Nat.le_succ _, h _ (Nat.succ_pos _)⟩
+  · intro h m _
+    obtain ⟨n,e,p⟩ := h m
+    exact local_down e p
 
 end Werner.Merge.Lending
