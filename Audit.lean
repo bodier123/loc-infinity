@@ -19,27 +19,31 @@ run_cmd do
 -- Check all theorems, including generated ones, and safe definitions.
 run_cmd do
   let env ← getEnv
-  let mut roots : Array Name := #[]
-  let mut thms := 0
+  let mut roots : NameSet := {}
+  let mut thms : Nat := 0
   let libs := [`Werner, `Dichotomy, `Merge, `Goal]
-  for (name, info) in env.constants do
-    if let some idx := env.getModuleIdxFor? name then
-      let mod := env.header.moduleNames[idx.toNat]!
-      if libs.any (·.isPrefixOf mod) then
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    if libs.any (·.isPrefixOf mod) then
+      for info in data.constants do
+        let name := info.name
         match info with
         | .axiomInfo a => unless a.isUnsafe do throwError "Project axiom {name}"
         | .thmInfo _ =>
-          thms := thms + 1
-          roots := roots.push name
+          unless roots.contains name do thms := thms + 1
+          roots := roots.insert name
         | .defnInfo _ | .opaqueInfo _ =>
-          unless info.isUnsafe do roots := roots.push name
+          unless info.isUnsafe do roots := roots.insert name
         | _ => pure ()
-  let check : CollectAxioms.M Unit := roots.forM CollectAxioms.collect
-  let (_, report) := (check.run env).run {}
-  for a in report.axioms do
-    unless [`propext, `Classical.choice, `Quot.sound].contains a do
-      throwError "Unexpected transitive axiom {a}"
-  logInfo m!"Checked {thms} theorem declarations. Axioms {report.axioms}"
+  -- Multiple modules can emit the same equation theorem. Audit each name once.
+  let mut axioms : Array Name := #[]
+  for name in roots do
+    unless (env.toKernelEnv.find? name).isSome do
+      throwError "Missing project declaration {name}"
+    for a in ← collectAxioms name do
+      unless [`propext, `Classical.choice, `Quot.sound].contains a do
+        throwError "Unexpected transitive axiom {a} in {name}"
+      unless axioms.contains a do axioms := axioms.push a
+  logInfo m!"Checked {thms} theorem declarations. Axioms {axioms}"
 
 -- In the paper use full Werner names or names relative to Werner.Merge.
 run_cmd do
@@ -48,7 +52,7 @@ run_cmd do
   let refs := (paper.splitOn "\\lean{").drop 1
   if refs.isEmpty then throwError "No Lean references in paper/main.tex"
   for ref in refs do
-    let raw := ref.takeWhile (· != '}')
+    let raw := (ref.takeWhile (· != '}')).toString
     let name := (if raw.startsWith "Werner." then raw else "Werner.Merge." ++ raw).toName
     unless env.contains name do throwError "Unknown declaration in paper/main.tex: {name}"
   logInfo m!"Checked {refs.length} references in the paper"

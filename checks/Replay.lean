@@ -12,29 +12,16 @@ open Lean
 private def project (n : Name) : Bool :=
   [`Werner, `Dichotomy, `Merge, `Goal].any (·.isPrefixOf n)
 
--- In Lean 4.20, addDeclCore updates the kernel map. The elaborator's
--- Environment.find? can miss a newly regenerated constructor (e.g. Move.mk).
--- Use the stock replay driver for each declaration, and read back *all*
--- constructors and recursors from the checked kernel map for comparison.
+-- Lean's kernel replayer compares regenerated constructors and recursors.
+-- Also require every safe, nonpartial entry to be present with its original type.
 private def recheck (cs : Std.HashMap Name ConstantInfo) (env : Environment) : IO Unit := do
-  let mut remaining : NameSet := ∅
+  let checked ← env.toKernelEnv.replay cs
   for (n, c) in cs do
-    unless c.isUnsafe || c.isPartial do remaining := remaining.insert n
-  let (_, state) ← StateRefT'.run (s := ({ env, remaining } : Environment.Replay.State)) do
-    ReaderT.run (r := ({ newConstants := cs } : Environment.Replay.Context)) do
-      for n in remaining do Environment.Replay.replayConstant n
-  let checked := state.env.toKernelEnv
-  for n in remaining do
-    let some rebuilt := checked.find? n
-      | throw <| IO.userError s!"Missing after replay: {n}"
-    match cs[n]!, rebuilt with
-    | .ctorInfo a, .ctorInfo b =>
-      unless a == b do throw <| IO.userError s!"Constructor mismatch: {n}"
-    | .recInfo a, .recInfo b =>
-      unless a == b do throw <| IO.userError s!"Recursor mismatch: {n}"
-    | .ctorInfo _, _ | .recInfo _, _ =>
-      throw <| IO.userError s!"Declaration kind mismatch: {n}"
-    | _, _ => pure ()
+    unless c.isUnsafe || c.isPartial do
+      let some rebuilt := checked.find? n
+        | throw <| IO.userError s!"Missing after replay: {n}"
+      unless c.type == rebuilt.type && c.levelParams == rebuilt.levelParams do
+        throw <| IO.userError s!"Type mismatch after replay: {n}"
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
@@ -51,7 +38,11 @@ def main : IO Unit := do
       for c in data.constants do
         if let .axiomInfo a := c then
           unless a.isUnsafe do throw <| IO.userError s!"Project axiom {c.name}"
-        constants := constants.insert c.name c
+        -- Generated equation and congruence theorems can occur in multiple modules.
+        if let some prev := constants[c.name]? then
+          unless prev == c do throw <| IO.userError s!"Conflicting declarations: {c.name}"
+        else
+          constants := constants.insert c.name c
   unless modules > 0 && constants.contains `Werner.Merge.Lending.Pooled do
     throw <| IO.userError "Missing project declarations"
   let external ← importModules imports {}
