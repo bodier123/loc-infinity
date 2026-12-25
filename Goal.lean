@@ -3,8 +3,8 @@ import Merge
 /-!
 Can an entangled state stay Bell local at every tensor power?
 
-The candidate W is entangled (`witness`). Lean covers the first fourteen
-powers (`Lending.through_fourteen`). The proposed input in `via_pooling`
+The candidate W is entangled (`witness`). Lean covers the first fifteen
+powers (`Lending.through_fifteen`). The proposed input in `via_pooling`
 fails at 76 copies. A separate paper proof with an integer certificate
 covers Bell locality through 1024 (paper/haar.tex). This leaves the
 all-power Bell question open.
@@ -50,6 +50,10 @@ theorem pooled_through_eleven (hn : n ≤ 11) : Pooled n :=
 theorem pooled_through_fourteen (hn : n ≤ 14) : Pooled n :=
   pooled_of_pairs (safe_fourteen hn)
 
+/-- Uses normalization across the whole POVM at the fifteenth copy. -/
+theorem pooled_through_fifteen (hn : n ≤ 15) : Pooled n :=
+  fun M r hr => row_fifteen M r hr hn
+
 /-- An explicit legal full list. The threshold 76 is for this family. -/
 theorem pooled_failure (hn : 76 ≤ n) : ¬ Pooled n := by
   intro h
@@ -59,7 +63,7 @@ theorem pooled_failure (hn : 76 ≤ n) : ¬ Pooled n := by
 theorem pooling_route_fails : ¬ (∀ n, 6 ≤ n → Pooled n) :=
   fun h => pooled_failure (n:=76) le_rfl (h _ (by decide))
 
-/-- The open locality problem starts at 15 for this finite proof. -/
+/-- Reduction using just the separate-pair result through fourteen. -/
 theorem from_fifteen_iff :
     (∀ n, 15 ≤ n → AllMeasurementsLocal n) ↔ localPowers candidate := by
   rw [powers_iff]
@@ -99,6 +103,20 @@ theorem local_of_pooled (h : Pooled n) : AllMeasurementsLocal n := by
   change (law n).E (∑ i, p i*r i) ≤ _
   have nonneg : 0 ≤ (law n).E (signedTotal p r) := h (M x) r hr
   linarith only [ub, nonneg]
+
+theorem through_fifteen (hn : n ≤ 15) : AllMeasurementsLocal n :=
+  local_of_pooled (pooled_through_fifteen hn)
+
+/-- What remains after using the stronger, full-row comparison. -/
+theorem from_sixteen_iff :
+    (∀ n, 16 ≤ n → AllMeasurementsLocal n) ↔ localPowers candidate := by
+  rw [← from_fifteen_iff]
+  constructor
+  · intro h n _
+    by_cases e : n ≤ 15
+    · exact through_fifteen e
+    · exact h n (by omega)
+  · exact fun h n hn => h n (by omega)
 
 /-- Historical sufficient condition. Its premise is false by `pooling_route_fails`. -/
 theorem via_pooling (more : ∀ n, 6 ≤ n → Pooled n) :

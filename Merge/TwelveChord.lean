@@ -65,54 +65,50 @@ theorem cot_values (d : Dial) :
     apply (div_eq_iff (by linarith : 2-√3 ≠ 0)).mpr; linarith
   · left; rw [sub_self,div_zero]
 
+variable {P : Prices}
+
 theorem reflect (r u a b t : ℝ) :
-    chord r (-u) 1 a b t = chord r u 1 a (-b) t := by
-  have e (x y : ℝ) : q a b t x y * |(-u)*(2-x)+1*y| =
-      q a (-b) t x (-y) * |u*(2-x)+1*(-y)| := by
+    chord P r (-u) 1 a b t = chord P r u 1 a (-b) t := by
+  have e (x y : ℝ) : q P a b t x y * |(-u)*(2-x)+1*y| =
+      q P a (-b) t x (-y) * |u*(2-x)+1*(-y)| := by
     rw [show (-u)*(2-x)+1*y = -(u*(2-x)+1*(-y)) by ring,abs_neg]
     unfold q; ring
   simp only [chord,twelve,e,neg_neg,neg_zero]
   ring
 
 theorem scale_chord (r k u v a b t : ℝ) :
-    chord r (k*u) (k*v) a b t = |k| * chord r u v a b t := by
-  have e (x y : ℝ) : q a b t x y * |k*u*(2-x)+k*v*y| =
-      |k| *(q a b t x y * |u*(2-x)+v*y|) := by
+    chord P r (k*u) (k*v) a b t = |k| * chord P r u v a b t := by
+  have e (x y : ℝ) : q P a b t x y * |k*u*(2-x)+k*v*y| =
+      |k| *(q P a b t x y * |u*(2-x)+v*y|) := by
     rw [show k*u*(2-x)+k*v*y = k*(u*(2-x)+v*y) by ring,abs_mul]; ring
   simp only [chord,twelve,e,mul_add]
 
-private theorem bounds : (√3)^2 = 3 ∧ 17/10 ≤ √3 ∧ √3 ≤ 18/10 := by
-  have h := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
-  exact ⟨h,by nlinarith [Real.sqrt_nonneg (3:ℝ)],by nlinarith⟩
-
-theorem knot_value (d : Dial) (a b t : ℝ) : 0 ≤ chord (√3) (-cot d) 1 a b t := by
-  obtain ⟨h,l,u⟩ := bounds
-  have e (b' : ℝ) : 0 ≤ chord (√3) |cot d| 1 a b' t := by
+theorem knot_value (cert : Certified P) (d : Dial) (a b t : ℝ) : 0 ≤ chord P (√3) (-cot d) 1 a b t := by
+  have e (b' : ℝ) : 0 ≤ chord P (√3) |cot d| 1 a b' t := by
     rcases cot_values d with w|w|w|w|w|w <;> rw [w]
-    · exact case1 h l u _ _ _
-    · exact case2 h l u _ _ _
+    · exact cert.case1 _ _ _
+    · exact cert.case2 _ _ _
     · apply nonneg_of_mul_nonneg_right _ (show 0 < |√3| by positivity)
       rw [← scale_chord,mul_one,mul_div_cancel₀ _ (by positivity : √3 ≠ 0)]
-      exact case3 h l u _ _ _
-    · exact case4 h l u _ _ _
-    · exact case5 h l u _ _ _
-    · rw [add_comm 2]; exact case6 h l u _ _ _
+      exact cert.case3 _ _ _
+    · exact cert.case4 _ _ _
+    · exact cert.case5 _ _ _
+    · rw [add_comm 2]; exact cert.case6 _ _ _
   rcases le_total 0 (cot d) with g|g
   · rw [reflect]; simpa only [abs_of_nonneg g] using e (-b)
   · simpa only [abs_of_nonpos g] using e b
 
-theorem chord_sum (u v a b t : ℝ) : 0 ≤ chord (√3) u v a b t := by
-  obtain ⟨h,l,k⟩ := bounds
-  have base := case0 h l k a b t
+theorem chord_sum (cert : Certified P) (u v a b t : ℝ) : 0 ≤ chord P (√3) u v a b t := by
+  have base := cert.case0 a b t
   by_cases e : v = 0
   · subst v
-    simpa using (show 0 ≤ chord (√3) (u*1) (u*0) a b t by
+    simpa using (show 0 ≤ chord P (√3) (u*1) (u*0) a b t by
       rw [scale_chord]; exact mul_nonneg (abs_nonneg _) base)
-  let c (d : Dial) := q a b t (X d) (Y d) * (2-X d)
+  let c (d : Dial) := q P a b t (X d) (Y d) * (2-X d)
   have zero : 0 ≤ ∑ d, c d := by
     rw [chord,← sum_twelve] at base
     simpa only [one_mul,zero_mul,add_zero,abs_of_nonneg (sub_nonneg.mpr (X_le _))] using base
-  have eq (w : ℝ) : ∑ d, c d * |cot d - w| = chord (√3) (-w) 1 a b t := by
+  have eq (w : ℝ) : ∑ d, c d * |cot d - w| = chord P (√3) (-w) 1 a b t := by
     rw [chord,← sum_twelve]
     apply sum_congr rfl
     intro d _
@@ -121,7 +117,7 @@ theorem chord_sum (u v a b t : ℝ) : 0 ≤ chord (√3) u v a b t := by
       abs_of_nonneg (sub_nonneg.mpr (X_le d))]
     congr 2; ring
   have pos (j : Dial) : 0 ≤ ∑ d, c d * |cot d - cot j| := by
-    rw [eq]; exact knot_value j a b t
+    rw [eq]; exact knot_value cert j a b t
   have res := knots c cot zero pos (-(u/v))
   rw [eq,neg_neg] at res
   have bound := mul_nonneg (abs_nonneg v) res

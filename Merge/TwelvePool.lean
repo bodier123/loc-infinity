@@ -74,13 +74,13 @@ theorem sum_shift (s : Fin n) (F : Seeds n → ℝ) :
   have e := Equiv.sum_comp (shift s) (fun z => mass z * F z)
   simpa only [shift_mass] using e
 
-theorem double_sum (s : Fin n) (a b : Seeds n → ℝ)
+theorem double_sum {C : ℝ} (s : Fin n) (a b : Seeds n → ℝ)
     (h : ∀ z c, (∑ p, (a (Function.update z s (c,p)) +
                          a (Function.update z s (spin c,p)))) ≤
-      23/2 * ∑ p, (b (Function.update z s (c,p)) +
+      C * ∑ p, (b (Function.update z s (c,p)) +
                    b (Function.update z s (spin c,p)))) :
-    (∑ z, mass z * a z) ≤ 23/2 * ∑ z, mass z * b z := by
-  have t := conditional_sum (C:=23/2) s (fun z => a z + a (shift s z))
+    (∑ z, mass z * a z) ≤ C * ∑ z, mass z * b z := by
+  have t := conditional_sum (C:=C) s (fun z => a z + a (shift s z))
     (fun z => b z + b (shift s z)) (fun z c => by simp only [shift_update]; exact h z c)
   simp only [mul_add,sum_add_distrib,sum_shift] at t
   linarith only [t]

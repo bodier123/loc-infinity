@@ -1,12 +1,12 @@
 # Working on a proof
 
-Start with [Goal.lean](Goal.lean). The target is `localPowers candidate`. The hypothesis of `via_pooling` is refuted by `pooling_route_fails`. The 14-copy result and the 76-copy obstruction concern the same signed prior.
+Start with [Goal.lean](Goal.lean). The target is `localPowers candidate`. The hypothesis of `via_pooling` is refuted by `pooling_route_fails`. The 15-copy result and the 76-copy obstruction concern the same signed prior.
 
 The [Haar argument](paper/haar.tex) uses a different signed representation and extends actual Bell locality through 1,024 copies. This is a mathematical proof with a finite certificate. See [REVIEW.md](REVIEW.md) for the scope of the audit.
 
 ## Further questions
 
-1. What is the first failure of `Pooled` for this prior? The [joint bound](Merge/JointCharges.lean) gives a lower bound of 15. The [full counterexample](Merge/FullPool.lean) gives an upper bound of 76.
+1. What is the first failure of `Pooled` for this prior? The [full-row bound](Merge/RowCharges.lean) gives a lower bound of 16. The [full counterexample](Merge/FullPool.lean) gives an upper bound of 76.
 2. Can the [positive replacement](Merge/WheelRow.lean) be extended to unrestricted POVMs using a response that depends on the entire POVM? A uniform proof of the linear score ceiling would suffice.
 3. Which arguments can use the freedom of ordinary Bell strategies to depend on the full local setting?
 

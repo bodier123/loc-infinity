@@ -93,3 +93,9 @@ example (n : ℕ) (hn : n ≤ 14) : AllMeasurementsLocal n := Lending.through_fo
 example (n : ℕ) (hn : n ≤ 14) : Lending.Pooled n := Lending.pooled_through_fourteen hn
 example : (∀ n, 15 ≤ n → AllMeasurementsLocal n) ↔ localPowers candidate :=
   Lending.from_fifteen_iff
+
+-- The improvement at 15 uses normalization across labels.
+example (n : ℕ) (hn : n ≤ 15) : Lending.Pooled n := Lending.pooled_through_fifteen hn
+example (n : ℕ) (hn : n ≤ 15) : AllMeasurementsLocal n := Lending.through_fifteen hn
+example : (∀ n, 16 ≤ n → AllMeasurementsLocal n) ↔ localPowers candidate :=
+  Lending.from_sixteen_iff

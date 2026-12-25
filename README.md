@@ -14,17 +14,18 @@ See the [review guide](REVIEW.md) for the proof dependencies, checks, and remain
 
 | Statement | Verified range | Lean proof |
 | --- | --- | --- |
-| Full Bell locality for arbitrary joint POVMs | $1\le n\le14$ | [through_fourteen](Merge/JointCharges.lean) |
-| Pairwise and pooled sufficient conditions | $1\le n\le14$ | [safe_fourteen](Merge/JointCharges.lean), [pooled_through_fourteen](Goal.lean) |
+| Full Bell locality for arbitrary joint POVMs | $1\le n\le15$ | [through_fifteen](Goal.lean) |
+| Full pooled inequality | $1\le n\le15$ | [row_fifteen](Merge/RowCharges.lean), [pooled_through_fifteen](Goal.lean) |
+| Pairwise sufficient condition | $1\le n\le14$ | [safe_fourteen](Merge/JointCharges.lean), [pooled_through_fourteen](Goal.lean) |
 | One pair in the three-outcome test has negative mean | Exactly $n\ge27$ | [probe_iff](Merge/PairBarrier.lean) |
 | Every convex third score gives the midpoint mean | All positive lengths | [mean_convex](Merge/ThirdScores.lean) |
 | Only the midpoint is nonnegative on every seed at every length | Both endpoints fail pointwise at each length | [uniform_iff](Merge/ThirdInterval.lean) |
 | The full sum for the word-pair measurement is negative | Exactly $n\ge76$ | [full_iff](Merge/FullPool.lean), [pooled_failure](Goal.lean) |
 | A positive row for that same measurement matches all linear scores | Every length | [below_ceiling and separation](Merge/WheelRow.lean) |
 
-The first failure of the repository's pooled inequality lies between **15 and 76**, inclusive. The upper endpoint is the exact crossing of one strategy. The all-power Bell question is still open. The Haar proof uses a different prior and leaves the lower bound on pooled failure for the finite prior unchanged.
+The first failure of the repository's pooled inequality lies between **16 and 76**, inclusive. The upper endpoint is the exact crossing of one strategy. The all-power Bell question is still open. The Haar proof uses a different prior and leaves the lower bound on pooled failure for the finite prior unchanged.
 
-[Goal.lean](Goal.lean) records the implications. The antecedent of the historical theorem `via_pooling` is false. The theorem `from_fifteen_iff` isolates the remaining Bell question for this proof.
+[Goal.lean](Goal.lean) records the implications. The antecedent of the historical theorem `via_pooling` is false. The theorem `from_sixteen_iff` isolates the remaining Bell question for this proof.
 
 ## Notes and checks
 
