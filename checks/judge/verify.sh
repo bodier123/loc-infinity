@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Invoke from a reviewed checkout on a fresh Linux worker. Never run the
-# submitting branch's build scripts. Its only input here is one source file.
+# submitting branch's build scripts. Its only input here is the Solution module tree.
 set -euo pipefail
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
@@ -8,18 +8,19 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 if [[ $# == 1 && $1 == --controls ]]; then
   gate=control
 else
-  [[ $# == 2 ]] || fail 'Usage: bash checks/judge/verify.sh scale|werner|w|n12 Solution.lean'
-  case "$1" in scale|werner|w|n12) gate=$1 ;; *) fail 'Unknown gate' ;; esac
-  [[ -f $2 && ! -L $2 ]] || fail 'Expected a regular Lean source file'
-  source_file=$(realpath -- "$2")
+  [[ $# == 2 ]] || fail 'Usage: bash checks/judge/verify.sh scale|werner|w|n12|any COMMIT_SHA'
+  case "$1" in scale|werner|w|n12|any) gate=$1 ;; *) fail 'Unknown gate' ;; esac
+  [[ $2 =~ ^[a-f0-9]{40}$ ]] || fail 'Expected a full commit SHA'
+  submission=$2
 fi
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 
 # The project pins Lean, Mathlib, QuantumLib and the definitions in Merge.State.
-project=7f0dbebd907528a0a06e9c7179a4c8887035cabe
-challenge=58658075fe1b57c373a492536b32a5ac62f454825dfbec3e9782b62979156459
+project=cb1c652a8ba6eab7afc191c4508402378b6da827
+challenge=9cf90d9cdb5213e2c7658daccfe11baf91a31e93b949fa126785668041f8f922
 comparator=3927ad383f208ae977c340a91c48ac9b497d2097
 exporter=15f6055e299ad5b89345e533cc2192f4cc00f659
+nanoda=7aa17cf6d5aca6a298db935f5a317076db2d1e25
 
 # Comparator v4.33 normally passes --best-effort. Require enforcement on
 # every child, including both exports. Apply the upstream AF_UNIX guard.
@@ -61,6 +62,13 @@ git clone --quiet --depth 1 --branch v4.33.0 https://github.com/leanprover/compa
   [[ $(git -C .lake/packages/lean4export rev-parse HEAD) == "$exporter" ]] ||
     fail 'Unexpected exporter revision'
 )
+git init -q "$tmp/nanoda"
+(
+  cd "$tmp/nanoda"
+  git fetch -q --depth 1 https://github.com/ammkrn/nanoda_lib "$nanoda"
+  git checkout -q --detach "$nanoda"
+  cargo build --locked --release --bin nanoda_bin
+)
 cat > "$tmp/strict-landrun" <<'STRICT'
 #!/bin/bash
 set -eu
@@ -75,8 +83,8 @@ lake exe cache get
 if [[ $gate == control ]]; then
   cat >> Challenge.lean <<'LEAN'
 
-theorem AllCopies.control (ρ : MState Pair) (h : localPowers ρ)
-    (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep8 := by sorry
+theorem AllCopies.control (ρ : MState (Fin 9 × Fin 17)) (h : localPowersOn ρ)
+    (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep := by sorry
 LEAN
   lake --log-level=error build Challenge
 else
@@ -87,22 +95,31 @@ compare() {
   cat > comparator.json <<JSON
 {"challenge_module":"Challenge","solution_module":"Solution",
  "theorem_names":["AllCopies.$1"],
- "permitted_axioms":["propext","Classical.choice","Quot.sound"],"enable_nanoda":false}
+ "permitted_axioms":["propext","Classical.choice","Quot.sound"],"enable_nanoda":true}
 JSON
   "${guard[@]}" --working-directory="$PWD" --setenv="PATH=$PATH" \
     --setenv="JUDGE_LANDRUN=$landrun" --setenv="COMPARATOR_LANDRUN=$tmp/strict-landrun" \
+    --setenv="COMPARATOR_NANODA=$tmp/nanoda/target/release/nanoda_bin" \
     --setenv="COMPARATOR_LEAN4EXPORT=$tmp/tools/.lake/packages/lean4export/.lake/build/bin/lean4export" \
     lake env "$tmp/tools/.lake/build/bin/comparator" comparator.json
 }
 
 if [[ $gate == control ]]; then
   # Exercise real definitions. This conditional theorem is never an entry gate.
-  cat > Solution.lean <<'LEAN'
-import Merge.State
+  mkdir Solution
+  cat > Solution/Helper.lean <<'LEAN'
+import Merge.AllN.Dimensions
 open Werner Werner.Merge
-theorem AllCopies.control (ρ : MState Pair) (h : localPowers ρ)
-    (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep8 :=
+theorem from_counterexample (ρ : MState (Fin 9 × Fin 17)) (h : localPowersOn ρ)
+    (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep :=
   fun eq => e ((eq ρ).mp h)
+LEAN
+  cat > Solution.lean <<'LEAN'
+import Solution.Helper
+open Werner Werner.Merge
+theorem AllCopies.control (ρ : MState (Fin 9 × Fin 17)) (h : localPowersOn ρ)
+    (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep :=
+  from_counterexample ρ h e
 LEAN
   compare control
   cat > Solution.lean <<'LEAN'
@@ -115,8 +132,7 @@ LEAN
   exit 0
 fi
 
-cp -- "$source_file" Solution.lean
-sha256sum Solution.lean
+python3 -I "$here/stage.py" "$submission"
 # Untrusted elaborators can print arbitrary text. Only a zero exit status
 # from the guarded Comparator process can produce an acceptance message.
 if ! compare "$gate" > "$tmp/output" 2>&1; then

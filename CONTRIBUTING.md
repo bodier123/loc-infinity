@@ -11,29 +11,40 @@ Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target
 
 ## All-copy test
 
-Run `make alln` for regressions. To check a claim, import its proof through `Goal` and pass its **fully qualified theorem name**. For example, `make alln CERT=MyBranch.result GATE=scale`. Omitting `GATE` reports what the theorem establishes. Omitting both inputs makes no research claim.
+**Only the trusted Comparator run can certify a submission.** The [five statements](checks/judge/Challenge.lean) use the pinned [state definitions](Merge/State.lean) and their [finite-dimensional extension](Merge/AllN/Dimensions.lean). The holes in that isolated file are Comparator questions. Nothing in `Goal` imports it.
 
-| Gate | Accepted conclusion | What it proves |
+Use `make alln` for regressions. For a local precheck, import the proposed theorem through `Goal` and run `make alln CERT=MyBranch.result GATE=scale`. Omitting `GATE` reports its strongest recognized type.
+
+| Gate | Local precheck | What it proves |
 | --- | --- | --- |
 | `scale` | `Scaling s` | $n s(n)$ is unbounded. The state can still approach separability. |
 | `werner` | `SomeWerner s` | $\limsup s(n)>0$. One fixed entangled Werner state works forever. |
 | `w` | `FixedW s` or `localPowers wernerState` | $\limsup s(n)\ge 1$. W itself works forever. The schedule may approach one from below. |
-| `n12` | `¬ LocEqSep8` | The conjecture fails. Any state in the dimension-eight problem qualifies. |
+| `n12` | `¬ LocEqSep8` | A refutation in dimension 8, with any state. |
+| `any` | `¬ LocEqSep` | A refutation in arbitrary finite dimensions. Alice and Bob can have different dimensions. |
 
-The first three predicates live in [`Werner.AllN`](Merge/AllN/Test.lean). Each includes a proof of [safety](Merge/AllN/Safety.lean) for every positive length and every finite menu of joint POVMs. Strength is the Werner angle divided by the angle at $t=1/181$, so W has strength one. The checker also accepts the existential form, e.g. `∃ s, Scaling s`. A W proof satisfies every gate. A Werner win also satisfies `scale` and `n12`. A direct refutation alone makes no Werner claim.
+The first three predicates live in [`Werner.AllN`](Merge/AllN/Test.lean). Each includes a proof of [safety](Merge/AllN/Safety.lean) for every positive length and every finite menu of joint POVMs. Strength is the Werner angle divided by the angle at $t=1/181$, so W has strength one. The checker also accepts the existential form, e.g. `∃ s, Scaling s`. A W proof satisfies every gate. A Werner win also satisfies `scale`, `n12` and `any`. A direct refutation alone makes no Werner claim.
 
 * **Working in $t$?** Use `scaling_iff.mpr`. For every real $C$, exhibit a length and a physical local parameter with $nt\ge C$. This avoids choosing a schedule or doing trigonometry.
-* **Working with another state?** Apply `refute_of_state` to all-power locality and entanglement, or prove `¬ LocEqSep8` directly.
+* **Working with another state?** Use `Werner.Merge.refute_any` with proofs of `localPowersOn ρ` and entanglement. For the 8-by-8 instance use `refute_of_state`.
 * **Extending a cutoff?** [`finite_record`](Merge/AllN/Test.lean) proves that the speed inequalities allow any consistent finite record to continue with constant total strength. [`inverse_certified`](Merge/AllN/Baseline.lean) proves locality at $t=50/(181n)$ for every positive length. Lean proves this very schedule fails `scale`.
 
-[The checker](checks/AllN.lean) requires a closed theorem and audits its transitive axioms. Lean verifies the implications between gates in `Gate.sound`. A conditional reduction, a rate calculation alone or an unrecognized theorem shape fails. Wrap an equivalent result in one of the types above. Failure says only that this submission lacks the requested certificate.
+[The precheck](checks/AllN.lean) requires a closed theorem and audits its transitive axioms. Lean verifies the implications between gates in `Gate.sound`. A conditional reduction, a rate calculation alone or an unrecognized theorem shape fails. Wrap an equivalent result in one of the types above. Failure says only that this submission lacks the requested certificate.
+
+### Submit a proof
+
+1. Start `Solution.lean` with `import Goal` and `open Werner Werner.Merge`. Copy the selected statement under its exact name, e.g. `AllCopies.n12`. Commit it at the root of a branch. Put helpers in `Solution/*.lean` or subdirectories and import them, e.g. `import Solution.Bounds`. No helper needs to land on main first.
+2. On the default branch, run [Comparator](https://github.com/bodier123/loc-infinity/actions/workflows/comparator.yml) from Actions with the gate and the full submission commit SHA. It reads regular Lean sources under `Solution/` and `Solution.lean` from that commit. The [launcher](checks/judge/verify.sh) reconstructs the pinned tree, checks the challenge hash, requires Landlock and the socket restriction, then invokes Comparator with both Lean and Nanoda. Both kernels must accept. Only the selected theorem is compared.
+3. Check the exit status of **Verify the requested theorem**. The PR controls test a two-file, 9-by-17 conditional theorem and reject an unfinished N12 proof. A green controls job, a skipped step, a missing sandbox or a local precheck certifies no research claim.
+
+The trusted inputs include the statement and its imports, verifier, pinned dependencies, kernels and runner. Review changes to them separately. The standalone Comparator matches this branch's Lean 4.33 toolchain. See [Lean's validation guide](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
 
 ## Evidence and review
 
 Use one branch per claim. Give the exact statement, its hypotheses and the step that uses it. Record failed approaches with a counterexample or the precise gap.
 
 * Label results **Lean**, **paper** or **open**. State whether the claim concerns the state, a particular law, or a conditional estimate. Report numerical tests separately.
-* Put proofs beside their dependencies. Import them through the library roots so that `Goal` reaches them. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms off main.
+* Put proofs beside their dependencies. Import them through the library roots so that `Goal` reaches them. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms out of proofs.
 * For a change in scope add an explicit type check in [Audit.lean](Audit.lean). In [the formal proof guide](paper/main.tex), use e.g. `\lean{Lending.through_thirty}` for names relative to `Werner.Merge`. Reference resolution only checks names.
 * For a computational bound give exact inputs, directed-rounding arguments and a reproducible checker. Test limiting cases. Keep the pinned original checker and its hash intact when extending a schedule. Commit TeX sources only, leaving generated files under `build/`.
 
