@@ -1,0 +1,917 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.92in,headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,microtype,booktabs,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\renewcommand{\sfdefault}{phv}
+\renewcommand{\ttdefault}{pcr}
+\usepackage[pdfborder={0 0 0},pdftitle={Bell locality with independent Haar vectors},pdfauthor={Research note}]{hyperref}
+\definecolor{ink}{HTML}{18334C}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{muted}{HTML}{526779}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\M}{\mathcal M}
+\newcommand{\note}[1]{\par\medskip{\sffamily\bfseries\color{accent}#1}\quad}
+\newcommand{\head}[2]{\noindent{\sffamily\bfseries\color{accent}#1}\hspace{0.65em}{\sffamily\bfseries\color{ink}\Large #2}\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}LOC-INFINITY\quad /\quad BELL LOCALITY}
+\fancyhead[R]{\small\sffamily\color{muted}RESEARCH NOTE}
+\fancyfoot[L]{\small\sffamily\color{muted}Positive probability rows for the Werner state}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\raggedbottom
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\negp}[1]{(#1)_{-}}
+\newcommand{\posp}[1]{(#1)_{+}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\EE}{\E_w}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\bet}{\beta}
+\newcommand{\gam}{\gamma}
+\newcommand{\fee}{\varepsilon}
+\newcommand{\kap}{\kappa}
+\newcommand{\Sec}[2]{\newpage\pdfbookmark[0]{#2}{h#1}\head{#1}{#2}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\raggedright
+\pdfbookmark[0]{A finite result}{theorem}
+{\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont
+Bell locality through 1,024 copies\par}
+{\large\color{muted}Independent Haar vectors and a finite certificate for joint measurements\par}
+\medskip
+
+Let $F$ exchange the two eight-dimensional systems of a pair. Consider
+\[
+             W=(23I-3F)/1448,\qquad \tr(FW)=-1/181 .
+\]
+The negative swap expectation certifies entanglement, since
+$\tr(F(A\otimes B))=\tr(AB)\ge0$ for density matrices $A,B$.
+
+\note{Finite theorem.}
+For $1\le n\le 1024$ take independent uniform complex unit vectors
+$q_1,\ldots,q_n$ in dimension eight and write
+$Q=\bigotimes_j P_{q_j}$ with $P_q=qq^\dagger$.
+For every finite POVM $(M_i)$ on Alice's entire space there are
+measurable functions $f_i(q_1,\ldots,q_n)$ satisfying
+\[
+ f_i\ge0,\qquad \sum_i f_i=1,\qquad
+ \E f_i Q=\tr_A[(M_i\otimes I) W^{\otimes n}].                       \tag{1}
+\]
+Tensor factors of a laboratory are grouped together. Alice may use a
+different row for each setting. Bob uses the Born probabilities for $Q$
+for every setting. This gives a local model of the entire table, with all
+outcomes retained, for arbitrary finite collective measurements on both
+sides. No assumption about distillation enters the proof.
+
+\note{How to read the result.}
+A Bell violation for this state on identical copies requires at least
+1,025 copies. The theorem gives no reason to expect a violation at
+that point. The finite phase prior in the accompanying Lean proof has
+a negative pooled example already at 76. The prior in (1) is different.
+
+\note{Verification.}
+This is a mathematical proof with an exact integer certificate. It uses
+the perpendicular-ray comparison underlying the repository's earlier
+725-step calculation. We derive the analytic estimates here, including
+a sharp absolute moment calculation, a two-coordinate bound for the
+change of the signed mean, and a mixed third-moment bound. Two choices
+of mesh and precision are provided in \texttt{checks/haar}. The 1,024-copy
+result is separate from the Lean audit.
+
+\Sec{1}{The score that needs to be bounded}
+Set
+\[
+ K(q)=(26I-27P_q)/181,\quad K_{[n]}=\bigotimes_j K(q_j),\quad
+ p_i=\tr(M_i K_{[n]}).
+\]
+The trace of $K$ is one. The Haar moments $\E P_q=I/8$ and
+$\E P_q^{\otimes2}=(I+F)/72$ give $\E K(q)\otimes P_q=W$.
+Consequently $p$ has all the moments in (1), but some entries can
+be negative.
+
+For each choice of Hermitian matrices $H_i$ let $h_i=\tr(H_iQ)$.
+It suffices that
+\[
+                      \E\sum_i p_i h_i\le\E\max_i h_i .              \tag{2}
+\]
+Indeed the set of moments of probability rows is convex and compact
+by weak-star compactness of the unit ball of $L^\infty$, applied to each
+coordinate. Positivity and the sum constraint are weak-star closed. The
+support function is the right side of (2), attained by choosing a
+maximizing label with ties broken by index. Finite-dimensional separation
+gives (1). A null set can be filled in arbitrarily.
+
+\note{The pair criterion.}
+For any two positive semidefinite $M,N$ and Hermitian $H$ write
+$X=\tr(MK_{[n]})$, $Y=\tr(NK_{[n]})$, $h=\tr(HQ)$. We prove
+\[
+       \E XY |h|\ \ge\ (1-2e_n)\E |XYh|,\qquad 0\le e_n<1/2.          \tag{3}
+\]
+Apply this to each ordered pair with $H=H_i-H_j$.
+For real numbers $p_i$ of sum one let $S(t)=\sum_{h_i\ge t}p_i$.
+Integrating between the smallest and largest scores gives
+\[
+ \frac12\sum_{i,j}p_i p_j |h_i-h_j|=\int S(1-S)
+ \le \int (1-S)=\max_i h_i-\sum_i p_i h_i .
+\]
+The inequality is $(1-S)^2\ge0$. Taking expectations proves (2).
+
+\note{A quantitative extra.}
+With $p_i^+=\max(p_i,0)$ let $c_i=p_i^+/\sum_jp_j^+$. The row in (1)
+can be chosen to satisfy $f_i\ge [(1-2e_n)/(1-e_n)]c_i$. This fraction
+is above $0.29$ throughout. Section 19 gives the short argument. Only
+(3) is needed in the main proof.
+
+\Sec{2}{A single-site comparison}
+Freeze all hidden rays except the last one. Each of $M,N,H$ contracts
+to a Hermitian matrix on that site. For the first two the frozen
+factors are signed. Their contractions can be indefinite.
+Write their expectations on a unit vector $u$ as
+$X(u)=x+\xi(u),\ Y(u)=y+\eta(u)$ with centered parts $\xi,\eta$.
+We can change the sign of either matrix in the absolute comparison
+below and rescale. Thus $0\le x,y\le 12/5$, with each centered variance
+one unless the corresponding mean is $12/5$, in which case the variance
+is at most one. The zero matrix case is immediate.
+
+Let $q$ be Haar. The absolute value of the contracted $H$ on $q$,
+divided by its mean, is $w(q)$. The zero case is again immediate.
+Use $\EE$ for expectation weighted by $w$. Set
+\[
+ \bet=1/7,\quad \gam=27/181,\quad L=\gam/\bet=189/181,\qquad
+ S_X=x-\gam\xi(q),\quad A_X=x-\bet\xi(q).
+\]
+Here $S_X$ is the contraction against $K(q)$, and $A_X$ averages $X(u)$
+on $u\perp q$. Draw $u,v$ independently uniform in $q^\perp$. Define
+\[
+ G=\EE S_X S_Y,\quad B=\EE|S_X S_Y|,\quad
+ R=\EE A_X A_Y,\quad A=\EE |X(u)Y(v)|.
+\]
+For an incoming error $e$ take $e'=(1+C)e+\fee$, $\fee=202/10^{13}$.
+The certificate gives a common $\kap=L-\delta>0$, $C>0$, and a cap $E$
+on $e$ for each stage. For $0\le e\le E$ it proves
+\[
+           (1-2e')B+|G-\kap R|\ \le\ \kap(1-2e)A .                  \tag{4}
+\]
+
+\note{Why it propagates.}
+Restore the positive normalizations and original signs, then average
+over the frozen rays. The unconditional average of $R$ is at least
+$1-2e$ times that of $A$ by (3) at the preceding length.
+To see this, integrate the earlier rays first with $q,u,v$ fixed.
+Compressing the actual $M,N$ on $u,v$ gives positive matrices, while
+compressing $H$ on $q$ gives a Hermitian test. This is exactly the
+shorter experiment. Bounded integrands allow the interchange.
+Now use $G\ge\kap R-|G-\kap R|$. This proves (3) at the next length.
+At length zero the two positive matrices are nonnegative scalars and
+$e_0=0$. The same multiplier must work for all frozen slices of a stage.
+
+\Sec{3}{Absolute moments of a Haar quadratic form}
+We give the extremal calculation used for both the weight and the
+ordinary negative means. In dimension $d=7,8$ let $X$ denote the
+expectation of a Hermitian matrix on a uniform complex unit vector.
+For mean $x\ge0$ and variance one its eigenvalues $\lambda_i$ satisfy
+\[
+  X=\sum_i \lambda_i T_i,\quad \sum_i\lambda_i=dx,\quad
+  \sum_i\lambda_i^2=d(x^2+d+1),
+\]
+where $T$ is uniform on the probability simplex (normalize independent
+exponentials). Write $\ell_d=\sqrt{(d+1)/(d-1)}$. For $x\ge\ell_d$
+a nonnegative spectrum is possible and $\E|X|\ge x$ suffices.
+Consider $0<x<\ell_d$. All spectra have both signs.
+
+\note{Stationarity.}
+Minimize $F(\lambda)=\E(X)_+$ on this compact sphere. Put
+$G_{ij}=\E T_iT_j\,\delta_0(X)$, where the delta denotes integration
+on the zero section with the coarea factor. This is the Hessian of
+$F$. Indeed one can differentiate first to obtain $\E T_i\one_{X>0}$,
+then use the section formula. In a neighborhood of this spectrum use
+one positive and one negative coordinate to solve the section equation
+at fixed sum of those coordinates. The resulting integral is continuous
+by bounded convergence, since the section meets the endpoints only on
+lower-dimensional boundaries. All $G_{ij}$ are strictly positive.
+
+Conditioning on $T_i+T_j$ and the remaining coordinates leaves a
+uniform split. Integration by parts on this segment yields
+\[
+       \partial_iF-\partial_jF=(\lambda_i-\lambda_j)G_{ij}
+                 \qquad(i\ne j).
+\]
+The endpoint terms vanish because $T_iT_j=0$ there. Thus for distinct
+eigenvalues $G_{ij}=g>0$, the coefficient of $\lambda_i$ in the
+Lagrange equations $\partial_iF=a+g\lambda_i$. The Hessian
+$G-gI$ is nonnegative on the tangent space.
+
+\note{Groups of equal eigenvalues.}
+On a group of size $k$ with value $\lambda$, the diagonal entry of
+$G$ is twice its off-diagonal entry $g_\lambda$, by the uniform split.
+For a singleton define $g_\lambda=G_{ii}/2$. As $G\lambda=0$,
+\[
+       (k+1)\lambda g_\lambda=(k\lambda-dx)g.                       \tag{5}
+\]
+This rules out zero eigenvalues. A repeated value has
+$g_\lambda\ge g$ by a difference of two coordinates in the tangent
+space. Hence every positive eigenvalue is simple and exceeds $dx$.
+
+\Sec{4}{The minimizing spectra}
+There is only one positive eigenvalue. Here is a way to see the force
+of the second-order test in Section 3. Use perturbations constant on
+each group, with group sums $h_\lambda$. On
+$\sum h_\lambda=\sum\lambda h_\lambda=0$, (5) gives
+\[
+       h^{\mathsf T}_{\rm full}(G-gI)h_{\rm full}
+            =-dx\,g\sum_\lambda \frac{h_\lambda^2}{k_\lambda\lambda}.
+\]
+If there were two or more positive values, the diagonal form in this
+sum would have at least two positive directions. Its restriction to the
+two constraints still has a positive direction. Indeed, in the inverse
+form the constraint vectors have Gram matrix
+$\left(\begin{smallmatrix}p_1&p_2\\p_2&p_3\end{smallmatrix}\right)$
+with $p_j=\sum_i\lambda_i^j$. It is indefinite since
+$p_3\le\lambda_{\max}p_2$ and $p_1\lambda_{\max}<p_2$.
+The two-dimensional span of the inverse images of the constraints
+therefore removes only one positive direction in an orthogonal
+decomposition for the form. This contradicts the tangent test.
+
+\note{The remaining values.}
+Write $t>0$ for the positive eigenvalue and $-r_i$ for the others.
+The region $X>0$ is a simplex at the $t$ vertex, of edge fractions
+$t/(t+r_i)$. Consequently
+\[
+               F=\frac{t^d}{d\prod_i(t+r_i)}.                      \tag{6}
+\]
+For two distinct $r_i,r_j$ the gradient equations give
+$g=F/[(t+r_i)(t+r_j)]$. There are at most two magnitudes.
+A repeated magnitude $s$ has $g_{-s}=F/(t+s)^2$, so in the two-value
+case only the smaller magnitude can repeat. Write $r>s$ with
+multiplicities $1,d-2$. The derivative at $t$ gives
+$d/t=2/(t+r)+(d-1)/(t+s)$, or $tx=rs$. Thus with
+$z=s/t$, $a=r/t$,
+\[
+ a=\frac{1-(d-2)z}{1+dz},\qquad 0<z<1/d,\qquad
+ x=taz,\quad \frac{\E |X|}t=\frac{1+dz}{d(1+z)^{d-1}}-az.           \tag{7}
+\]
+With one negative magnitude the spectrum is
+$t=x+(d-1)\ell_d$ and $-r_i=x-\ell_d$. These alternatives exhaust
+the minima. At $x=0$ take limits by continuity of the minimum after
+translating a fixed compact sphere.
+
+\Sec{5}{The constants and the negative tail}
+In dimension eight put $\ell=3/\sqrt7$. Write $n_X=\E\negp{X}$ and
+$r_X=\E\negp{X}^2$ for the ordinary moments. The preceding calculation
+gives the following lower bound for $n_X$ at variance one:
+\[
+ D_0(x)=\frac{(x+7\ell)^8}{8(8\ell)^7}-x,\quad
+ n_*(x)=
+ \begin{cases}
+ \min(D_0(x),(3/4-x)/2) &0\le x<1/4,\\
+ D_0(x)&1/4\le x<\ell,\\
+ 0&x\ge\ell.
+ \end{cases}                                                       \tag{8}
+\]
+In particular $n_*(0)=3/8$. In (7) the dimension-eight value of $x$
+is at most $1/4$ (strictly smaller), and $\E|X|\ge3/4$.
+The one-magnitude formula is (6). For arbitrary means and variances,
+including constant forms, we get
+\[
+         \E X^2\le c_d(\E |X|)^2,\qquad c_7=5/2,\quad c_8=2.155 .    \tag{9}
+\]
+For $x\ge\ell_d$ this follows by Jensen. Otherwise insert (6) or (7)
+and use $t^2[1+a^2+(d-2)z^2-d a^2 z^2]=d(d+1)$ in (7).
+These univariate inequalities are checked by \texttt{scalar.py}.
+For example, the first is the positivity of
+$(1+z)^2(1+48z^2)-576z^2(1-6z)^2$ on $[0,1/8]$.
+The checker converts coefficients on a unit interval to Bernstein form
+and bisects by midpoint averaging. A polynomial with nonnegative Bernstein
+coefficients is nonnegative there. The simple branch uses $x/\ell_d$
+as variable. All terminating decimals in this note are exact rationals.
+
+\note{Moments of the weight.}
+Use the constants
+\[
+ s=\sqrt{1.155},\quad w_2=\sqrt{2.155},\qquad D=11.06,\quad K=1+2s .
+\]
+Thus $\|w-1\|_2\le s$ and $\|w\|_2\le w_2$. Also $w\le D$.
+To see this, divide the underlying matrix by its largest absolute
+eigenvalue and choose sign so that eigenvalue is one. Average the other
+eigenvalues by convexity. With $T$ of density $7(1-t)^6$ the minimum of
+$\E |T-b(1-T)|$ over $b$ is $2^{1/8}-1$, by splitting at $b/(1+b)$
+or taking a weighted median. Its reciprocal is below $D$.
+
+\Sec{6}{Upper moments and concave roots}
+For a traceless form $\xi$ of variance one the matrix $B_0$ has
+$\tr B_0^2=72$ and $\norm{B_0}_{\rm op}\le\sqrt{63}=7\ell$.
+For $f$ with nonnegative third derivative, $\E f(\xi)$ is maximized at
+the spectrum $(7\ell,-\ell,\ldots,-\ell)$. Here is a direct proof.
+Perturb by a small positive multiple of the cube to make the derivative
+strict. For $F(\lambda)=\E f(\lambda\cdot T)$ the divided gradient
+differences are $\E T_i T_j f''$. For three distinct indices the
+difference of two such quantities with common $i$ equals
+$(\lambda_j-\lambda_k)\E T_i T_j T_k f'''$, by the same segment
+integration as in Section 3. A stationary spectrum thus has two
+values. The larger one cannot repeat, since the within-group gradient
+quotient there would exceed the multiplier for the cross-group pair,
+contradicting the second-order maximum test. Take limits. Smooth
+convolution allows this argument for $(u-a)_+^2$ and $(u-a)_+^4$.
+
+In particular $|\E\xi^3|\le1.361$ using either sign. Also
+\[
+ \E\xi^4=\frac{3(72)^2+6\tr B_0^4}{8\cdot9\cdot10\cdot11}<5 .
+\]
+Indeed at a maximum of $\sum\lambda_i^4$ the values solve a cubic
+$\lambda^3=b\lambda+c$. If all three roots occur then their sum is
+zero and $b$ is half their sum of squares, at most $72/2$.
+Now $\sum\lambda_i^4=72 b$. For two values substitution gives the
+largest result at multiplicities $1,7$. In particular
+$\EE\xi^2\le 1+2s=K$ by Cauchy--Schwarz.
+
+\note{Ratios of negative moments.}
+The bound $r_X/n_X\le11/6$ holds whenever $n_X>0$. For
+$N(t)=\E(-\xi-t)_+$, $N^{1/8}$ is concave on its positive interval.
+Indeed $N$ is proportional to the eight-dimensional volume over the
+seven-simplex with one extra coordinate between zero and $-\xi-t$.
+Apply Brunn--Minkowski. Thus $N$ is log-concave, so
+$2\int_0^\infty N(x+u)/N(x)\,du$ decreases in $x$.
+At zero use $n_*(0)$ and the rank-one bound
+$r_X\le(63/36)(7/8)^7$ at variance one. Scaling down also gives the
+ratio for variance at most one.
+At variance one a sharper bound, for $t<x$ and $n_*(t)>n_X$, is
+\[
+       r_X/n_X \le \frac{2(x-t)}{9[(n_*(t)/n_X)^{1/8}-1]} .          \tag{10}
+\]
+Integrate the eighth power of the extrapolated secant until it vanishes.
+
+\Sec{7}{Perpendicular averages}
+Let $\PP f(q)=\E_{u\perp q} f(u)$. It preserves the mean and is
+self-adjoint by symmetry of the joint law. On the subspace of polynomials
+in the entries of $P_q$ of degree at most $k$, orthogonal to degree
+at most $k-1$, its eigenvalue is
+$(-1)^k/\binom{k+6}{6}$. Indeed the polynomials
+$|\langle a,q\rangle|^{2k}$ span the degree filtration by polarization
+and $\tr P_q=1$. Their averages are
+$(\norm a^2-|\langle a,q\rangle|^2)^k/\binom{k+6}{6}$
+by the first-coordinate law in dimension seven. Subtract the top
+term and use self-adjointness. The polynomials are dense in $L^2$ on
+rays by Stone--Weierstrass.
+
+Thus centered functions contract by $1/7$ in $L^2$, and the part above
+degree one contracts by $1/28$. Write $f_1$ for the degree-one
+orthogonal projection and $f_c=f-\E f$. In particular
+\[
+ \begin{split}
+ \|\PP f_c\|_2^2&\le(\|f_c\|_2^2+15\|f_1\|_2^2)/784,\\
+ \|\sqrt w\,\PP f_c\|_2^2&\le(K+D/16)\|f_c\|_2^2/49 .
+ \end{split}                                                        \tag{11}
+\]
+In the second line use Section 6 on $f_1$, the uniform weight bound
+on the rest, and Cauchy--Schwarz on the two terms.
+
+\note{Two perpendicular steps with a weight.}
+Keep $u$ fixed, draw $q$ uniformly in $u^\perp$ with weight $w$ normalized
+there, then $v$ uniformly in $q^\perp$. The density of $v$ relative to
+ordinary Haar has variance at most $1/14$. Indeed for
+$t=|\langle u,v\rangle|^2$ the radial density ratio is $6/[7(1-t)]$,
+of second moment $36/35$. The unit direction of $v$ projected to
+$u^\perp$ is independent of $t$ and has density the seven-dimensional
+perpendicular average of the normalized weight. Its second moment
+is at most $1+(c_7-1)/6^2$ by (9) and the same polynomial proof.
+Their product is $1+1/14$. If the normalizer is zero the corresponding
+weighted integral is zero.
+
+Consequently for nonnegative $f,g$,
+\[
+ \EE(\PP f)(\PP g)\ge (\EE\PP f)(\E g-\sqrt{\Var(g)/14}) .             \tag{12}
+\]
+This follows by integrating first at fixed $u$, with $f(u)$ outside.
+
+\Sec{8}{Lower bounds on the weighted negative mean}
+Write $f=X_-$, $n=n_X$, $r=r_X$ and $n_w=\EE\PP f$.
+By (11),
+\[
+ n_w\ge n-s\min\left(\frac{\sqrt{r-n^2}}7,
+              \sqrt{\frac{r-n^2+15\|f_1\|_2^2}{784}}\right).
+\]
+One may always use $\|f_1\|_2^2\le r-n^2$. For $n>0$ an alternative is
+\[
+ \|f_1\|_2^2\le63n^2(1-8z/9)^2,\qquad
+            z=\min\{1,(16n^2/(9r))^{1/7}\}.
+\]
+Indeed against any centered variance-one ray form $Z$ use
+$\E f Z\le a n+\sqrt{r\E (Z-a)_+^2}$ at $a=7\ell-8\ell z$.
+The upper moment from Section 6 is $(8\ell z)^2 z^7/36$.
+Taking the supremum proves the claim. In the code the elementary
+variance bound is sometimes used on its own.
+
+\note{A bound that stays positive.}
+For all $n$ we also have
+\[
+                     n_w\ \ge\ .21\, n(n/56)^{1/6}.                 \tag{13}
+\]
+Write $w(q)=|q^\dagger H q|$, $\E w=1$, and
+$m(u)=\PP w(u)$. Set $\Pi=I-P_u$, $L_0=\|H\|_{\rm op}$.
+By (9) on $u^\perp$,
+$\|\Pi H\Pi\|_{\rm op}\le\sqrt{56c_7}\,m(u)\le12m(u)$.
+Also $8\le 7m(u)+L_0$. In fact the remainder $H-\Pi H\Pi$ has block
+form $\left(\begin{smallmatrix}a&b^\dagger\\ b&0\end{smallmatrix}\right)$.
+Its mean absolute value on an unnormalized standard complex Gaussian
+is $(a^2+2\|b\|^2)/\sqrt{a^2+4\|b\|^2}\le\|Hu\|$, interpreted as zero
+in the zero case. Diagonalize the block and integrate two independent
+exponentials. Gaussian radial means are the corresponding dimensions.
+
+Let $s_0$ be the squared projection of $u$ outside the first two
+eigenvectors in absolute order. The compression norm is at least
+$L_0 s_0/2$. It dominates the third absolute eigenvalue by the rank-two
+remainder. A unit vector in $u^\perp$ made from the first eigenvector
+and the outside projection of $u$ has squared first coordinate at least
+$s_0$, giving the other half of the comparison by the triangle inequality.
+Thus $m(u)\ge 8s_0/31$. Since $\Pr(s_0\le t)\le7t^6$ and $f\le8$,
+integrating $(n-56t^6)_+$ gives (13) by self-adjointness.
+
+\Sec{9}{Two estimates on absolute products}
+Use $a_X=\E |X|$ and $\sigma_X=\sqrt{\Var|X|}$, with the same notation
+for $Y$. The following is the first test in the checker:
+\[
+ A\ge a_Xa_Y\left[1-\frac{s}7(r_1+r_2)
+     -\frac{K+D/16}{196}(r_1-r_2)^2\right],
+ \quad r_1=\sigma_X/a_X,\quad r_2=\sigma_Y/a_Y.                      \tag{14}
+\]
+For the proof set $f=|X|/a_X-1$, $g=|Y|/a_Y-1$ and $z=\|f+g\|_2$.
+The linear term is at least $-sz/7$. The product term is at least
+$-\EE(\PP(f-g))^2/4$, bounded below by
+$-(K+D/16)(2r_1^2+2r_2^2-z^2)/196$ by (11). The resulting expression
+decreases up to $z=r_1+r_2$ in the ranges used. The derivative check
+is included in every box, and also implies monotonicity in each ratio
+at the endpoint.
+
+For an upper bound use
+\[
+ B\le B_XB_Y,\qquad B_X=\sqrt{x^2+2\gam s x+\gam^2 K} .
+\]
+A lower bound is $B\ge G\ge xy-\gam s(x+y)-\gam^2 K$.
+For $x,y>0$ put
+\[
+ U=\xi/x,\quad V=\eta/y,\quad Z=(U+V)/2,\quad Z'=(U-V)/2,\quad
+ T=\tfrac12(1/x^2+1/y^2),\qquad m=\EE Z .
+\]
+Then $|m|\le s\sqrt T$, $\E Z^2\ge m^2/s^2$ and
+\[
+                 \EE UV\ge(1+K/s^2)m^2-KT.                         \tag{15}
+\]
+Indeed $\EE Z^2\ge m^2$ while $\EE (Z')^2\le K(T-\E Z^2)$.
+In particular if $\gam(1+K/s^2)s\sqrt T\le1$, minimizing the resulting
+quadratic at the right endpoint gives
+$G\ge xy(1-\gam s\sqrt T)^2$.
+
+\note{Normalizations for interval bounds.}
+The variances of $X_+$ and $|X|$ are at most one by the Lipschitz
+property, using two independent copies to express variance.
+They are also at most $1+x^2-(x+n_X)^2$ and
+$1+x^2-(x+2n_X)^2$, respectively. All mean lower bounds use (8).
+The special endpoint $12/5$ uses only upper bounds on the variance.
+
+\Sec{10}{How much negative mass is introduced}
+Let $U_X=(S_X)_-$, $u_i=\E U_X^i$, $u=\EE U_X$ and
+$v_X=\E X_+-\sqrt{\Var(X_+)/14}$.
+With $t=(7\ell\gam-x)_+$, $f=(t/(8\ell\gam))^7$ we have
+\[
+ u_2\le t^2 f/36,\qquad u_4\le t^4 f/330,\qquad
+ u_1\le (2/36)(9/8)^9\,t f.
+\]
+The first two follow from Section 6 by integrating the rank-one tail.
+For the last use $a_+\le (a+t/8)_+^2/(4t/8)$ when $t>0$.
+If $x\ge7\gam$ the sharper bound $u_1\le t f/8$ holds.
+Indeed two eigenvalues of the centered unit-variance form cannot exceed
+seven, since the sum of squares is 72. At a positive maximum of $u_1$
+there is exactly one positive eigenvalue of $\gam\xi-x$. No eigenvalue
+can be zero by (5), which uses only stationarity and a nonzero trace.
+The two-distinct-magnitudes alternative in (7) is impossible because
+the mean is negative. So (6) applies with the rank-one spectrum.
+The cap case has $t=0$.
+
+Consequently the checker upper bounds $u$ by the minimum of
+$Du_1,u_1+s\sqrt{u_2},w_2\sqrt{u_2}$. It uses
+\[
+  c_X=\gam\min\{7\ell u,\sqrt{K\min(Du_2,u_2+s\sqrt{u_4})}\}
+                       \ \ge\ \gam\EE U_X|\eta| .                   \tag{16}
+\]
+Throughout, a symbol on the bounding side can use a certified upper
+bound for its required moments.
+
+\note{The ordered masses.}
+Write
+\[
+ N=(B-G)/2,\quad N_0=(A-R)/2,\quad
+ f_X=\PP(X_-),\qquad p_Y=\PP(Y_+).
+\]
+Then $N_0=\EE(f_Xp_Y+f_Yp_X)$, while $N$ is the sum of the two terms
+$\EE U_X(S_Y)_+$ and its reverse. The first lower bound for the
+ordered difference at multiplier $L$ is
+\[
+ L\EE f_X p_Y-\EE U_X(S_Y)_+
+                 \ge L n_w v_Y -u y-c_X .                          \tag{17}
+\]
+This uses (12) with nonnegative functions, and (16).
+If $u=0$ the ordered difference is already nonnegative.
+
+\Sec{11}{A comparison for smaller means}
+Here is the other lower bound for the left side of (17). Set
+\[
+ d_X=f_X-U_X/L,\quad a=\E d_X=n_X-u_1/L,\qquad
+ b_Y=\E Y_+=y+n_Y,\qquad
+ z_Y=\frac{(s+w_2)\sqrt{\Var(Y_+)}}{14 b_Y}.
+\]
+Pointwise $d_X\ge -b_0$ with $b_0=(L-1)x/L$ because
+$f_X\ge (A_X)_-$ and $S_X=L A_X-(L-1)x$.
+Also $(S_Y)_+\le p_Y+(\gam-\bet)|\eta|$. Hence the desired
+difference is at least $L\EE d_X p_Y-(L-1)c_X/L$.
+We claim
+\[
+ \EE d_Xp_Y\ \ge\
+ b_Y\left[n_X(1-z_Y)-u_1/L-b_0 z_Y-
+                 \frac{s+w_2}{2}\sqrt{\frac{r_X-n_X^2}{49}+
+                                            \frac{16u_2}{15L^2}}\right]. \tag{18}
+\]
+In fact for $d\ge-b_0,p\ge0$ of means $a,b$ with $b\ge0$,
+\[
+ dp\ge ab-b(a-d)_+-a(b-p)_+-b_0(p-b)_+ .
+\]
+This follows by splitting at $d=a,p=b$. In applying it one may replace
+the coefficient $a$ in the subtracted term by the larger $n_X$.
+For a centered variable $Z$, $\EE Z_+\le(s+w_2)\|Z\|_2/2$ by
+$2Z_+=Z+|Z|$. Use (11) on $p_Y$.
+
+It remains to bound $\Var(d_X)$. The degree-one components of
+$X_-$ and $U_X$ have nonpositive inner product. Diagonalize the matrix
+of $X$. The projections are represented by centered diagonal matrices,
+with coefficients proportional to the centered $\E T_i X_-$ and
+$\E T_i U_X$. By swapping two simplex coordinates the former decrease
+with the eigenvalue, the latter increase. Their centered dot product
+is nonpositive. The multiplier $-1/7$ in $\PP$ reverses this sign.
+
+Set $b=\|(X_-)_c-(X_-)_1\|_2$, $v=r_X-n_X^2$ and
+$c=\sqrt{u_2}/L$. Orthogonality and the signs give
+\[
+ \Var(d_X)\le(v-b^2)/49+b^2/784+2bc/28+c^2
+              \le v/49+16c^2/15
+\]
+by completing a square. This proves (18).
+
+\Sec{12}{Two diagonal coordinates control the drift}
+For the positive drift of $G-\kap R$ we need an upper bound on
+$\EE(-U+j U^2)$ for $U=\xi/x$, $x>0$, $0\le j\le j_0=.165$.
+Write $U=8q^\dagger B_0 q-1$ where $\tr B_0=1$ and
+$r=\tr (B_0)_-$. The negative part of a Hermitian matrix is taken
+spectrally. We first record the uniform lower bound
+\[
+                \EE Z^2\ge c\,\E Z^2,\qquad c=17/40                \tag{19}
+\]
+for every centered ray form $Z$.
+
+In an eigenbasis of the weight matrix, $w=|\sum h_i T_i|$.
+Two small triangle checks on the next page give
+$8\EE T_i\ge.681$ and $72\EE T_i T_j\ge1/2$ for $i\ne j$.
+Phase averaging proves (19) on off-diagonal forms and eliminates their
+cross terms with diagonal forms. For $Z=\sum a_i T_i$ with
+$\sum a_i=0$, use independent standard exponentials $s_i$, and put
+$Z_g=\sum a_i s_i,\ W_g=|\sum h_i s_i|$. Twice integrating by parts
+gives
+\[
+ \E W_g Z_g^2\ge 2\sum_i a_i^2\E W_g s_i-\sum_i a_i^2\E W_g .
+\]
+Indeed $\E Z_g f=\E\sum_i a_i s_i\partial_i f$. Apply it first
+to $Z_g W_g$, then to $\sum_i a_i s_i\partial_i W_g$.
+The Hessian term is nonnegative by convexity, justified by smooth
+convex approximation. The remaining derivative term is
+$\sum a_i^2\E (s_i-1)W_g$. Removing the independent gamma radius
+gives a lower ratio $(2\cdot9\cdot.681-8)/10>17/40$.
+
+\note{Using the variance.}
+Thus $\EE(-U+j_0 U^2)-c j_0 \E U^2$ is convex on trace-one matrices.
+A spectral decomposition of the positive and negative parts expresses
+$B_0$ as a mixture of
+$(1+r)P_a-rP_b$ with $a\perp b$.
+The variance for these pairs is $V(r)=(7+16r+16r^2)/9$. It follows
+that one may use the worst pair bound, subtract $c j_0 V(r)$, and add
+$c j_0/x^2$. The correction uses $\E U^2\le1/x^2$ and is important
+when the actual spectrum is spread out. Replacing $j$ by $j_0$ in
+the original upper bound is valid because $U^2\ge0$.
+
+\Sec{13}{The two-coordinate certificate}
+For a spectral pair as in Section 12, fix the eigenbasis of the weight
+and write $B_0=(1+r)P_a-rP_b$. For $i<j$ give the edge $\{i,j\}$
+weight $|a_i b_j-b_i a_j|^2$. These weights sum to one.
+They admit a random orientation with tail probabilities $|a_i|^2$
+and head probabilities $|b_i|^2$. Indeed the incident mass at $i$
+is their sum. For every set $S$ the internal mass is
+$\|a_S\|^2\|b_S\|^2-|a_S^\dagger b_S|^2\le\|a_S\|^2$, which is precisely
+the fractional allocation condition by max-flow, from edges to their
+endpoints.
+
+Replace $B_0$ at the oriented edge $(i,j)$ by the diagonal matrix
+with entries $1+r,-r$ there. Its expected diagonal is the original
+diagonal. The off-diagonal covariances of the random entries are
+$-|B_{0,ij}|^2$, by the two-by-two determinant formula. The variance
+of their dot product with $T$ is therefore
+$\sum_{i<j}|B_{0,ij}|^2(T_i-T_j)^2$.
+For the original matrix the variance over phases is
+$2\sum_{i<j}|B_{0,ij}|^2 T_iT_j$. The replacement increases the
+weighted mean square. Indeed conditioning on $T_i+T_j$ leaves a uniform
+split, and $(T_i-T_j)^2-2T_iT_j$ has mean zero and increases with
+distance from the midpoint. The even part of the weight about the
+midpoint also increases by convexity. The linear term is unchanged.
+
+\note{Triangle checks.}
+Thus take $U=8[(1+r)t-ru]-1$ where $(t,u)=(T_i,T_j)$ has density
+$42(1-t-u)^5$. Condition on the proportions of the other coordinates.
+The weight is now the absolute value of any affine form on this triangle.
+The file \texttt{triangle.py} checks that
+$\E w(\theta+U-j_0U^2)\ge0$ for each listed $(r,\theta)$, as well
+as the two bounds used in (19). The inequalities are homogeneous in
+the weight. To integrate, single out the vertex of exceptional sign,
+using coordinates $(a,b)$ from it. Up to scale the weight is
+$|st-ta-sb|$ with $0\le s,t\le1$. Integrate the negative of the
+inside on the full triangle, adding twice the inside on the triangle
+of intercepts $s,t$. Nonnegative affine forms are generated by
+barycentric coordinates, included as limits. Using
+$\int a^i b^j=i!j!/(i+j+2)!$ gives a polynomial in $s,t$ checked
+by bivariate Bernstein subdivision for all three vertex choices.
+
+\Sec{14}{Inferring a cost from the negative mean}
+For the table of Section 13 use the columns $1000r$ and $10000\theta$.
+The following are all the vertices.
+\begin{center}
+\begin{tabular}{rr@{\qquad}rr@{\qquad}rr@{\qquad}rr}
+\toprule
+$r$ & $\theta$ &$r$ & $\theta$ &$r$ & $\theta$ &$r$ & $\theta$\\
+\midrule
+0&4238&150&5576&300&7666&500&11156\\
+25&4402&175&5880&325&8065&600&13118\\
+50&4589&200&6204&350&8477&700&15208\\
+75&4799&225&6547&375&8899&800&17419\\
+100&5034&250&6905&400&9332&1000&22205\\
+125&5294&275&7279&450&10226&1200&27472\\
+\bottomrule
+\end{tabular}
+\end{center}
+Interpolate $\theta-c j_0 V(r)$ linearly. This bounds the corresponding
+corrected expression by convexity in $r$ from (19). The interpolated
+values increase. The upper bound $\theta_X$ on $\EE(-U+j U^2)$ is this
+interpolant plus $c j_0/x^2$. We may always use
+$s/x+j_0 K/x^2$ instead, including beyond the last vertex.
+
+\note{Locating the spectral mass.}
+For $x>0$ the ratio $n_X/x$ is the expected negative part of
+$8q^\dagger B_0 q$. For $r>0$ and $a$ negative eigenvalues, average the
+spectrum within the negative group and within its complement. By
+convexity and invariance this only decreases the expected negative part.
+The sum $t$ of the coordinates $T_i$ on the complement has the
+$\operatorname{Beta}(8-a,a)$ law. With $b=8-a$, the lower bound is
+\[
+ \E\left[8r(1-t)/a-8(1+r)t/b\right]_+
+     = r I_z(b,a+1)-(1+r) I_z(b+1,a),
+ \qquad z=\frac{b r}{a+8r}.                                         \tag{20}
+\]
+Here $I_z$ denotes the beta distribution function. Each bound increases
+in $r$, since the expression inside the hinge has positive slope
+where it is positive. Minimize over $1\le a\le7$. The bound is zero at
+$r=0$. Integer beta distribution functions are binomial tails by
+differentiation and the value at zero.
+
+For each cell of negative means, use the first subdivision point whose
+lower bound (20) exceeds the upper endpoint of $n_X/x$. Its cost is
+safe by monotonicity. The program tests this jointly with the bounds
+on $n_w$ in Section 8, so that a higher cost can be offset by more
+negative mass in the perpendicular experiment.
+
+\Sec{15}{Reducing the comparison to finite tests}
+Put $k=\kap-1$, $d=\delta\bet$, $d_2=(L-1)\bet\gam+\delta\bet^2$.
+Write $t=\kap N_0-N$ and
+\[
+ D_* = G-\kap R = -kxy-d\,\EE(y\xi+x\eta)+d_2\EE\xi\eta .
+\]
+The first test uses (14) directly. If
+$(1-2E)(\kap A-B)\ge |D_*|$ then (4) holds.
+Bound the last two terms in $D_*$ in absolute value by
+$d s(x+y)+d_2 K$. Otherwise substitute $G=B-2N,R=A-2N_0$ in (4).
+The equivalent pair of inequalities is
+\[
+ (1-2e)t+(\fee+Ce)B\ \ge\ \max\{(1-e)D_*,-eD_*\}.                  \tag{21}
+\]
+Both inequalities are affine in $e$, so check $0,E$.
+
+\note{Lower bounds on $t$.}
+Put $\bar N=u_X y+c_X+u_Y x+c_Y$, with $u_X=\EE U_X$.
+Sum the better of (17) and the estimate from (18) in each order to
+get $a_0\le L N_0-N$. The latter estimate includes the factor $L$
+and subtraction of $(L-1)c_X/L$. As $N\le\bar N$,
+\[
+ t\ge a_0-(\delta/L)\max(0,a_0+\bar N),\qquad
+ t\ge\kap(n_{w,X}v_Y+n_{w,Y}v_X)-\bar N .
+\]
+When at least one ordinary negative mean exceeds a threshold, use (13)
+at the threshold for that one as well and take the worse order.
+When $x,y\ge1.12$ try a split at $10^{-7}$. If both means $n_X,n_Y$
+are at most this, (20) gives negative spectral mass at most $.04$
+for both trace-one matrices. Thus
+$(S_Y)_+\le y(1+\gam(1+8\cdot.04))\le1.2y$ and similarly for $X$,
+so $t\ge-1.2(u_X y+u_Y x)$.
+
+\note{Positive drift.}
+For the first term on the right of (21) one may bound $D_*$ directly.
+A second test when $D_*>0$, $x,y\ge.8$ and $j=d_2/(2d)\le j_0$
+uses $2UV\le U^2+V^2$. It gives
+$D_*\le xy[-k+d(\theta_X+\theta_Y)]$. A sufficient condition is then
+\[
+ (1-2E)\kap(n_{w,X}v_Y+n_{w,Y}v_X)-\bar N+
+                        xy[k-d(\theta_X+\theta_Y)]\ge0 .
+\]
+If $D_*\le0$ the second term on the right in (21) already dominates.
+
+\Sec{16}{Negative drift and a third moment}
+For the second term on the right of (21) bound $CB+D_*$ below by
+$CB-|D_*|$ or by the following, with $v_1=C\gam+d$,
+$v_2=C\gam^2+d_2$, $J=v_2/v_1$:
+\[
+ (1+C)G-\kap R=xy(C-k-v_1\EE F_0),\qquad F_0=U+V-JUV .               \tag{22}
+\]
+The first estimate of (22) uses (15), minimizing a quadratic in
+$m\le s\sqrt T$. A further estimate at $e=E$ splits on whether one
+ordinary negative mean exceeds the stage threshold $a>0$. If so,
+strengthen $t$ as above. Otherwise find $x_0\ge1$ with $n_*(x_0)>a$.
+By (8) and monotonicity $x,y\ge x_0$. Use (20) to find an upper bound
+$r$ for each normalized negative spectral mass from $a/x_0$.
+This bound also holds by convexity for the average matrix
+$H=(I+M)/8$ with $Z=q^\dagger Mq$ as in Section 9.
+
+Write
+\[
+ v=\E Z^2,\quad T'=(\E U^2+\E V^2)/2,\quad T_0=x_0^{-2},\qquad
+ v\le T'\le T_0,\quad h=\E UV=2v-T' .
+\]
+We have $\tr H^2=(1+9v)/8$. Hence the positive eigenvalues have
+sum at most $p=1+r$ and sum of squares at least
+$b=\max(0,(1+9v)/8-r^2)$. The largest is at least $z=b/p$.
+If $2b>p^2$ improve this to $(p+\sqrt{2b-p^2})/2$, since a largest
+value $\lambda$ has $b\le\lambda^2+(p-\lambda)^2$ and $\lambda>p/2$.
+Cauchy--Schwarz and cubing the largest value give
+$\tr H^3\ge\max(z^3,b^2/p)-r^3$. Thus
+\[
+ \E Z^3=\frac{\tr M^3}{360}\ge m_3=
+ \max\left\{-1.361 v^{3/2},
+ \frac{64[\max(z^3,b^2/p)-r^3]-1-27v}{45}\right\}.
+\]
+Consequently
+\[
+ \E ZUV\ \ge\ l_3=\max\left\{
+ \frac{4m_3-1.361 T_0^{3/2}}{3},
+                    m_3-1.588\sqrt v(T_0-v)\right\}.                \tag{23}
+\]
+For the first bound expand $4Z^3-(U^3+V^3)/2=3ZUV$ and use
+Section 6. For the second use $ZUV=Z^3-Z(Z')^2$. With
+$Z'=q^\dagger M'q$, $\E Z(Z')^2=\tr(M(M')^2)/360$,
+$\|M\|_{\rm op}\le\sqrt{63v}$ and $\tr(M')^2=72(T'-v)$.
+
+\Sec{17}{Closing the mixed-moment bound}
+Let $A_1,B_1$ be the centered matrices representing $U,V$. The complex
+sphere fourth moment gives the identity below, writing $A,B$ for these
+two matrices just in this calculation:
+\[
+ \E U^2V^2=
+ \frac{\tr A^2\tr B^2+2(\tr AB)^2+4\tr(A^2B^2)+2\tr(ABAB)}{7920}.
+\]
+All sphere moment identities used here follow by expanding
+$\E P_q^{\otimes k}=\sum_{\sigma\in S_k}P_\sigma/[8\cdots(7+k)]$
+with $P_\sigma$ the permutation operator. This formula follows by phase
+averaging and the simplex monomial integrals. Use
+$\tr(ABAB)\le\tr(A^2B^2)$ by Cauchy--Schwarz and
+\[
+           2\tr(A^2B^2)\le\tr A^2\tr B^2+(\tr AB)^2 .
+\]
+For the latter, diagonalize $A$ with entries $a_i$. On the diagonal
+$b_i=B_{ii}$ the difference is
+$\sum_{i<j}(a_i b_j+a_j b_i)^2$. The coefficients of $|B_{ij}|^2$
+for $i<j$ are $2(\tr A^2-a_i^2-a_j^2)\ge0$.
+
+Also $\E U^2V^2\le5T'^2$ by Section 6. As $\E F_0=-Jh$,
+Cauchy--Schwarz and (23) now give
+\[
+ \begin{split}
+ \EE F_0 &\le -Jh+s\sqrt{4v-4Jl_3+J^2 W_0},\\
+ W_0&=\min\left(5T'^2-h^2,\ \frac{288T'^2+250h^2}{110}\right).
+ \end{split}                                                       \tag{24}
+\]
+At fixed $v$ both arguments of this minimum increase with $T'\ge v$,
+using $h=2v-T'$. The linear term $-Jh$ increases as well. Replace $T'$
+by $T_0$. The remaining interval $0\le v\le T_0$ is subdivided using
+outward bounds in \texttt{moments.py}. This completes the analytic
+estimates for the negative drift in (21).
+
+\note{Choice of test.}
+Each box must pass the direct comparison or both sides of (21).
+If split into cases, every case must pass. Different boxes can use
+different estimates. The parameters $\kap,C,\fee$ are
+common to all of them within a stage.
+
+\Sec{18}{Replaying the certificate}
+Run from the root, using ordinary Python 3 with assertions enabled.
+\begin{verbatim}
+python3 -B checks/haar/verify.py
+python3 -B checks/haar/verify.py --audit
+\end{verbatim}
+The first uses units $10^{-23}$, the second $10^{-28}$. Both use only
+integers and rational arithmetic to decide acceptance. The error
+recurrence uses fractions throughout. Square roots use integer square
+root with outward rounding. Higher roots include a check between
+successive powers. In \texttt{bounds.py}, \texttt{lo}, \texttt{mul},
+\texttt{sq} round down, \texttt{hi}, \texttt{up}, \texttt{cup},
+\texttt{sqh} round up. A signed product uses the endpoint appropriate
+to its sign.
+
+\note{Covering all means.}
+Cover $0\le x\le y\le2.4$ using intervals of length $.01$ up to $1.2$,
+then $.05$. Bisect both coordinates on inconclusive boxes. Symmetry
+permits dropping the lower triangle. The audit uses $.008$ and $.04$.
+The floor on $n_X$ in (8) decreases with $x$ on each branch. At
+$1/4$ the first argument of the minimum is the smaller one.
+The last interval includes all larger original means by rescaling,
+and omits (10).
+
+For every mean interval, \texttt{cells} covers $n_X$ from its lower
+bound through $1/2$. Indeed $n_X\le(\sqrt{1+x^2}-x)/2$.
+Cauchy--Schwarz applied to
+$\operatorname{Cov}(X,X_-)=-r_X-xn_X$ implies
+\[
+ 1-4n_X(n_X+x)\ge0,\qquad
+ r_X\le\frac{1-2xn_X+\sqrt{1-4n_X(n_X+x)}}2 .
+\]
+Use this with Section 6, trying secants from $0,.3,.4,\ldots,1.1$
+whenever the negative mean at the pivot must be larger. For each
+cell bound $n_w$, (18), and the cost from Section 14. Two minima of
+affine functions reuse the same bounds for multiple choices of $Y$.
+The audit checks every such minimum against the full list. The
+interpolation uses 12 subdivisions per segment, 15 for the audit.
+Equation (24) uses 1,200 or 2,000 intervals respectively.
+
+\note{Reproducibility.}
+The file \texttt{verify.py} implements (21) and the stage transitions.
+It checks every final box for strictly positive lower slack. The
+reported minimum mixes sufficient tests with different normalizations.
+It verifies the sign. Optimality remains open.
+
+\Sec{19}{The stages and the resulting response}
+These are the input rows and cumulative last lengths. A row $(a,b,c,d)$
+uses $\delta=(4420-a)10^{-5}$, $C=b\,10^{-5}$,
+$E=c\,10^{-9}$, threshold $d\,10^{-9}$ in Section 16 (zero omits it).
+Starting at zero, use $e'=(1+C)e+202\,10^{-13}$ while $e\le E$.
+\begin{center}
+\small
+\begin{tabular}{rrrrr@{\hspace{1.5em}}rrrrr}
+\toprule
+$a$&$b$&$c$&$d$&$n$&$a$&$b$&$c$&$d$&$n$\\
+\midrule
+650&1838&1000&350&375&655&2110&20000000&0&894\\
+650&1855&10000&2600&500&670&2160&50000000&0&937\\
+650&1865&30000&7700&559&680&2200&100000000&0&969\\
+650&1880&100000&21000&624&720&2290&150000000&0&987\\
+650&1900&300000&45000&682&745&2380&200000000&0&999\\
+650&1930&1000000&140000&745&780&2510&250000000&0&1008\\
+650&1960&2000000&280000&781&830&2740&300000000&0&1015\\
+650&2010&5000000&600000&827&890&3200&350000000&0&1020\\
+650&2070&10000000&0&861&895&3800&400000000&0&1024\\
+\bottomrule
+\end{tabular}
+\end{center}
+In both runs $.41452<e_{1024}<.41453$. The common comparison
+in Section 2 gives (3) through this length. Section 1 then proves (1).
+
+\note{Retaining the clipped probabilities.}
+Write $\pi=\E\sum p_i h_i$, $m=\E\max h_i$, $b=\E\sum c_i h_i$,
+$S=\E\sum p_i p_j |h_i-h_j|$ and $T=\E\sum |p_i p_j| |h_i-h_j|$,
+with sums over all displayed indices. Pointwise, with $Z=\sum p_i^+\ge1$,
+\[
+ 2Z\sum_i(p_i-c_i)h_i=\sum_{ij}(p_i p_j^+-p_i^+p_j)(h_i-h_j).
+\]
+The absolute coefficient on the right is $(|p_i p_j|-p_i p_j)/2$.
+Thus $\pi-b\le(T-S)/4\le e_n T/2$.
+Also $m-\pi\ge S/2\ge(1-2e_n)T/2$.
+It follows that $\pi\le\alpha b+(1-\alpha)m$ with
+$\alpha=(1-2e_n)/(1-e_n)>.29$. Separation as in Section 1 now applies
+to rows $\alpha c+(1-\alpha)f$ with $f$ stochastic, proving the extra
+assertion. The proof gives a finite range only. It requires neither a
+local model nor a Bell violation at larger lengths.
+\end{document}
