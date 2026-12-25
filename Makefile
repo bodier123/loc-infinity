@@ -18,6 +18,7 @@ replay: build
 	lake env lean --run checks/Replay.lean
 
 test:
+	$(PYTHON) scripts/check_alignment.py
 	$(PYTHON) scripts/check_angular.py
 	$(PYTHON) scripts/check_wheel.py
 	$(PYTHON) scripts/check_pooling.py

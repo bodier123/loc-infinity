@@ -191,3 +191,14 @@ example : ∃ N : ℕ, ∀ n ≥ N, ∃ (M : POVM n Bool) (r : ListFn (Six.Block
     r ∈ tests (Six.finiteFrame n) Bool ∧
     (Six.prior n).E (signedTotal (signed (Six.finiteFrame n) M) r) < 0 :=
   FiniteObstruction.six_eventual
+
+-- Alignment is conditional on block comparisons. The endpoint uses finite h.
+example {M G : ℝ} (step : ∀ h : ℝ, 0 < h → h < 1 →
+    0 ≤ (1-Werner.Alignment.coeffZC h)*M + Werner.Alignment.coeffZC h*G) : 0 ≤ G :=
+  Werner.Alignment.endpointZC step
+
+example {ι : Type} [DecidableEq ι] {b : Finset ι → ℝ}
+    (hb : Werner.Alignment.Tests b) (s : Finset ι) (m : ℕ) (hm : 1 ≤ m)
+    (hn : s.card ≤ 50*m) :
+    (∑ t ∈ s.powerset with m ≤ t.card, |Werner.Alignment.term b t|) ≤ b ∅/2 :=
+  Werner.Alignment.half_gap hb s m hm hn

@@ -30,6 +30,6 @@ Use Lean 4.20.0 and the revision in [lake-manifest.json](lake-manifest.json). Ru
 | `make replay` | Kernel replay over direct external imports, with excluded unsafe and partial declarations counted |
 | `make meshes` | Both partitions of the 721, 725 and 1,026 calculations |
 | `make full` | `check`, `meshes` and remaining legacy and numerical checks including NumPy and SciPy controls |
-| `make paper` | All five notes using pdfLaTeX or Tectonic, with reference checks |
+| `make paper` | All six notes using pdfLaTeX or Tectonic, with reference checks |
 
 CI runs `make check`, `make replay` and `make meshes`. Run `make full` and `make paper` locally for the complete review. Passing the two meshes checks the same analytic reduction twice. The human proof obligations are described in [AUDIT.md](AUDIT.md).

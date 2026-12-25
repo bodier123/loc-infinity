@@ -17,6 +17,8 @@ Each laboratory can use any finite collection of joint POVMs on all its copies. 
 
 Bob's measurements are unrestricted in each row. **Lean** denotes a kernel-checked statement including its displayed hypotheses. **Paper** denotes a mathematical proof outside the kernel, sometimes with exact finite computations. **Open** means unresolved here. Numerical controls are diagnostics only.
 
+[Alignment](paper/Alignment.tex) bounds how much of a Bell gap can come from high orders. The [Lean proof](Werner/Alignment.lean) starts from two block inequalities. The [audit](AUDIT.md#alignment) separates those inputs from the result about low orders.
+
 ## What failed
 
 The old route used a fixed hidden-variable law and signed responses $p_i$. It asked for the full ordered sum $\mathbb E\sum_{i,j}p_i p_j|r_i-r_j|$ to be nonnegative for every Alice POVM and every list of Bob matrix scores. This would imply locality. **Its premise is false.**
@@ -36,7 +38,7 @@ lake exe cache get   # optional if building mathlib from source
 make check           # Lean, theorem types, axiom audit, arithmetic and paper references
 make replay          # second kernel pass over safe project declarations
 make full            # includes both certificate meshes and numerical controls, needs NumPy and SciPy
-make paper           # five notes in build/ using pdfLaTeX or Tectonic
+make paper           # six notes in build/ using pdfLaTeX or Tectonic
 ```
 
 [Working on a proof](CONTRIBUTING.md) · [Type checks](Audit.lean) · [Continuous integration](.github/workflows/check.yml)
