@@ -50,22 +50,19 @@ theorem rate_good {p q : ℝ} (hq : 0 ≤ q) (hp : p ≤ 1) (h : q < p) :
   unfold rate
   constructor <;> nlinarith [sq_pos_of_pos (sub_pos.mpr h)]
 
-/-- Keep the suffix test if the product of the odds exceeds one. The
-envelope estimate is for an arbitrary joint response using the full word. -/
-theorem amplify (e : G.T 1) (he : G.H e < G.P e)
+/-- Generalized in the merge. Both error estimates work with any common
+rate and any positive ordered pair satisfying the two one-step bounds. -/
+theorem amplifyOdds (e : G.T 1) {a b r : ℝ}
+    (ha : 0 < a) (hab : a ≤ b) (hr : 0 < r)
+    (av : (1-G.H e)*a + G.H e*b ≤ r)
+    (iv : (1-G.P e)/a + G.P e/b ≤ r)
     {k : ℕ} (u : G.T k) (m : ℕ) :
-    ∃ w : G.T (k+m), G.P u - G.P w ≤ rate (G.P e) (G.H e) ^ m ∧
-      G.H w ≤ rate (G.P e) (G.H e) ^ m ∧ G.B w ≤ G.B u := by
+    ∃ w : G.T (k+m), G.P u - G.P w ≤ r^m ∧ G.H w ≤ r^m ∧ G.B w ≤ G.B u := by
   let p := G.P e
   let q := G.H e
-  let r := rate p q
-  have hq : 0 ≤ q := (G.Hunit e).1
-  have hq' : q ≤ 1 := (G.Hunit e).2
   have hp : p ≤ 1 := (G.Punit e).2
   have hp' : 0 ≤ p := (G.Punit e).1
-  obtain ⟨a,b,ha,hab,av,iv⟩ := odds hq hp he
   have hb := ha.trans_le hab
-  have hr : 0 < r := (rate_good hq hp he).1
   suffices ∀ s : ℝ, 0 < s → ∃ w : G.T (k+m),
       G.P u - G.P w ≤ r^m / s ∧ G.H w ≤ s*r^m ∧ G.B w ≤ G.B u by
     simpa only [div_one,one_mul] using this 1 one_pos
@@ -99,6 +96,15 @@ theorem amplify (e : G.T 1) (he : G.H e < G.P e)
       change (1-q)*(s*a*r^m) + q*(s*b*r^m) ≤ s*r^(m+1)
       rw [pow_succ]
       linarith [mul_le_mul_of_nonneg_left av (mul_nonneg hs.le rm)]
+
+/-- Keep the suffix test if the product of the odds exceeds one. The
+envelope estimate is for an arbitrary joint response using the full word. -/
+theorem amplify (e : G.T 1) (he : G.H e < G.P e)
+    {k : ℕ} (u : G.T k) (m : ℕ) :
+    ∃ w : G.T (k+m), G.P u - G.P w ≤ rate (G.P e) (G.H e) ^ m ∧
+      G.H w ≤ rate (G.P e) (G.H e) ^ m ∧ G.B w ≤ G.B u := by
+  obtain ⟨a,b,ha,hab,av,iv⟩ := odds (G.Hunit e).1 (G.Punit e).2 he
+  exact G.amplifyOdds e ha hab (rate_good (G.Hunit e).1 (G.Punit e).2 he).1 av iv u m
 
 /-- A finite inequality at any centered spectral threshold t and any split. -/
 theorem split_bound (e : G.T 1) (he : G.H e < G.P e) (k m : ℕ) (t d : ℝ) :

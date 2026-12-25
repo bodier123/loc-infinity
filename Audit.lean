@@ -1,85 +1,83 @@
-import Werner
+import Merge
 import Lean.Util.CollectAxioms
 
-/-!
-Check the transitive axiom set for every theorem from a project module.
-This is in addition to type checking, and detects accidental proof holes.
-The documented analytic inputs are hypotheses of theorems, not axioms.
--/
+/-! Audit all declarations of theorem kind, including generated lemmas.
+Reject project axioms and transitive logical dependencies outside Lean's
+usual three. A project theorem may still take unproved hypotheses. -/
 open Lean
-
 run_cmd do
   let env ← getEnv
   let mut roots : Array Name := #[]
-  for (name, info) in env.constants do
-    if let some idx := env.getModuleIdxFor? name then
-      let modName := env.header.moduleNames[idx.toNat]!
-      if (`Werner).isPrefixOf modName then
-        match info with
-        | .thmInfo _ => roots := roots.push name
-        | _ => pure ()
-  if roots.size < 40 then throwError "Too few theorem roots. Check the aggregate imports."
+  for lib in [`Werner,`Dichotomy,`Merge] do
+    let mut count := 0
+    let mut mods := 0
+    for mod in env.header.moduleNames do
+      if lib.isPrefixOf mod then mods := mods + 1
+    for (name, info) in env.constants do
+      if let some idx := env.getModuleIdxFor? name then
+        if lib.isPrefixOf (env.header.moduleNames[idx.toNat]!) then
+          match info with
+          | .thmInfo _ =>
+            roots := roots.push name
+            count := count + 1
+          | .axiomInfo a =>
+            unless a.isUnsafe do throwError "Unexpected project axiom {name}"
+          | _ => pure ()
+    if count < 40 then throwError "Check aggregate imports of {lib}"
+    logInfo m!"{lib}  {mods} modules  {count} theorem declarations"
   let check : CollectAxioms.M Unit := roots.forM CollectAxioms.collect
   let (_, report) := (check.run env).run {}
   for a in report.axioms do
-    unless [`propext, `Classical.choice, `Quot.sound].contains a do
-      throwError "Unexpected axiom: {a}"
-  logInfo m!"Checked {roots.size} theorem declarations, including generated lemmas."
-  logInfo m!"Transitive axioms: {report.axioms}"
+    unless [`propext,`Classical.choice,`Quot.sound].contains a do
+      throwError "Unexpected transitive axiom {a}"
+  logInfo m!"Total {roots.size} including generated lemmas"
+  logInfo m!"Transitive axioms {report.axioms}"
 
-#print axioms Werner.certificate
-#print axioms Werner.local_W_of_weighted_pairs
+open Werner.Merge
+#print axioms witness
+#print axioms current
+#print axioms necessary_at_failure
+#print axioms through725
+#print axioms repeated_iff
+#print axioms frozen_bound
+#print axioms WernerAudit725.scheduleChecked
+#print axioms WernerAudit725.schedule725
+#print axioms swap_route
 #print axioms Werner.Diagonal.all_powers
-#print axioms Werner.Orthogonal.Slice.one_step
-#print axioms Werner.adaptive231
-#print axioms Werner.fixed_cap_suffices
-#print axioms Werner.growing_cap
-#print axioms Werner.game_cost
-#print axioms Werner.Obstruction.universal_1343
-#check Werner.local_W_of_weighted_pairs
-#check Werner.adaptive231
-#check Werner.Diagonal.all_powers
-#check Werner.fixed_cap_suffices
-
-#print axioms Werner.exact_through_231
-#print axioms Werner.all_powers_from_fixed_caps
-#print axioms Werner.werner_game_cost
-#check Werner.AnalyticGoal
-#check Werner.exact_through_231
-#check Werner.all_powers_from_fixed_caps
-#print axioms Werner.Layer.extend
-#print axioms Werner.Schedule.feasible_iff
+#check current
+#print LocEqSep8
+#print OpenInput
+#print Block
+#check witness
+#check powers_iff
+#check necessary_at_failure
+#check exact_iff
+#check all_of_exact
+#check extend_retained
+#check repair_joint
+#print RayProof
+#print Slice
+#check through725
+#check last_retention
 #check Werner.Schedule.feasible_iff
-#print axioms Werner.all_powers_from_sparse
-#check Werner.all_powers_from_sparse
-
-#print axioms Werner.Swap.page_five
-#print axioms Werner.Swap.Stage.exit_bound
-#print axioms Werner.Swap.Run.survival
-#print axioms Werner.Swap.price
-#print axioms Werner.Swap.uniform_game
-#print axioms Werner.Swap.approximate_game
-#print axioms Werner.Swap.positive_parameter
-#print axioms Werner.Swap.parity_impossible
-#check Werner.Swap.price
-#check Werner.Swap.uniform_game
-#check Werner.Swap.approximate_game
-#print Werner.Swap.Trials
-#print Werner.Swap.Run
-#print Werner.Swap.Stage
-
-#print axioms Werner.Swap.parameter_from_approximation
-#print Werner.Swap.ApproxGame
-#print Werner.Swap.ApproxSequence
-#check Werner.Swap.parameter_lower
-#check Werner.Swap.parameter_from_approximation
-#print axioms Werner.Swap.hoeffding_unit
-#print axioms Werner.Swap.tail_of_steps
-#check Werner.Swap.hoeffding_unit
-#check Werner.Swap.tail_of_steps
-#print axioms Werner.Swap.discarded
-#print axioms Werner.Swap.retained
-#print axioms Werner.Swap.tail_needed
-#print axioms Werner.Swap.parameter_from_cutoff
-#check Werner.Swap.tail_needed
-#check Werner.Swap.parameter_from_cutoff
+#check interior_separator
+#check common_bound
+#check frozen_bound
+#check diagnostic
+#check sqrt_suffices
+#check repeated_iff
+#print Repeated
+#print Evidence
+#print Survival
+#print Prefix
+#print Frozen
+#print SwapCover
+#check some_parameter
+#check swap_route
+#check cutoff_route
+#check sparse_route
+#check Dichotomy.Game.dichotomy
+#check Dichotomy.Game.critical_iff
+#check Coupling.target
+#check Coupling.with_prefix
+#print axioms Coupling.with_prefix
