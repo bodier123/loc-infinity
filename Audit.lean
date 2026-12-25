@@ -67,3 +67,24 @@ example (n : ℕ) (hn : 0 < n) (z : Lending.Seeds n) :
     0 ≤ ∑ i, ∑ j, p i * p j * |r i - r j| := Lending.Probe.pooled hn z
 example (h : ∀ n, 6 ≤ n → Lending.Pooled n) : ¬ LocEqSep8 :=
   (Lending.via_pooling h).2.2.2
+
+-- Pin the quantifiers and the actual prior, including the complete ordered sum.
+open Werner.Merge.Lending
+
+example (n : ℕ) : Pooled n ↔
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A)
+      (r : ListFn (Seeds n) A), r ∈ testSpace n A →
+        0 ≤ (law n).E (signedTotal (signedRow M) r) := Iff.rfl
+example (n : ℕ) (hn : 4911135 ≤ n) : ¬ Pooled n := not_pooled hn
+example : ¬ ∀ n, Pooled n := not_all_pooled
+example : ¬ ∀ n, 6 ≤ n → Pooled n := not_via_pooling_input
+example (n : ℕ) (hn : 4911135 ≤ n) :
+    Angular.scores n ∈ testSpace n Bool ∧
+    (law n).E (signedTotal (signedRow (Angular.binary n)) (Angular.scores n)) < 0 :=
+  ⟨Angular.admissible n, Angular.negative hn⟩
+example (n : ℕ) (hn : 4911135 ≤ n) :
+    ∃ D : POVM n Bool, (law n).E (signedTotal (signedRow (Angular.binary n))
+      (fun b => response (bob n) (D.op b))) < 0 := Angular.negative_binary hn
+example (n : ℕ) :
+    ∃ J : Joint (law n) Bool, ∀ r ∈ testSpace n Bool,
+      J.law r = value (law n) (signedRow (Angular.binary n)) r := Angular.simulated n

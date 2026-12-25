@@ -3,12 +3,10 @@ import Merge
 /-!
 Can an entangled state stay Bell local at every tensor power?
 
-The candidate W is entangled (`witness`). Lean covers the first five
-powers (`Lending.through_five`). The open input in `via_pooling` below
-would settle the question in dimension eight.
-
-The order matters. Sum over all pairs of outcomes before asking for a
-sign. Requiring each pair separately fails by `Probe.pair_failure`.
+The candidate W is entangled (`witness`) and local through five copies.
+The proposed pooled inequality on the given finite prior fails for
+every n ≥ 4,911,135 (`not_pooled`). Its binary witness has a positive
+simulation (`Angular.simulated`). The all-copy question remains open.
 -/
 
 open Finset
@@ -71,9 +69,22 @@ theorem local_of_pooled (h : Pooled n) : AllMeasurementsLocal n := by
   have nonneg : 0 ≤ (law n).E (signedTotal p r) := h (M x) r hr
   linarith only [ub, nonneg]
 
-/-- Conditional. Proving `more` would disprove Loc∞ = Sep. -/
+/-- Historical implication. Its premise is false by `not_via_pooling_input`. -/
 theorem via_pooling (more : ∀ n, 6 ≤ n → Pooled n) :
     density candidate ∧ ¬ separable candidate ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
   current_from_six fun n hn => local_of_pooled (more n hn)
+
+/-- The full-prior binary test violates the ordered sum. This gives an
+upper bound on the first failure, with no minimality claim. -/
+theorem not_pooled (hn : 4911135 ≤ n) : ¬ Pooled n :=
+  fun h => not_lt.mpr (h (Angular.binary n) (Angular.scores n) (Angular.admissible n))
+    (Angular.negative hn)
+
+theorem not_all_pooled : ¬ ∀ n, Pooled n :=
+  fun h => not_pooled (n := 4911135) le_rfl (h _)
+
+/-- The hypothesis of via_pooling is false. The Bell question remains open. -/
+theorem not_via_pooling_input : ¬ ∀ n, 6 ≤ n → Pooled n :=
+  fun h => not_pooled (n := 4911135) le_rfl (h _ (by decide))
 
 end Werner.Merge.Lending
