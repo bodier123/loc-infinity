@@ -2,7 +2,7 @@
 
 **Open.** For $W=(23I-3F)/1448$ on $\mathbb C^8\otimes\mathbb C^8$, where $F$ swaps the factors, the current bounds for **unrestricted** Bell experiments are **119 copies in Lean** and **1,026 copies on paper**. No Bell violation is known here. The swap expectation $-1/181$ proves [entanglement](Merge/State.lean).
 
-Each laboratory can use any finite collection of joint POVMs on all its copies. Local means the entire table of probabilities is a mixture of deterministic local response tables. The [matrix equivalence](Merge/Compatibility.lean) relates the original Born rule and deterministic tables to [QuantumLib](Werner/Physical.lean) for every state. See [the target](Goal.lean) and the [review of PRs 2–5](AUDIT.md#pull-request-review). Ignoring extra sites is allowed. Locality at unbounded lengths would suffice to answer yes.
+Each laboratory can use any finite collection of joint POVMs on all its copies. Local means the entire table of probabilities is a mixture of deterministic local response tables. The [matrix equivalence](Merge/Compatibility.lean) relates the original Born rule and deterministic tables to [QuantumLib](Werner/Physical.lean) for every state. See [the target](Goal.lean) and the [review of PRs 2–6](AUDIT.md#pull-request-review). Ignoring extra sites is allowed. Locality at unbounded lengths would suffice to answer yes.
 
 ## Results for the state
 
@@ -27,6 +27,12 @@ The [119-copy argument](AUDIT.md#paired-comparison) uses a separable average on 
 
 **Paper.** On the line $W_{z/181}$, the limiting classical cost of implementing a real polynomial $p(z)$ is its maximum on $[-181,z_*]$ ([Alignment §10](paper/Alignment.tex)). **Open.** The endpoint $z_*$ is unknown. Deciding whether $z_*\ge1$ is the original all-copy problem.
 
+## What would settle it?
+
+**Lean.** [Combining the two-copy comparison and closedness](Merge/AllN/Criteria.lean), $W$ is local at every length if and only if for each fixed $0<t<1/181$ there are arbitrarily large lengths at which $W_t$ is local. The lengths can depend on $t$. Discard copies down to the desired length and take the limit in its local polytope.
+
+**Open.** The required unbounded sets of lengths remain unknown. A [certified strength schedule](Merge/AllN/Test.lean) with positive limsup would give some fixed entangled Werner state. Limsup at least one suffices for $W$. The [example](Merge/AllN/Baseline.lean) at $t=50/(181n)$ works for every positive $n$, but it approaches separability and even $nt$ stays bounded. See [the criteria and failed inferences](AUDIT.md#what-would-settle-the-all-copy-problem).
+
 ## What failed
 
 **Lean.** The [all-order extension of equation (6)](AUDIT.md#the-all-order-counterexample) is false. With alternating signs, a single computational-basis event drops below half its reference probability at 74 copies and becomes negative at 126. [The proof](Merge/MaskLimit.lean) concerns signed perturbations. The high-order result and the 119-copy theorem keep their stated hypotheses.
@@ -46,10 +52,10 @@ Read the [referee report](AUDIT.md) for the source comparison, the repaired roun
 
 ```sh
 lake exe cache get   # optional if building mathlib from source
-make check           # Lean, theorem types, axiom audit, arithmetic and paper references
+make check           # Lean, types, axioms, arithmetic, paper references and all-copy regressions
 make replay          # second kernel pass over safe project declarations
 make full            # includes both certificate meshes and numerical controls, needs NumPy and SciPy
 make paper           # LaTeX sources in paper/ to build/ using pdfLaTeX or Tectonic
 ```
 
-[All-copy test](CONTRIBUTING.md#all-copy-test) · [Working on a proof](CONTRIBUTING.md) · [Type checks](Audit.lean) · [Continuous integration](.github/workflows/check.yml)
+[All-copy test](CONTRIBUTING.md#all-copy-test) · [Separate Comparator verdict](CONTRIBUTING.md#independent-comparator-check) · [Working on a proof](CONTRIBUTING.md) · [Type checks](Audit.lean) · [Continuous integration](.github/workflows/check.yml)

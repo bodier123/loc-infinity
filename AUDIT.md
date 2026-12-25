@@ -4,9 +4,9 @@
 
 ## Pull request review
 
-**Correction required in the inputs.** A claim labeled open in three branches has a [counterexample](#the-all-order-counterexample). The corrected [paper](paper/Alignment.tex) and [Lean proof](Merge/MaskLimit.lean) retain the order cutoff.
+**Correction required in the inputs.** A claim labeled open in four branches has a [counterexample](#the-all-order-counterexample). The corrected [paper](paper/Alignment.tex) and [Lean proof](Merge/MaskLimit.lean) retain the order cutoff.
 
-The starting point was [main at 6a458c6](https://github.com/bodier123/loc-infinity/tree/6a458c650b7f5c238568d090f62152c78b454c47), with 30 copies in Lean and the corrected 1,026-copy paper bound. The four inputs share that history. Each row records the contribution beyond its own base.
+The starting point was [main at 6a458c6](https://github.com/bodier123/loc-infinity/tree/6a458c650b7f5c238568d090f62152c78b454c47), with 30 copies in Lean and the corrected 1,026-copy paper bound. The five inputs share that history. Each row records the contribution beyond its own base.
 
 | Reviewed head | What survives review | Boundary |
 | --- | --- | --- |
@@ -14,10 +14,11 @@ The starting point was [main at 6a458c6](https://github.com/bodier123/loc-infini
 | [#3](https://github.com/bodier123/loc-infinity/pull/3) · [c97a59a](https://github.com/bodier123/loc-infinity/tree/c97a59a1c72c9856a12a9d9d0e3a4ddea7a4d380) | **Lean** closes those hypotheses, giving locality through 50, a shared high-order law around the reference, the conditional 2% step bound, and the fixed-sector result. | One critical pair with separable spectators suffices. The proof never assumes that arbitrary tensor products of local states stay local. |
 | [#4](https://github.com/bodier123/loc-infinity/pull/4) · [48688e3](https://github.com/bodier123/loc-infinity/tree/48688e320d3ceae6a48fa317d0773cd075447eb6) | **Lean** 4.37.1 port of the 30-copy tree. All 961 source-level public theorems from main resolved with matching normalized printed types in a separate client. | This comparison covers the stand-alone port. The QuantumLib port changes the interface. |
 | [#5](https://github.com/bodier123/loc-infinity/pull/5) · [0dfb36f](https://github.com/bodier123/loc-infinity/tree/0dfb36fa9d8e917925b88ef62561b14a0bc5bf6f) | **Lean** arbitrary joint POVMs through 119, a uniform relative gap, and one starting law at $W$ before choosing high-order signs. | The two-site recurrence loses its positive lower bound at 120. This leaves the physical question undecided there by that method. |
+| [#6](https://github.com/bodier123/loc-infinity/pull/6) · [a71e543](https://github.com/bodier123/loc-infinity/tree/a71e5436d42349b546b9a786b4fdb5f1eaecea4b) | **Lean** exact all-copy criteria for strength schedules, dilution and closure, a physical inverse-length example and a scalar obstruction. | The [criteria](#what-would-settle-the-all-copy-problem) are proved. The hypotheses remain open. Comparator reports separately. |
 
 ### The all-order counterexample
 
-**Wrong in the submitted text.** [The last sentence of §3 in #2](https://github.com/bodier123/loc-infinity/blob/f0bced7f0647112e211aca0c7348e787fbf9218c/paper/Alignment.tex#L230-L241), carried into #3 and #5, describes including the lower orders in (6) as open. The unrestricted extension is false. The high-order theorem in [Shared](Merge/Shared.lean) keeps the hypotheses $m\ge1$ and $n\le50m$.
+**Wrong in the submitted text.** [The last sentence of §3 in #2](https://github.com/bodier123/loc-infinity/blob/f0bced7f0647112e211aca0c7348e787fbf9218c/paper/Alignment.tex#L230-L241), carried into #3, #5 and #6, describes including the lower orders in (6) as open. The unrestricted extension is false. The high-order theorem in [Shared](Merge/Shared.lean) keeps the hypotheses $m\ge1$ and $n\le50m$.
 
 **Lean.** [MaskLimit](Merge/MaskLimit.lean) uses the coordinate POVM in both labs with one setting each. Let $E$ be the event that both labs return the all-zero word. On one site it has reference probability $1/72$ and actual probability $5/362$. The change relative to the reference is $-1/181$. Now include every nonempty subset $S$ and choose $\xi_S=-(-1)^{|S|}$. Relative to the reference event probability, the signed array has entry
 
@@ -38,9 +39,28 @@ $$
 * **Lean.** The proof of (9) uses the fixed-sector result at $t=2/47$. [The general bound](Merge/SectorGain.lean) now works for **any** fixed coordinate partition into sectors of size at most six, with the same partition on each site. The $6+2$ statement is a corollary. Nonnegative aggregate orders and the lower order cutoff are still required for the gain bound. **Paper.** The adaptive projection argument is in [§§11–12](paper/Alignment.tex).
 * **Paper.** In [§10](paper/Alignment.tex) the limiting classical ceiling for $p(z)$ on $W_{z/181}$ equals $\max_{[-181,z_*]}p$. The proof treats fabricated answer strings and detects both ends of the line. **Open.** It does not determine $z_*$. The original question is exactly $z_*\ge1$.
 
+### What would settle the all-copy problem?
+
+**Lean.** [Dilution](Merge/AllN/Dilution.lean) discards copies by tensoring the effects with identities. To weaken a parameter, expand the tensor power of a convex mixture site by site. In each term use the given joint model on the retained sites and absorb the separable zero-parameter state on the others. This justifies both monotonicities without tensoring two arbitrary local models.
+
+**Lean.** [Safety](Merge/AllN/Safety.lean) uses the angle $\theta(t)=\arctan(\sqrt{63}\,t/(8+t))$ and strength $s=\theta(t)/\theta(1/181)$. On $0\le t\le1$ the angle is strictly increasing and $t/4\le\theta(t)\le t$. For any **fixed** length and finite menus the Born table depends continuously on $t$ and the local polytope is closed. Intersect over menus and use compactness of the physical interval. For any schedule certified at every positive length, approach its limsup on a subsequence and discard down to each fixed length before taking limits. This gives a single strength at all lengths. The local weights may depend on the menus.
+
+| Status | Condition | Conclusion |
+| --- | --- | --- |
+| Lean | $n s(n)$ unbounded on a certified schedule | Equivalent, over schedules, to arbitrarily large $nt$ with a physical local model at length $n$. As a scalar rate, unbounded total strength allows a zero limsup. |
+| Lean | $\limsup s(n)>0$ on a certified schedule | Equivalent, over schedules, to all-power locality for some fixed entangled Werner state in this family. This would refute `LocEqSep8`. |
+| Lean | $\limsup s(n)\ge1$ on a certified schedule | Equivalent, over schedules, to all-power locality of $W$ itself. A schedule can approach one from below. |
+| Open | Produce such a certificate, or directly prove $\neg\mathrm{LocEqSep8}$ | A direct refutation can use any state in the dimension-eight conjecture. |
+
+**Lean, combining #5 and #6.** [`cofinal_below_iff`](Merge/AllN/Criteria.lean) avoids schedules entirely. It suffices that for each fixed $0<t<1/181$ and each $m\ge120$ some $n\ge m$ works at that $t$. The successful lengths may depend on $t$. Use #5 through 119, discard to $m$ above that, then use closedness at $1/181$. Conversely, locality of $W$ implies this criterion by dilution. **Open.** There is no proof here of the required cofinal sets.
+
+**Lean, two negative controls.** The [scalar continuation](Merge/AllN/Rate.lean) can follow any finite record satisfying the stated speed inequalities and a nonnegative last value by keeping $n s(n)$ constant thereafter. It makes no physical assertion about this continuation. The [physical control](Merge/AllN/Baseline.lean) really does prove locality for all positive $n$ at $t=50/(181n)$ by summing the absolute subset bounds. The product $nt$ stays constant. This particular certificate fails even the scaling test.
+
+**Separate checks.** [`make alln`](checks/AllN.lean) with no candidate runs regressions. The named test checks a trusted build and its transitive axioms. A separate client checked the four [Comparator questions](checks/judge/Challenge.lean) against [`Gate.Claim`](Merge/AllN/Test.lean), using [`scaling_iff_states`](Merge/AllN/Criteria.lean) for the physical scaling question. The [Comparator workflow](.github/workflows/comparator.yml) has its own verdict. The PR controls require acceptance of a conditional theorem and rejection of a deliberately unfinished refutation. The challenge placeholders and the negative control are outside the `Goal` dependency tree. Neither running the regressions nor passing the controls proves a research claim.
+
 ### Failed inferences and version choice
 
-**Lean.** The original pooling premise fails by 76 while unrestricted locality still holds there. At 105 a negative scalar example passes both older block tests and violates the new two-site comparison. At 120 a lower bound becomes negative. None of these is a counterexample to locality. [Section 6](#6-dead-ends-and-remaining-premises) records the other unsuccessful routes. The [rounding error](#a-reproducible-rounding-counterexample) in the original submission was repaired before these four PRs.
+**Lean.** The original pooling premise fails by 76 while unrestricted locality still holds there. At 105 a negative scalar example passes both older block tests and violates the new two-site comparison. At 120 a lower bound becomes negative. None of these is a counterexample to locality. [Section 6](#6-dead-ends-and-remaining-premises) records the other unsuccessful routes. The [rounding error](#a-reproducible-rounding-counterexample) in the original submission was repaired before these five PRs.
 
 **Paper.** Classical values cannot in general be multiplied across repetitions. The [exact check](scripts/check_alignment.py) includes a deterministic two-round CHSH strategy with success $10/16>9/16$. The proof samples coordinates after complete replies and bounds the conditioning cost. The 1,026-copy Haar estimate remains a separate analytic obligation despite the formal proof of the one-direction Haar inequality in #3.
 
@@ -56,8 +76,14 @@ The numbers below count distinct theorem names in the second kernel pass. Each r
 | #3 | 4.33.0 | 182 | 4,548 | 3,175 | 6 | 89 |
 | #4 | 4.37.1 | 157 | 4,135 | 2,836 | 7 | 89 |
 | #5 | 4.33.0 | 188 | 4,721 | 3,313 | 7 | 105 |
+| #6 | 4.33.0 | 187 | 4,675 | 3,257 | 6 | 89 |
+| Combined | 4.33.0 | 196 | 4,878 | 3,419 | 7 | 122 |
 
-In #2, 133 of the excluded entries were compiler-generated unsafe axioms. The other replays excluded no unsafe axioms. The only transitive axioms in the audited results were `propext`, `Classical.choice` and `Quot.sound`. In #3 the audit counted 3,186 entries, including 11 duplicate generated theorems. The reconciled replay checks duplicate bodies and the restored types and universe parameters. On disposable fixtures the checks rejected a new axiom, admitted proofs in a private theorem and a definition, and conflicting definitions under the same name.
+In #2, 133 of the excluded entries were compiler-generated unsafe axioms. The other replays excluded no unsafe axioms. The only transitive axioms in the audited results were `propext`, `Classical.choice` and `Quot.sound`. In #3 the audit counted 3,186 entries, including 11 duplicate generated theorems. In #6 the audit counted 3,268 entries, including 11 duplicates. The reconciled replay checked 15 duplicate entries for equality and compared the restored types and universe parameters. On disposable fixtures the checks rejected a new axiom, admitted proofs in a private theorem and a definition, and conflicting definitions under the same name.
+
+The reviewed sources passed the local build, `make full`, kernel replay and paper builds. The combined tree ran both meshes of the 721, 725 and 1,026 calculations. The seven TeX notes built with no unresolved references. Regeneration reproduced `Werner/Tail.lean` byte for byte. A separate client checked the raw joint Born table. A comparison of printed types preserved all 3,138 distinct public names from #5. Of 3,129 from #6, 3,126 matched, including every new all-copy declaration. The three changes in [Goal](Goal.lean) strengthen prior results. `pair_failure_with_locality` now goes to 119 instead of 30, `from_120_iff` replaces `from_fifty_one_iff`, and `violation_iff` raises the first possible failure from 51 to 120. A separate Lean client derived all three old statements from this tree. The kernel checked the proof bodies separately.
+
+The [all-copy checker](checks/AllN.lean) rejected the 119-copy theorem and the inverse-length locality theorem when submitted as proofs for W at every length. It also rejected a conditional proof, an admitted proof, an unsafe declaration, an extra axiom and the equivalence theorems themselves. No unconditional all-copy solution was submitted to Comparator.
 
 For the **stand-alone #4 port**, the additional `lake check --paranoid` run reported acceptance by Lean paranoid, lean4lean, nanoda, con-leche, con-ron and the default Lean kernel. The independent checkers have different export and axiom handling. These results apply only to that port.
 

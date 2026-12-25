@@ -20,7 +20,7 @@ Run `make alln` for regressions. To check a claim, import its proof through `Goa
 | `w` | `FixedW s` or `localPowers wernerState` | $\limsup s(n)\ge 1$. W itself works forever. The schedule may approach one from below. |
 | `n12` | `¬ LocEqSep8` | The conjecture fails. Any state in the dimension-eight problem qualifies. |
 
-The first three predicates live in [`Werner.AllN`](Merge/AllN/Test.lean). Each includes a proof of [safety](Merge/AllN/Safety.lean) for every positive length and every finite menu of joint POVMs. Strength is the Werner angle divided by the angle at $t=1/181$, so W has strength one. The checker also accepts the existential form, e.g. `∃ s, Scaling s`. A W proof satisfies every gate. A Werner win also satisfies `scale` and `n12`. A direct refutation alone makes no Werner claim.
+The first three predicates live in [`Werner.AllN`](Merge/AllN/Test.lean). Each includes a proof of [safety](Merge/AllN/Safety.lean) for every positive length and every finite menu of joint POVMs. Strength is the Werner angle divided by the angle at $t=1/181$, so W has strength one. The checker also accepts the existential form, e.g. `∃ s, Scaling s`. A proof for W satisfies every gate. A proof for a fixed entangled Werner state also satisfies `scale` and `n12`. A direct refutation alone makes no Werner claim.
 
 * **Working in $t$?** Use `scaling_iff.mpr`. For every real $C$, exhibit a length and a physical local parameter with $nt\ge C$. This avoids choosing a schedule or doing trigonometry.
 * **Working with another state?** Apply `refute_of_state` to all-power locality and entanglement, or prove `¬ LocEqSep8` directly.
@@ -28,12 +28,20 @@ The first three predicates live in [`Werner.AllN`](Merge/AllN/Test.lean). Each i
 
 [The checker](checks/AllN.lean) requires a closed theorem and audits its transitive axioms. Lean verifies the implications between gates in `Gate.sound`. A conditional reduction, a rate calculation alone or an unrecognized theorem shape fails. Wrap an equivalent result in one of the types above. Failure says only that this submission lacks the requested certificate.
 
+### Independent Comparator check
+
+The [Comparator workflow](.github/workflows/comparator.yml) has a separate verdict. On a PR that changes the judge or its workflow, the job tests the sandbox, a valid conditional proof and a deliberately unfinished proof. It makes no claim about a solution.
+
+To verify an actual solution, run the workflow on the default branch with the selected gate and the full commit ID of a revision in this repository containing `Solution.lean` at the root. That single file must prove the matching `AllCopies` theorem with the exact type in [Challenge](checks/judge/Challenge.lean). Import the needed library modules from the [pinned source tree](https://github.com/bodier123/loc-infinity/tree/8025f6e4f2eb3c6740b9525b083700a57eecd29e). The judge uses its own [trusted checkout](checks/judge/verify.sh) and does not fetch other project changes from the submission. The placeholders in the challenge specify questions only. Never import the challenge into a proof or the library.
+
+The named local test also recognizes the physical `scale` and `werner` conclusions of [`scaling_iff_states`](Merge/AllN/Criteria.lean) and [`someWerner_iff`](Merge/AllN/Test.lean). Local test success and independent verification are separate results.
+
 ## Evidence and review
 
 Use one branch per claim. Give the exact statement, its hypotheses and the step that uses it. Record failed approaches with a counterexample or the precise gap.
 
 * Label results **Lean**, **paper** or **open**. State whether the claim concerns the state, a particular law, or a conditional estimate. Report numerical tests separately.
-* Put proofs beside their dependencies. Import them through the library roots so that `Goal` reaches them. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms off main.
+* Put proofs beside their dependencies. Import them through the library roots so that `Goal` reaches them. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms out of all proofs. The standalone Comparator questions are excluded from the library.
 * For a change in scope add an explicit type check in [Audit.lean](Audit.lean). Use `\lean{...}` in the proof guides. Names are relative to `Werner.Merge` in [main](paper/main.tex) and [pairs](paper/pairs.tex), and to `Werner.Alignment` in [Alignment](paper/Alignment.tex). Fully qualified `Werner.` names work in all three. Resolution checks names only.
 * For a computational bound give exact inputs, directed-rounding arguments and a reproducible checker. Test limiting cases. Keep the pinned original checker and its hash intact when extending a schedule. Commit TeX sources only, leaving generated files under `build/`.
 
