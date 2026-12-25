@@ -1,13 +1,16 @@
 # Working on a proof
 
-Start with [Goal.lean](Goal.lean). The target is `localPowers candidate`. The open hypothesis in `via_pooling` is one way to get there.
+Start with [Goal.lean](Goal.lean). The target is `localPowers candidate`. The hypothesis of `via_pooling` is refuted by `pooling_route_fails`. The 14-copy result and the 76-copy obstruction concern the same signed prior.
 
-## Two questions worth a branch
+The [Haar argument](paper/haar.tex) uses a different signed representation and extends actual Bell locality through 1,024 copies. This is a mathematical proof with a finite certificate. See [REVIEW.md](REVIEW.md) for the scope of the audit.
 
-1. Can we prove `Pooled 6`? The [abstract counterexample](Merge/PhaseLimit.lean) already obeys all the one-bit bounds. A proof using the masks needs another property of the [actual measurement table](Merge/PhasePool.lean).
-2. Which third scores work in [the three-outcome example](Merge/ThirdOutcome.lean)? Keep the measurement fixed. Replace the midpoint by a general convex combination of the first two scores. Check the endpoints as well as the midpoint.
+## Further questions
 
-A negative pair rules out a pairwise argument. A negative sum would rule out this sufficient condition. A Bell violation requires a separate witness. Keep those conclusions distinct.
+1. What is the first failure of `Pooled` for this prior? The [joint bound](Merge/JointCharges.lean) gives a lower bound of 15. The [full counterexample](Merge/FullPool.lean) gives an upper bound of 76.
+2. Can the [positive replacement](Merge/WheelRow.lean) be extended to unrestricted POVMs using a response that depends on the entire POVM? A uniform proof of the linear score ceiling would suffice.
+3. Which arguments can use the freedom of ordinary Bell strategies to depend on the full local setting?
+
+The earlier six-copy and convex third-score questions are answered in [the finite proof](paper/main.tex). A negative pair rules out a pairwise argument. A negative sum rules out this sufficient condition. A Bell violation requires a separate witness.
 
 ## Review
 
@@ -26,7 +29,8 @@ Run `lake exe cache get` after cloning. The toolchain and mathlib revision are p
 | --- | --- |
 | `make check` | Lean build, import and axiom audit, theorem types, LaTeX references, rational checks and regeneration of the tail polynomial |
 | `make test` | Fast arithmetic checks without Lean |
-| `make full` | Also run the numerical controls and both interval meshes. Requires NumPy and SciPy |
-| `make paper` | Compile with Tectonic into the ignored `build/` directory |
+| `make full` | Also run the numerical controls, earlier interval checks and both meshes of the Haar certificate. Requires NumPy and SciPy |
+| `python3 -B checks/haar/verify.py` | Replay the 1,024-copy comparison with standard-library Python. Add `--audit` for the second mesh |
+| `make paper` | Compile all notes with Tectonic or pdfLaTeX into `build/` |
 
 The [231](Werner/Targets.lean) and [725](Merge/Finite.lean) calculations cover conditional routes. The missing estimates are part of their hypotheses. The [majority argument](Merge/Current.lean) is another way to attack the all-copy question.

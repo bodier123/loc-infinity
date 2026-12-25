@@ -14,6 +14,8 @@ audit: build
 	lake env lean Audit.lean
 
 test:
+	$(PYTHON) scripts/check_wheel.py
+	$(PYTHON) scripts/check_pooling.py
 	$(PYTHON) scripts/check_lending.py
 	$(PYTHON) scripts/check_one_copy.py
 	$(PYTHON) scripts/sanity.py
@@ -32,7 +34,16 @@ full: check
 	$(PYTHON) scripts/verify_werner_swap.py
 	$(PYTHON) checks/extend_725.py
 	$(PYTHON) checks/extend_725.py --audit
+	$(PYTHON) checks/haar/verify.py
+	$(PYTHON) checks/haar/verify.py --audit
 
 paper:
 	mkdir -p build
-	tectonic -X compile --outdir build paper/main.tex
+	@set -eu; for src in paper/main.tex paper/correlated.tex paper/pooling.tex paper/haar.tex; do \
+	  if command -v pdflatex >/dev/null 2>&1; then \
+	    pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$$src"; \
+	    pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$$src"; \
+	  else \
+	    tectonic -X compile --outdir build "$$src"; \
+	  fi; \
+	done
