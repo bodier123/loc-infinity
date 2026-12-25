@@ -36,6 +36,8 @@ run_cmd do
 open Werner.Merge
 #print axioms witness
 #print axioms current
+#print axioms from_sqrt
+#print axioms majority_iff
 #print axioms necessary_at_failure
 #print axioms through725
 #print axioms repeated_iff
@@ -66,6 +68,16 @@ open Werner.Merge
 #check diagnostic
 #check sqrt_suffices
 #check repeated_iff
+#check majority_iff
+#check majority_rule
+#check mixed_effect
+#check centered_separator
+#check majority_bound
+#check from_sqrt
+#print Mixed
+#print Centered
+#print Majority
+#print Subexp
 #print Repeated
 #print Evidence
 #print Survival

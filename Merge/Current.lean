@@ -1,4 +1,4 @@
-import Merge.Converse
+import Merge.Majority
 import Merge.Finite
 import Merge.State
 
@@ -12,7 +12,7 @@ given length share the same prior. -/
 def Block (m : ℕ) : Prop :=
   ∃ (Ω : Type) (_ : TopologicalSpace Ω) (F : Frame Ω m),
     ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM m A),
-      (m ≤ 725 ∧ RayProof F M) ∨ Repeated F M
+      (m ≤ 725 ∧ RayProof F M) ∨ Majority F M
 
 def OpenInput : Prop := ∀ m, 0 < m → Block m
 
@@ -22,7 +22,7 @@ theorem block_local {m : ℕ} (input : Block m) : AllMeasurementsLocal m := by
   intro A _ _ M
   rcases cert M with ⟨hm,ray⟩ | test
   · exact ray_exact F M hm ray
-  · exact repeated_exact F M test
+  · exact majority_exact F M test
 
 theorem all_powers (input : OpenInput) : AllPowers :=
   fun m hm => block_local (input m hm)
@@ -35,7 +35,7 @@ theorem current (input : OpenInput) :
 
 def LateInput : Prop :=
   ∀ m, 725 < m → ∃ (Ω : Type) (_ : TopologicalSpace Ω) (F : Frame Ω m),
-    ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM m A), Repeated F M
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM m A), Majority F M
 
 theorem by_length (early : ∀ n, 0 < n → n ≤ 725 → FiniteInput n)
     (late : LateInput) : OpenInput := by
@@ -54,14 +54,29 @@ theorem necessary_at_failure {m : ℕ} (bad : ¬ AllMeasurementsLocal m)
     {Ω : Type} [TopologicalSpace Ω] (F : Frame Ω m) :
     ∃ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : POVM m A),
       ¬ Exact F M ∧ (m ≤ 725 → ¬ RayProof F M) ∧
-      ∃ (h : ListFn Ω A) (a b r : ℝ), IsEffectList F h ∧ 0 < a ∧ a ≤ b ∧
-        0 < r ∧ r < 1 ∧ ∀ n credit,
-          Evidence F.μ (value F.μ (signed F M) h) h a b n credit → credit ≤ 3*r^n := by
+      ∃ h : ListFn Ω A, Centered F M h ∧ ceiling F.μ h < value F.μ (signed F M) h ∧
+        ∃ r : ℝ, 0 < r ∧ r < 1 ∧ ∀ n credit,
+          Evidence F.μ (value F.μ (signed F M) h) h (1/2) 2 n credit → credit ≤ 3*r^n := by
   have fail : ¬ ∀ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : POVM m A),
       Exact F M := fun ok => bad (all_of_exact F (fun M => ok _ _ _ M))
   push_neg at fail
   obtain ⟨A,fa,na,M,h⟩ := fail
-  exact ⟨A,fa,na,M,h,fun hm r => h (ray_exact F M hm r),obstruction F M h⟩
+  exact ⟨A,fa,na,M,h,fun hm r => h (ray_exact F M hm r),majority_obstruction F M h⟩
+
+open Filter Real in
+/-- One sufficient quantitative target. Only a subsequence is needed
+for each list. No finite ray certificates are required on this route. -/
+theorem from_sqrt (bound : ∀ m, 0 < m →
+    ∃ (Ω : Type) (_ : TopologicalSpace Ω) (F : Frame Ω m),
+      ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM m A) (h : ListFn Ω A),
+        Centered F M h → ∃ᶠ n : ℕ in atTop,
+          Evidence F.μ (value F.μ (signed F M) h) h (1/2) 2 n (exp (-√(n:ℝ)))) :
+    localPowers candidate ∧ ¬ LocEqSep8 := by
+  have h : OpenInput := by
+    intro m hm
+    obtain ⟨Ω,inst,F,H⟩ := bound m hm
+    exact ⟨Ω,inst,F,fun M => .inr (fun f hf => sqrt_suffices (H M f hf))⟩
+  exact (current h).2.2
 
 /-- This second route concerns Bell tables directly. If an entire
 parameter interval fails, an amplified cover gives cheap games. This is

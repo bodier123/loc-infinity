@@ -52,3 +52,24 @@ for word in product((0,1),repeat=3):
         win=x[0]*x[1]+x[0]*x[2]+x[1]*x[2]-2*x[0]*x[1]*x[2]
         assert win<=F(4,5)**3
 print("64 joint choices obey the answer-independent majorant.")
+# Transform small and large gaps, then check the common vote including ties.
+cnt = 0
+for j in range(1, 101):
+    for k in range(1, j):
+        p0,q0 = F(j,101), F(k,101)
+        d = F(1,2) - (p0+q0)/8
+        p,q = d + p0/4, d + q0/4
+        assert F(1,4) < d < F(1,2) and d+F(1,4) < F(3,4)
+        assert p+q == 1 and p-q == (p0-q0)/4
+        assert F(3,8) < q < F(1,2) < p < F(5,8)
+        assert 4*p*q+(p-q)**2==1
+        cnt += 1
+print(f"Centered {cnt} strict gaps with exact rational arithmetic.")
+for b in [F(1001,1000),F(3,2),F(2),F(11,2)]:
+    for n in range(10):
+        for v in product((0,1), repeat=n):
+            t=F(1)
+            for z in v:
+                t = t*b if z else t/b
+            assert (t>=1)==(n<=2*sum(v))
+print("All reciprocal-odds checks agree with weak majority on 4092 paths.")

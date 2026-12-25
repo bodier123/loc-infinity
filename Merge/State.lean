@@ -64,7 +64,7 @@ theorem flip_self : flipOpᴴ = flipOp := by
     constructor <;> intro h <;> rw [h,Prod.swap_swap]
   simp only [e]
 
-theorem psd_scale {T : State} (h : T.PosSemidef) {r : ℝ} (hr : 0 ≤ r) :
+theorem psd_scale {ι : Type} [Fintype ι] {T : Matrix ι ι ℂ} (h : T.PosSemidef) {r : ℝ} (hr : 0 ≤ r) :
     (r • T).PosSemidef := by
   refine ⟨?_,?_⟩
   · unfold IsHermitian
