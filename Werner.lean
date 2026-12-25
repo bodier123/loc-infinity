@@ -22,3 +22,4 @@ import Werner.SwapObstruction
 import Werner.SwapLimit
 import Werner.SwapHoeffding
 import Werner.SwapCutoff
+import Werner.ChainAudit

@@ -106,3 +106,16 @@ example : localPowers candidate ↔ ∀ n, 30 ≤ n → AllMeasurementsLocal n :
   from_thirty_iff
 example : localPowers candidate ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
   cofinal_iff
+
+-- These obstructions concern the older frame construction.
+example {Ω : Type} [TopologicalSpace Ω] [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
+    (F : Frame Ω 1) (size : Fintype.card Ω ≤ 5000000000) :
+    ¬ WeightedPairs F ∧ ∃ M : POVM 1 Bool, ¬ RayProof F M :=
+  HeavyAtom.small_support F size
+example (z : Six.Seed) : ¬ WeightedPairs Six.frame ∧
+    ¬ RayProof Six.frame (HeavyAtom.binary Six.frame z) ∧
+    Exact Six.frame (HeavyAtom.binary Six.frame z) := HeavyAtom.six_failure z
+example : ∃ N : ℕ, ∀ n ≥ N, ∃ (M : POVM n Bool) (r : ListFn (Six.BlockSeed n) Bool),
+    r ∈ tests (Six.finiteFrame n) Bool ∧
+    (Six.prior n).E (signedTotal (signed (Six.finiteFrame n) M) r) < 0 :=
+  FiniteObstruction.six_eventual

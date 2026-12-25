@@ -9,6 +9,7 @@ import Merge.Lending
 import Merge.PairBarrier
 import Merge.ThirdOutcome
 import Merge.Angular.Physical
+import Merge.FiniteObstruction
 import Merge.JointFlip
 import Merge.Padding
 import Merge.AffineThird
