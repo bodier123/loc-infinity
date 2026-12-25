@@ -39,4 +39,4 @@ def stage(repo: Path, revision: str, dest: Path) -> None:
 
 
 if __name__ == "__main__":
-    stage(Path(__file__).resolve().parents[2], sys.argv[1], Path.cwd())
+    stage(Path(sys.argv[1]), sys.argv[2], Path.cwd())

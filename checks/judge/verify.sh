@@ -15,8 +15,9 @@ else
 fi
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 
-# The project pins Lean, Mathlib, QuantumLib and the definitions in Merge.State.
-project=cb1c652a8ba6eab7afc191c4508402378b6da827
+repo=$(git -C "$here" rev-parse --show-toplevel)
+# Pin just the build inputs. Recreate their root tree even after a squash merge.
+project=$(git -C "$repo" --no-replace-objects mktree < "$here/project.tree")
 challenge=9cf90d9cdb5213e2c7658daccfe11baf91a31e93b949fa126785668041f8f922
 comparator=3927ad383f208ae977c340a91c48ac9b497d2097
 exporter=15f6055e299ad5b89345e533cc2192f4cc00f659
@@ -42,7 +43,7 @@ else:
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir "$tmp/project"
-git -C "$here/../.." --no-replace-objects archive "$project" | tar -x -C "$tmp/project"
+git -C "$repo" --no-replace-objects archive "$project" | tar -x -C "$tmp/project"
 cp -- "$here/Challenge.lean" "$tmp/project/Challenge.lean"
 cd "$tmp/project"
 printf '%s  Challenge.lean\n' "$challenge" | sha256sum -c -
@@ -92,7 +93,7 @@ else
 fi
 
 compare() {
-  cat > comparator.json <<JSON
+  cat > comparator.json <<JSON || return 1
 {"challenge_module":"Challenge","solution_module":"Solution",
  "theorem_names":["AllCopies.$1"],
  "permitted_axioms":["propext","Classical.choice","Quot.sound"],"enable_nanoda":true}
@@ -106,33 +107,47 @@ JSON
 
 if [[ $gate == control ]]; then
   # Exercise real definitions. This conditional theorem is never an entry gate.
-  mkdir Solution
-  cat > Solution/Helper.lean <<'LEAN'
+  git init -q "$tmp/control"
+  mkdir "$tmp/control/Solution"
+  cat > "$tmp/control/Solution/Helper.lean" <<'LEAN'
 import Merge.AllN.Dimensions
 open Werner Werner.Merge
 theorem from_counterexample (ρ : MState (Fin 9 × Fin 17)) (h : localPowersOn ρ)
     (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep :=
   fun eq => e ((eq ρ).mp h)
 LEAN
-  cat > Solution.lean <<'LEAN'
+  cat > "$tmp/control/Solution.lean" <<'LEAN'
 import Solution.Helper
 open Werner Werner.Merge
 theorem AllCopies.control (ρ : MState (Fin 9 × Fin 17)) (h : localPowersOn ρ)
     (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep :=
   from_counterexample ρ h e
 LEAN
+  echo 'This file must be ignored' > "$tmp/control/lakefile.toml"
+  git -C "$tmp/control" add .
+  git -C "$tmp/control" -c user.name=Test -c user.email=test@example.invalid commit -qm control
+  python3 -I "$here/stage.py" "$tmp/control" "$(git -C "$tmp/control" rev-parse HEAD)"
   compare control
+
+  reject() {
+    if compare "$1" > "$tmp/rejected" 2>&1; then fail "Comparator accepted the $1 negative control"; fi
+    grep -F "$2" "$tmp/rejected" || { tail -30 "$tmp/rejected"; exit 1; }
+  }
   cat > Solution.lean <<'LEAN'
 import Merge.State
 theorem AllCopies.n12 : ¬ Werner.Merge.LocEqSep8 := by sorry
 LEAN
-  if compare n12 > "$tmp/rejected" 2>&1; then fail 'Comparator accepted an unfinished proof'; fi
-  grep -F "Illegal axiom detected: 'sorryAx'" "$tmp/rejected" || { tail -30 "$tmp/rejected"; exit 1; }
+  reject n12 "Illegal axiom detected: 'sorryAx'"
+  cat > Solution.lean <<'LEAN'
+import Merge.AllN.Dimensions
+theorem AllCopies.any : True := trivial
+LEAN
+  reject any "Challenge and solution theorem statement do not match: 'AllCopies.any'"
   echo 'Controls passed. No research result submitted.'
   exit 0
 fi
 
-python3 -I "$here/stage.py" "$submission"
+python3 -I "$here/stage.py" "$repo" "$submission"
 # Untrusted elaborators can print arbitrary text. Only a zero exit status
 # from the guarded Comparator process can produce an acceptance message.
 if ! compare "$gate" > "$tmp/output" 2>&1; then

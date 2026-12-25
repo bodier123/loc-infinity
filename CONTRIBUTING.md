@@ -35,13 +35,13 @@ The named local test also recognizes the physical `scale` and `werner` conclusio
 
 ### Independent Comparator check
 
-The [Comparator workflow](.github/workflows/comparator.yml) reports separately from the repository build. Its [trusted project](https://github.com/bodier123/loc-infinity/tree/6f70c1d175a344222bfb2509813b5a188a0c2304) is the pinned snapshot from #6. The 119-copy modules and the later combined results are outside that snapshot. Include any additional lemmas you need under `Solution/`.
+The [Comparator workflow](.github/workflows/comparator.yml) reports separately from the repository build. Its [trusted snapshot](checks/judge/project.tree) contains the reviewed combined library, including the 119-copy proof and the all-copy criteria. Put any additional lemmas under `Solution/`.
 
 1. Start `Solution.lean` with `import Goal` and `open Werner Werner.Merge`. Copy the selected statement under its exact name, e.g. `AllCopies.n12`. Commit it at the root of a branch. Put helpers in `Solution/*.lean` or subdirectories and import them, e.g. `import Solution.Bounds`. No helper needs to land on main first.
 2. Once the workflow is on the default branch, run [Comparator](https://github.com/bodier123/loc-infinity/actions/workflows/comparator.yml) from Actions with the gate and the full submission commit SHA. It reads regular Lean sources under `Solution/` and `Solution.lean` from that commit. The [launcher](checks/judge/verify.sh) reconstructs the pinned tree, checks the challenge hash, requires Landlock and the socket restriction, then invokes Comparator with both Lean and Nanoda. Both kernels must accept. Only the selected theorem is compared.
-3. Check the exit status of **Verify the requested theorem**. The PR controls test a two-file, 9-by-17 conditional theorem and reject an unfinished N12 proof. A green controls job, a skipped step, a missing sandbox or a local precheck certifies no research claim.
+3. Check the exit status of **Verify the requested theorem**. The PR controls test a two-file, 9-by-17 conditional theorem and reject both an unfinished N12 proof and a proof of a substituted statement. A green controls job, a skipped step, a missing sandbox or a local precheck certifies no research claim.
 
-The trusted inputs include the statement and its imports, verifier, pinned dependencies, kernels and runner. Review changes to them separately. The standalone Comparator matches this branch's Lean 4.33 toolchain. See [Lean's validation guide](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
+The trusted inputs include the statement and its imports, verifier, pinned dependencies, kernels and runner. Review changes to them separately. [The snapshot](checks/judge/project.tree) records the Git objects for just the Lean sources and build inputs. To refresh after review, run `git ls-tree HEAD -- {Dichotomy,Merge,Werner}{,.lean} Goal.lean lakefile.toml lake-manifest.json lean-toolchain > checks/judge/project.tree` in Bash. The standalone Comparator matches this branch's Lean 4.33 toolchain. See [Lean's validation guide](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
 
 ## Evidence and review
 
