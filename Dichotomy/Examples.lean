@@ -31,6 +31,7 @@ theorem log2_tight : log 2 < 6932/10000 := by
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 800000 in
+set_option exponentiation.threshold 4096 in
 theorem qubit_gap_1224 : ceiling 2 1224 < Q 2 (182/181) 1224 := by
   have h : (8496:ℝ)/10 < Q 2 (182/181) 1224 := by
     unfold Q

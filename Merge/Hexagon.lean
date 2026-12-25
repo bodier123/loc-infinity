@@ -29,7 +29,8 @@ theorem spread {p q : Hex} (ne : p ≠ q) : ‖point p + point q‖ ≤ 7/4 := b
   rcases q with ⟨c,d⟩
   have e : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
   fin_cases a <;> fin_cases c <;> cases b <;> cases d <;>
-    norm_num [point,angle,third,Axis,Complex.normSq_apply] at ne ⊢ <;> nlinarith
+    norm_num [Axis] at ne
+  all_goals norm_num [point,angle,third,Axis,Complex.normSq_apply] <;> nlinarith
 
 def Wave (f : ℂ → ℝ) : Prop :=
   ∃ (t : ℝ) (c : ℂ), ∀ z, ‖z‖ = 1 → f z = t + (z*c).re

@@ -59,8 +59,11 @@ theorem moment_product (n : ℕ) (i k j l : Word n) :
       projector (wordRays n) s (j s) (l s)) := by
   let f (s : Fin n) (z : Seed) := (kernel rays 0 (i s) (k s) *
       projector rays 0 (j s) (l s)) z
-  unfold prior
-  simp only [discrete_complex,ContinuousMap.prod_apply]
+  have eval (g : C(BlockSeed n,ℂ)) :
+      (prior n).complex g = ∑ z, (jointWeight z:ℂ) * g z :=
+    discrete_complex jointWeight (fun z => prod_nonneg fun k _ => scale_nn (z k).1.1)
+      (joint_sum n) g
+  simp only [eval,ContinuousMap.prod_apply]
   exact (independent f).trans (prod_congr rfl fun s _ => (marginal s (f s)).symm)
 
 /-- A concrete frame at every copy count. Success of the positive

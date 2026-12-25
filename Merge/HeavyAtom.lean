@@ -140,7 +140,7 @@ theorem mean : F.μ.E (a F z * y F z) = 20/1448 := by
 
 theorem mean_y : F.μ.E (y F z) = 1/8 := by
   let trivial : WordPOVM 1 Unit :=
-    { op := fun _ => 1, positive := fun _ => Matrix.PosSemidef.one, total := by simp }
+    POVM.ofMatrices (fun _ => 1) (fun _ => Matrix.PosSemidef.one) (by simp)
   have s : response (kernel F.v) 1 = 1 := by
     ext x
     simpa [trivial] using response_sum _ trivial F.trace_kernel x

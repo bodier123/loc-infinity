@@ -19,7 +19,7 @@ variable {Ω A : Type} [TopologicalSpace Ω] [Fintype A] [Nonempty A]
 
 theorem majority_rule (hb : 1 < b) (v : Fin n → Bool) :
     1 ≤ bet b⁻¹ b v ↔ n ≤ 2 * #(univ.filter (fun i => v i = true)) := by
-  have e := filter_card_add_filter_neg_card_eq_card (s:=univ) (fun i => v i = true)
+  have e := card_filter_add_card_filter_not (s:=univ) (fun i => v i = true)
   rw [card_univ,Fintype.card_fin] at e
   unfold bet weight
   rw [prod_ite (fun _ => b) (fun _ => b⁻¹),prod_const,prod_const,inv_pow,

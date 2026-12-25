@@ -66,7 +66,7 @@ private theorem normalize {f : V ℝ → ℝ} (h : Aff f) (p : ∀ v, UnitV v �
     have l : d.dot (d.scale (-1/r)) = -r := by
       rw [show d.dot (d.scale (-1/r)) = (-1/r)*(d.dot d) by simp only [V.dot,V.scale]; ring,
         ← r2]
-      field_simp; ring
+      field_simp
     rw [e _ u,l] at v
     linarith
   have ha := hr.trans_le le

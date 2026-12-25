@@ -38,7 +38,7 @@ theorem matching_povm (H : A → Op n) (hh : ∀ i, (H i).IsHermitian) :
   have hk : 0 < K := by unfold K; positivity
   let t := 1/(2*K)
   have ht : 0 < t := by unfold t; positivity
-  have tk : t*K = 1/2 := by unfold t; field_simp; ring
+  have tk : t*K = 1/2 := by unfold t; field_simp
   let op (i) : Op n := (2/m) • ((1/2:ℝ) • (1 : Op n) + t • B i)
   have pos (i : A) : (op i).PosSemidef := by
     apply Matrix.PosSemidef.smul _ (show 0 ≤ 2/m by positivity)
@@ -59,7 +59,7 @@ theorem matching_povm (H : A → Op n) (hh : ∀ i, (H i).IsHermitian) :
       card_univ,← Nat.cast_smul_eq_nsmul ℝ,smul_smul,smul_smul]
     change (2/m * m * (1/2)) • (1:Op n) = 1
     rw [show 2/m * m * (1/2) = 1 by field_simp,one_smul]
-  refine ⟨⟨op,pos,total⟩,(2/m)*t,by positivity,?_⟩
+  refine ⟨POVM.ofMatrices op pos total,(2/m)*t,by positivity,?_⟩
   intro i j
   change op i - op j = _
   simp only [op,← smul_sub,add_sub_add_left_eq_sub, B, sub_sub_sub_cancel_right,smul_smul]

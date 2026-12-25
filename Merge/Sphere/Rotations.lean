@@ -24,7 +24,7 @@ theorem move_dot (i : Index) (u v : V ℝ) : (move i u).dot (move i v) = u.dot v
 theorem move_ball {x : V ℝ} (h : Ball x) (i : Index) : Ball (move i x) := by
   unfold Ball; rw [move_dot]; exact h
 
-private def code (u : V ℤ) : Index :=
+def code (u : V ℤ) : Index :=
   let k : ℕ :=
     if u.x.natAbs = 45 then (if u.y.natAbs = 80 then 0 else 1)
     else if u.x.natAbs = 80 then (if u.y.natAbs = 45 then 2 else 3)
@@ -33,7 +33,7 @@ private def code (u : V ℤ) : Index :=
     (if u.z < 0 then 4 else 0)
   ⟨j%48, Nat.mod_lt _ (by decide)⟩
 
-private def shift (i j : Index) := code (move i (point j))
+def shift (i j : Index) := code (move i (point j))
 
 set_option maxHeartbeats 2000000 in
 private theorem shift_ok : ∀ i j : Index,
@@ -42,7 +42,7 @@ private theorem shift_ok : ∀ i j : Index,
     (point (shift i j)).z = (move i (point j)).z := by decide +kernel
 
 set_option maxHeartbeats 2000000 in
-private theorem shift_bij : ∀ i k : Index, ∃ j, shift i j = k := by decide +kernel
+theorem shift_bij : ∀ i k : Index, ∃ j, shift i j = k := by decide +kernel
 
 def perm (i : Index) : Equiv.Perm Index := Equiv.ofBijective (shift i)
   (Finite.surjective_iff_bijective.mp (shift_bij i))

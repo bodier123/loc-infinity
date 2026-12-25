@@ -30,7 +30,7 @@ theorem discrete_integral (p : Z → ℝ) (hn : ∀ z, 0 ≤ p z) (hs : ∑ z, p
   have hf : Integrable f (measureOf p) := integrableOn_univ.mp
     (IntegrableOn.of_finite (Set.finite_univ))
   refine ⟨hf,?_⟩
-  rw [integral_fintype f hf]
+  rw [integral_fintype hf]
   apply sum_congr rfl
   intro z _
   have e : measureOf p {z} = ENNReal.ofReal (p z) := by

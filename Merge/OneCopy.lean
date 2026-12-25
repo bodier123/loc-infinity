@@ -17,7 +17,7 @@ def adjust (i : A) (c : Cell) (k : Axis) := mid M c i k - center (M.effects i) c
 theorem adjust_zero (i : A) (c : Cell) : ∑ k, adjust M i c k = 0 := by
   have e := (Classical.choose_spec (offsets M c)).2.1 i
   rw [show (∑ k, adjust M i c k) = (∑ k, mid M c i k) -
-      ∑ _k : Axis, center (M.effects i) c from sum_sub_distrib,mid,e]
+      ∑ _k : Axis, center (M.effects i) c from sum_sub_distrib _ _,mid,e]
   norm_num [Axis]
 
 def row : ListFn Seed A := fun i =>

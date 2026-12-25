@@ -25,7 +25,7 @@ theorem distinct (hn : 0 < n) : lo n ≠ hi n := by
   exact zero_ne_one e
 
 theorem positive (hn : 0 < n) (b : ℝ) (hb : b^2 = 1) : (effect n b).PosSemidef := by
-  let v : Matrix (Word n) Unit ℂ := fun x _ =>
+  let v : Matrix (Word n) Unit ℂ := Matrix.of fun x _ =>
     if x=lo n then 1 else if x=hi n then b*Complex.I else 0
   have bn : (b:ℂ)^2 = 1 := by exact_mod_cast hb
   have mul : (b:ℂ)*Complex.I*conj ((b:ℂ)*Complex.I) = 1 := by
@@ -36,7 +36,7 @@ theorem positive (hn : 0 < n) (b : ℝ) (hb : b^2 = 1) : (effect n b).PosSemidef
     congr 1
     ext x y
     simp only [Matrix.add_apply,Matrix.smul_apply,Matrix.sub_apply,Matrix.mul_apply,
-      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,smul_eq_mul,v,dyad]
+      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,smul_eq_mul,v,Matrix.of_apply,dyad]
     split_ifs <;> simp only [mul,map_one,map_zero,zero_mul,mul_zero,mul_one,one_mul,
       sub_zero,add_zero,zero_add] <;>
       first | rfl | (exfalso; have := distinct hn; subst_vars; simp_all; done) |

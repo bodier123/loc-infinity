@@ -145,10 +145,11 @@ theorem full_weight {s : Sample μ n} (full : Full s)
   have ig : Integrable (fun z => 1-S z) s.ν := (integrable_const _).sub mom.1
   have ig2 : Integrable (fun z => (1-S z)^2) s.ν := by
     simp only [sq]
-    apply ig.bdd_mul ig.aestronglyMeasurable
-    exact ⟨1,fun z => by
-      rw [Real.norm_of_nonneg (sub_nonneg.mpr (good z).2)]
-      exact sub_le_self _ (good z).1⟩
+    apply ig.bdd_mul (c := 1) ig.aestronglyMeasurable
+    apply Eventually.of_forall
+    intro z
+    rw [Real.norm_of_nonneg (sub_nonneg.mpr (good z).2)]
+    exact sub_le_self _ (good z).1
   refine ⟨⟨s,R,fun _ => 1,Eventually.of_forall (fun z => prodRow_mass r _ hn),
     Eventually.of_forall (fun _ => ⟨zero_le_one,le_rfl⟩),?_,integrable_const _,?_,?_,?_⟩⟩
   · apply Eventually.of_forall

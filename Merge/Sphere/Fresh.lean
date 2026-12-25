@@ -101,7 +101,7 @@ theorem play {M : WordPOVM n A} (h : Protocol 30 M)
     classical
     have u (z : Samples n) : response (alice n) 1 z = 1 := by
       let P : WordPOVM n Unit := POVM.ofMatrices (fun _ => 1) (fun _ => .one) (by simp)
-      simpa only [Fintype.sum_unique,P] using response_sum (alice n) P
+      simpa only [Fintype.sum_unique,P,POVM.effects_ofMatrices] using response_sum (alice n) P
         (fun _ _ => K_unit _) z
     have h (b : A) (z) : signedRow (stop n a) b z = if a=b then 1 else 0 := by
       by_cases t : a=b

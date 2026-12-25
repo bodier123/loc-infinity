@@ -42,7 +42,7 @@ theorem discarded (s : J → ℕ) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j)
     (avg : ∑ j, w j*(s j:ℝ) ≤ k/36) :
     (∑ j, if k*d < (s j:ℝ) then w j else 0) ≤ 1/(36*d) := by
   apply le_of_mul_le_mul_right _ (mul_pos hk hd)
-  rw [sum_mul,show 1/(36*d)*(k*d) = k/36 by field_simp; ring]
+  rw [sum_mul,show 1/(36*d)*(k*d) = k/36 by field_simp]
   apply le_trans _ avg
   apply sum_le_sum
   intro j _
@@ -68,7 +68,7 @@ theorem cutoff_rate {k : ℕ} {d : ℝ} (hk : 2 ≤ k) (hd : d = 2000000^k) :
     2470*(1/d)^4*((k:ℝ)*d*d) ≤ 1/(36*d) := by
   have hp : 0 < d := hd.symm ▸ (by positivity : (0:ℝ) < 2000000^k)
   calc
-    _ = (2470*(k:ℝ))/d^2 := by field_simp; ring
+    _ = (2470*(k:ℝ))/d^2 := by field_simp
     _ ≤ 1/(36*d) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       nlinarith only [mul_le_mul_of_nonneg_right ((cutoff_size hk).trans_eq hd.symm) hp.le]

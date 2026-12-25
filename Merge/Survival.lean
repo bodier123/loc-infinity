@@ -19,8 +19,10 @@ variable {μ : Mean Ω} {n : ℕ} {p : ℝ} {h : ListFn Ω A}
 selected test will be used. The z coordinates are the hidden words. -/
 structure Sample (μ : Mean Ω) (n : ℕ) where
   Z : Type
+  /-- Measurable sets of the sampling space. -/
   [meas : MeasurableSpace Z]
   ν : Measure Z
+  /-- The joint draw has mass one. -/
   [prob : IsProbabilityMeasure ν]
   word : Z → Fin n → Ω
   integrable : ∀ f : C(Ω,ℝ), Integrable (fun z => ∏ i, f (word z i)) ν

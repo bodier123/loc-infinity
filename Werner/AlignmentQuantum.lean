@@ -7,8 +7,8 @@ public import Merge.State
 
 @[expose] public section
 /-! The signed operators of §§2–3. A single experiment is used throughout.
-The comparison hypotheses below concern actual normalized quantum states,
-independently of the score. They include the inactive reference registers. -/
+The score comparisons include the inactive reference registers. The Haar
+argument in Merge.HaarComparison discharges the symmetric one. -/
 noncomputable section
 open Finset
 open scoped Kronecker
@@ -30,8 +30,8 @@ theorem ceiling {P f : Behavior X Y A B} {u : ℝ} (h : InLocalHull P)
   rintro _ ⟨t,rfl⟩
   exact hu t
 
-def slack (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
-    (f : Behavior X Y A B) (u : ℝ) : PairOp (Word n) →ₗ[ℝ] ℝ where
+def slack {κ : Type} [Fintype κ] [DecidableEq κ] (M : X → POVM A κ) (D : Y → POVM B κ)
+    (f : Behavior X Y A B) (u : ℝ) : PairOp κ →ₗ[ℝ] ℝ where
   toFun T := u*T.trace.re - scoreMap f (readout M D T)
   map_add' T R := by rw [map_add,map_add,Matrix.trace_add,Complex.add_re]; ring
   map_smul' c T := by
@@ -101,10 +101,12 @@ def stepBlock (S : Finset ι) (h : ℝ) :=
   (1 + coeffZC h * (1/8 : ℝ)^S.card) • patch S white (family 0) -
     coeffZC h • patch S scaledFlip (family 0)
 
-theorem masked_measurement (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
-    (sym : ∀ S : Finset (Fin n), localRay M D (symBlock S))
-    (step : ∀ S : Finset (Fin n), S.Nonempty → ∀ h : ℝ, 0 < h → h < 1 →
-      localRay M D (stepBlock S h))
+theorem masked_of_slacks (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (sym : ∀ f u, (∀ t : Table X Y A B, score (deterministic t) f ≤ u) →
+      ∀ S : Finset (Fin n), 0 ≤ slack M D f u (symBlock S))
+    (step : ∀ f u, (∀ t : Table X Y A B, score (deterministic t) f ≤ u) →
+      ∀ S : Finset (Fin n), S.Nonempty → ∀ h : ℝ, 0 < h → h < 1 →
+      0 ≤ slack M D f u (stepBlock S h))
     (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m)
     (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
     InLocalHull (readout M D (patch ∅ scaledFlip (family 0)) +
@@ -117,7 +119,7 @@ theorem masked_measurement (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
   have lo (S : Finset (Fin n)) : 0 ≤ L (patch S white (family 0)) +
       L (patch S scaledFlip (family 0)) := by
     rw [← map_add]
-    exact (sym S).slack_nonneg hu
+    exact sym f u hu S
   have base : 0 ≤ L (patch ∅ scaledFlip (family 0)) := by
     have e : patch (∅ : Finset (Fin n)) white (family 0) = patch ∅ scaledFlip (family 0) := by
       ext i j : 1
@@ -130,7 +132,7 @@ theorem masked_measurement (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
     rw [mix_eq]
     exact neg_le_iff_add_nonneg'.mpr (lo S)
   · intro S hs h hp hu'
-    have H : 0 ≤ L (stepBlock S h) := (step S hs h hp hu').slack_nonneg hu
+    have H : 0 ≤ L (stepBlock S h) := step f u hu S hs h hp hu'
     rw [mix_eq]
     simpa only [stepBlock,map_sub,map_smul,smul_eq_mul] using H
   · change u * (patch (∅ : Finset (Fin n)) scaledFlip (family 0)).trace.re - _ = _

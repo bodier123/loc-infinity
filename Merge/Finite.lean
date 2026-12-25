@@ -39,8 +39,10 @@ A common multiplier is fixed before either average is taken. -/
 structure Slice (i : ℕ) (G B : ℝ) where
   Z : Type
   Y : Type
-  [tz : TopologicalSpace Z]
-  [ty : TopologicalSpace Y]
+  /-- Topology for the first average. -/
+  [topZ : TopologicalSpace Z]
+  /-- Topology for the second average. -/
+  [topY : TopologicalSpace Y]
   μ : Mean Z
   ν : Mean Y
   g : C(Z,ℝ)
@@ -57,7 +59,7 @@ structure Slice (i : ℕ) (G B : ℝ) where
     (1-2*update (WernerAudit725.row i) (error i))*b z +
       |g z - multiplier i*h z| ≤ multiplier i*(1-2*error i)*a z
 
-attribute [instance] Slice.tz Slice.ty
+attribute [instance] Slice.topZ Slice.topY
 
 theorem Slice.step {i : ℕ} {G B : ℝ} (s : Slice i G B) (hi : i < 725)
     (prev : ∀ y, (1-2*error i)*s.A y ≤ s.H y) :

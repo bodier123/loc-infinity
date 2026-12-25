@@ -31,7 +31,7 @@ private theorem ratio {h a b x y z : ℝ}
     rw [pow_two]
     apply hprod.trans
     have hd : 0 < 1-h := by linarith
-    exact le_of_eq (by field_simp; ring)
+    exact le_of_eq (by field_simp)
   have hcap := mul_le_mul_of_nonneg_right
     (add_one_le_exp (h^2/(4*(1-h)))) (show 0 ≤ 4*exp h by positivity)
   have hu : (1+exp h)^2 ≤ exp (h^2/(4*(1-h)))*(4*exp h) := by

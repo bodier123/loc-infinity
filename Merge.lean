@@ -21,5 +21,7 @@ public import Merge.Sphere.Limit
 public import Merge.Haar
 public import Merge.Neighbours
 public import Merge.Twirl
+public import Merge.HaarComparison
+public import Merge.Ancilla
 
 @[expose] public section

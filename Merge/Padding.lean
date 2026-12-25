@@ -29,7 +29,10 @@ private theorem entry (M : Op n) (a b : Letter) (i j : Word n) :
 theorem positive {M : Op n} (h : M.PosSemidef) : (op M).PosSemidef := by
   have hp := ((Matrix.PosSemidef.one (n:=Letter) (R:=ℂ)).kronecker h).submatrix
     (fun i : Word (n+1) => (i 0,Fin.tail i))
-  convert hp using 1
+  suffices e : op M = (Matrix.kronecker (α:=ℂ) (1 : Matrix Letter Letter ℂ) M).submatrix
+      (fun i : Word (n+1) => (i 0,Fin.tail i)) (fun i : Word (n+1) => (i 0,Fin.tail i)) by
+    rw [e]
+    exact hp
   ext i j : 1
   simp [op, Matrix.kronecker_apply, Matrix.one_apply, ite_mul]
 
@@ -110,7 +113,7 @@ theorem pooled (M : WordPOVM n A) (r : ListFn (Seeds n) A) :
   apply mean
   intro s z
   simp only [signedTotal, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-    ContinuousMap.abs_apply, ContinuousMap.sub_apply, signedRow,measurement,alice_cons,pull,
+    ContinuousMap.abs_apply, ContinuousMap.sub_apply, signedRow,measurement,POVM.effects_ofMatrices,alice_cons,pull,
     ContinuousMap.coe_mk,Fin.tail_cons]
 
 theorem pairs (h : PairSafe (n+1)) : PairSafe n := by
