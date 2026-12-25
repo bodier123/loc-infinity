@@ -890,10 +890,11 @@ out normalization and the marginals. \texttt{endpoint\_local} and
 \texttt{local\_fifty} state the critical and 50-copy conclusions with
 \texttt{QIT.Bell.IsLocal}.
 
-The scalar development in \texttt{Werner/Alignment.lean} also checks
-the endpoint limit, the pointwise reweighting estimate, the moment
-bound \texttt{two\_percent} from its weight hypotheses, sector constants
-and uniform perturbation on the finite alphabet. The Gaussian
+\texttt{activeGain\_eq} proves the sampling formula for $A_k$.
+\texttt{step\_of\_alignment} proves the strict increment bound in (7)
+for joint POVMs. Only the aggregate signs through the current step are
+needed. The scalar development also checks the endpoint limit, sector
+constants and uniform perturbation on the finite alphabet. The Gaussian
 construction, repeated-game amplification and the polynomial
 realization in §§7--10 are paper arguments. Run \texttt{make check} for Lean and the separate exact
 arithmetic checks. The value of $z_*$ is unknown.

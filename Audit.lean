@@ -249,3 +249,14 @@ example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
         0 ≤ q ∧ decode q = (1,P + ∑ S ∈ H, ξ S • δ S) ∧
         ∀ t, p t/2 ≤ q t ∧ q t ≤ 3*p t/2 :=
   shared M D m hm hn
+
+open Werner.Alignment Finset in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (f : Behavior X Y A B) (u : ℝ) (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u)
+    (k : ℕ) (hk : k+1 ≤ n)
+    (aligned : ∀ j, 1 ≤ j → j ≤ k+1 →
+      0 ≤ ∑ T ∈ powersetCard j univ, changeScore M D f T)
+    (pos : 0 < u - baseline M D f) (hit : u - baseline M D f ≤ activeGain M D f (k+1)) :
+    activeGain M D f (k+1) - activeGain M D f k < activeGain M D f (k+1)/50 :=
+  step_of_alignment M D f u hu k hk aligned pos hit
