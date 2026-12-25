@@ -26,5 +26,7 @@ public import Merge.Ancilla
 public import Merge.RayAverage
 public import Merge.Shift
 public import Merge.Critical
+public import Merge.Masked
+public import Merge.Endpoint
 
 @[expose] public section

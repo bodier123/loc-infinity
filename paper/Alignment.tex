@@ -794,21 +794,107 @@ the induction. Steering of two critical pairs in [1, Thm.~2] is
 consistent with both comparisons.
 
 \newpage
+\heading{A direct proof of the Bell comparison}
+We give a second proof of the implication needed from [1]. This is
+the route checked in Lean. Only one random ray is needed for a whole
+menu. Write $R=zz^*$ for a uniform unit ray in $\C^d$ and $\tau=I/d$.
+For any fixed unit projector $P=xx^*$, $0<h<1$, and continuous
+nonnegative convex $f$ on matrices, we have
+\[
+   (1-h)^{d-1}\E f((1-h)R+hP)\ \le\ \E f(R).                    \tag{A}
+\]
+This bound refers to one direction at a time. The next page shows
+how averaging over the directions in a POVM ties the questions together.
+
+\sub{Proof of (A).}
+Integrate vectors $v$ against Lebesgue measure with radial weight
+$w(s)=(1-|s-2|)_+$, $s=\|v\|^2$. For $w(s)>0$ use $R_v=vv^*/s$.
+Each integral of $w(s)f(R_v)$ is the same positive constant times
+$\E f(R)$. Indeed, a unitary change of variables preserves the weight
+and volume, and averaging the rotation sends every unit vector to the
+same uniform law. One can replace $s$ in the denominator by
+$\max(1,s)$ to make the integrand continuous everywhere.
+
+Write $v=\sqrt r\,u x+y$ with $y\perp x$, $|u|=1$ and $r\ge0$.
+In the complex coordinate on $x$, area is $\pi\,dr$ times normalized
+angular measure. Put $t=\sqrt{1-h}$ and
+\[
+    v_\pm=(t\sqrt r\ \pm i\sqrt{hs})u x+t y,\qquad s=r+\|y\|^2 .
+\]
+Both new vectors have squared norm $s$. Their average projector is
+$(1-h)R_v+hP$, so convexity bounds its value by the mean of the
+two new values. For fixed $r,y$, each sign rotates a uniform phase.
+The new squared radius on $x$ is $r+h\|y\|^2$. Integrating in $r$
+therefore translates the half-line into itself, with no Jacobian
+factor. Nonnegativity permits extending it back to the full half-line.
+Finally $y\mapsto t y$ has real Jacobian $t^{2(d-1)}$. This gives (A).
+
+\sub{Where dimension enters.}
+The exponent is the complex dimension of the complement. The argument
+allows $d=1$ and never multiplies local models. Averaging all columns of a
+single Haar unitary gives $\E R=\tau$ by the basis identity.
+
+\newpage
+\heading{Why the maximizing answers fit one table}
+Fix one Alice question and split its effects as $w_i P_i$, keeping
+each original answer label. Thus $\sum_i w_iP_i=I$, $w_i\ge0$ and
+$\sum_iw_i=d$. For a Bell functional, let $L_i(T)$ be the score with
+this answer and Bob's given POVMs evaluated linearly on $T$.
+Write $F(T)=\max_i L_i(T)$, and set
+\[
+ g(s)=\sum_i w_i\E [F(R+s\tau)-L_i(R+s\tau)],\quad
+ C=\sum_iw_i[L_i(\tau)-L_i(P_i)] .
+\]
+The maximum includes every label, even when its weight vanishes.
+Apply (A) separately to each nonnegative convex loss
+$T\mapsto F(T+s\tau)-L_i(T+s\tau)$ with direction $P_i$. After
+summing, Jensen's inequality on the maximum and linearity on the
+individual terms give
+\[
+  g(s)\ \ge\ (1-h)^{d-1}
+    \left[(1-h)g\!\left(\frac{s+h}{1-h}\right)+hC\right].
+\]
+Indeed the weighted mean of the shifted inputs is
+$(1-h)R+(s+h)\tau$. The maximizing label at that one point is
+available in every summand. This is the only pooling step.
+
+Let $b=\inf_{s\in\R}g(s)\ge0$. Taking the infimum gives
+$[1-(1-h)^d]b\ge h(1-h)^{d-1} C$. The factor in brackets is at most
+$dh$. Sending $h$ to zero gives $dg(0)\ge C$, or
+\[
+ \sum_i w_i\big[(d+1)L_i(\tau)-L_i(P_i)\big]\le d^2 \E F(R).
+\]
+Dividing by $d^2$ gives exactly the row bound for $\rho_*$.
+For the white state the bound follows from $L_i\le F$. Thus it holds
+on the full segment between them.
+
+Now sum over Alice questions. The same $R$ feeds every row.
+For each $R$, Alice's maximizing answers and Bob's Born probabilities
+are local, so their total score is at most the classical ceiling.
+Finite separation gives locality of the entire table. The proof works
+in every finite dimension and uses no postselection. Applied to (5)
+it closes the high-order estimate at every length. At $m=1$, setting
+every multiplier to one recovers $W^{\otimes N}$ for $N\le50$.
+
+\newpage
 \heading{Checks and sources}
 \sub{Verification scope.}
-The Lean file \texttt{Werner/Alignment.lean} imports \texttt{Werner.Bell} from the project.
-From the two block inequalities and the expansion identity, the theorem
-\texttt{masked\_local} proves locality of the high orders about $P_0$ with
-arbitrary simultaneous multipliers of magnitude up to two. The file also
-checks the pointwise reweighting estimate, the moment bound
-\texttt{two\_percent} from nonnegative weights and their caps, and the
-sector constants. The endpoint argument from the finite-step inequalities
-and the uniform perturbation of the finite word statistic are also
-checked in Lean. The Gaussian law, the quantum inputs to (5), the
-communication-free repeated game, and (10)--(12) are paper arguments.
-The separate Python check uses exact fractions. Run
-\texttt{make check} in the repository. No theorem identifies the
-unknown $z_*$ numerically.
+Theorems \texttt{haar\_shift}, \texttt{critical\_slack} and
+\texttt{symBlock\_nonneg} prove both block comparisons. The proof
+uses QuantumLib's unitary Haar measure, two-copy twirl and isometric
+POVM compression. \texttt{Werner.Alignment.masked} applies them to
+arbitrary joint POVMs, proving locality with simultaneous multipliers
+of magnitude at most two. \texttt{local\_fifty} states the unit-mask
+corollary with \texttt{QIT.Bell.IsLocal}.
+
+The scalar development in \texttt{Werner/Alignment.lean} also checks
+the endpoint limit, the pointwise reweighting estimate, the moment
+bound \texttt{two\_percent} from its weight hypotheses, sector constants
+and uniform perturbation on the finite alphabet. The Gaussian
+construction, the explicit common-law formula (6), repeated-game
+amplification and the polynomial realization in §§7--10 are paper
+arguments. Run \texttt{make check} for Lean and the separate exact
+arithmetic checks. The value of $z_*$ is unknown.
 
 \sub{Sources.}
 [1] Y.-X. Zhang and J.-L. Chen,

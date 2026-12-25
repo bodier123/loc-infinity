@@ -1,6 +1,6 @@
 # Referee report on the Werner-state argument
 
-**Verdict — open.** The evidence proves that $W=(23I-3F)/1448$ is entangled and that every finite Bell experiment on $W^{\otimes n}$ is local through **30 copies in Lean** and **1,026 copies on paper**. The strongest submitted bounds were 29 and 1,024 respectively. The extensions are part of this reconciliation. There is no all-copy proof or Bell-inequality violation here.
+**Verdict — open.** The evidence proves that $W=(23I-3F)/1448$ is entangled and that every finite Bell experiment on $W^{\otimes n}$ is local through **50 copies in Lean** and **1,026 copies on paper**. The strongest submitted bounds were 29 and 1,024 respectively. The extensions are part of this reconciliation. There is no all-copy proof or Bell-inequality violation here.
 
 **Defect requiring review.** The submitted fine Haar checker rounded an upper bound in the wrong direction. It returned success. The integer counterexample and the repair are below. The old all-copy pooling hypothesis is also false. The original repository correctly treated it as a hypothesis.
 
@@ -154,7 +154,7 @@ The converse uses a separable decomposition. Thus this linear pooling route char
 
 ## 7. Verification record
 
-**Rebuild.** Lean 4.20.0, mathlib `c211948581bde9846a99e32d97a03f0d5307c31e`. The cache endpoint returned HTTP 403, so the pinned dependencies were built from source. Each input tree had its own project build. All three original `make full` runs completed. The [replay driver](checks/Replay.lean) from the audit branch was also run on the other two builds. The original main's Tectonic download failed, so its note was compiled twice with pdfLaTeX and shell escape disabled. Both branch paper builds succeeded.
+**Historical rebuild.** Lean 4.20.0, mathlib `c211948581bde9846a99e32d97a03f0d5307c31e`. The cache endpoint returned HTTP 403, so the pinned dependencies were built from source. Each input tree had its own project build. All three original `make full` runs completed. The [replay driver](checks/Replay.lean) from the audit branch was also run on the other two builds. The original main's Tectonic download failed, so its note was compiled twice with pdfLaTeX and shell escape disabled. Both branch paper builds succeeded.
 
 | Source | Imported project modules | Theorems | Safe declarations replayed | Unsafe or partial entries excluded | Unsafe axioms among excluded | TeX references |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -188,4 +188,10 @@ The 19 Haar stages accepted 219,188 boxes at $Q=10^{23}$ and 327,474 at $Q=10^{2
 * **§9.** Positivity only on physical states would leave a hole. The penalty is positive on the full histogram simplex, including fabricated words. The games and polynomial are fixed before the final word length. The degree-$N$ perturbation comes last, with a finite minimum over replies.
 * **§10.** The extension to any polynomial needs both ends of the line. Below $-181$, dilute, then transpose Bob's whole POVM in an isotropic violation. An even monomial costs $181^r$ in the limit. The odd price still depends on the unknown endpoint. The twirled formula is exact at fixed feasible length. Convergence of the infimum gives no rate or attainment.
 
-The Lean proofs take the finite-step comparisons and the score expansion as hypotheses. They check the scalar limit, induction, tail, signed reweighting, crossing estimate and perturbation bound. The Gaussian construction, realization of the games and polynomial price theorem remain paper proofs. Sections 7–10 do not use Zhang–Chen. The exact checks exercise identities and small cases only.
+### Lean 4.33
+
+[HaarShift](Merge/HaarShift.lean) proves the contraction inequality (A) from complex area, the two phase completions and normalized Haar integration. [Shift](Merge/Shift.lean) and [Critical](Merge/Critical.lean) turn it into a score bound using one prior across the entire menu. [Endpoint](Merge/Endpoint.lean) states the result for the normalized critical state as QuantumLib Bell locality. This is the Bell implication of Zhang–Chen's first theorem. Their general steering theorem and Gaussian construction are outside this formalization.
+
+[HaarComparison](Merge/HaarComparison.lean) proves the other sign of (5). [Ancilla](Merge/Ancilla.lean) compresses each joint POVM by the sampled spectator rays. Consequently [Masked](Merge/Masked.lean) needs neither a model hypothesis nor a restriction to product measurements. At $m=1$ the constant mask recovers the original state through 50 copies. The independent 1,026-copy comparison in [Haar](Merge/Haar.lean) still has an analytic hypothesis.
+
+[Physical](Werner/Physical.lean) gives the old matrix and ensemble characterizations, including zero effects. [SeparableLocal](Werner/SeparableLocal.lean) compares the original cell order with the library polytope. [State](Merge/State.lean) identifies the Born table and the all-powers quantifier. Signed arrays remain necessary for score differences. The amplification and polynomial realization in §§7–10 remain paper proofs.

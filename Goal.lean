@@ -5,7 +5,8 @@ public import Merge
 @[expose] public section
 /-!
 **Lean.** The candidate W is entangled. Arbitrary finite joint POVMs are
-Bell local through 30 copies by the sphere construction. On the original
+Bell local through 50 copies by the alignment argument. The independent
+sphere construction gives a stronger response through 30. On the original
 phase prior the separate-pair condition fails by 27 and the full pooled
 condition by 76. Both failures concern proof methods.
 
@@ -187,29 +188,29 @@ theorem pair_failure_with_locality (lo : 27 ≤ n) (hi : n ≤ 30) :
   ⟨Probe.pair_failure lo,through_thirty hi⟩
 
 /-- Only a reduction. It imposes neither PairSafe nor Pooled. -/
-theorem from_thirty_one_iff : localPowers candidate ↔
-    ∀ n, 31 ≤ n → AllMeasurementsLocal n := by
+theorem from_fifty_one_iff : localPowers candidate ↔
+    ∀ n, 51 ≤ n → AllMeasurementsLocal n := by
   rw [powers_iff]
   constructor
   · exact fun h n hn => h n (by omega)
   · intro h n _
-    by_cases e : n ≤ 30
-    · exact through_thirty e
+    by_cases e : n ≤ 50
+    · exact Alignment.through_fifty e
     · exact h n (by omega)
 
 /-- If a violation exists, it has a permanent first length. The
-unconditional Lean lower bound here is independent of the Haar estimate. -/
+unconditional Lean lower bound here is independent of the 1,026-copy estimate. -/
 theorem violation_iff : ¬ localPowers candidate ↔
-    ∃ k, 31 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := by
+    ∃ k, 51 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := by
   constructor
   · intro h
-    rw [from_thirty_one_iff] at h
+    rw [from_fifty_one_iff] at h
     push Not at h
     obtain ⟨n,_,bad⟩ := h
-    obtain ⟨k,p,_,r⟩ := threshold_exists (l:=30) (u:=n) (P:=AllMeasurementsLocal)
-      local_down (through_thirty le_rfl) bad
+    obtain ⟨k,p,_,r⟩ := threshold_exists (l:=50) (u:=n) (P:=AllMeasurementsLocal)
+      local_down (Alignment.through_fifty le_rfl) bad
     exact ⟨k,p,r⟩
   · rintro ⟨k,p,r⟩ h
-    exact lt_irrefl k ((r k).mp (from_thirty_one_iff.mp h k p))
+    exact lt_irrefl k ((r k).mp (from_fifty_one_iff.mp h k p))
 
 end Werner.Merge.Lending

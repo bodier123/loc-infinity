@@ -20,12 +20,12 @@ run_cmd do
 run_cmd do
   let env ← getEnv
   let mut roots : Array Name := #[]
-  let mut thms := 0
+  let mut thms : Nat := 0
   let libs := [`Werner, `Dichotomy, `Merge, `Goal]
-  for (name, info) in env.constants do
-    if let some idx := env.getModuleIdxFor? name then
-      let mod := env.header.moduleNames[idx.toNat]!
-      if libs.any (·.isPrefixOf mod) then
+  for mod, data in env.header.moduleNames, env.header.moduleData do
+    if libs.any (·.isPrefixOf mod) then
+      for info in data.constants do
+        let name := info.name
         match info with
         | .axiomInfo a => unless a.isUnsafe do throwError "Project axiom {name}"
         | .thmInfo _ =>
@@ -136,13 +136,13 @@ example (n : ℕ) (hn : 0 < n) (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1) :
 example (n : ℕ) (hn : n ≤ 30) : AllMeasurementsLocal n := through_thirty hn
 example : ¬ PairSafe 27 ∧ AllMeasurementsLocal 27 :=
   pair_failure_with_locality le_rfl (by decide)
-example : localPowers candidate ↔ ∀ n, 31 ≤ n → AllMeasurementsLocal n :=
-  from_thirty_one_iff
+example : localPowers candidate ↔ ∀ n, 51 ≤ n → AllMeasurementsLocal n :=
+  from_fifty_one_iff
 example : localPowers candidate ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
   cofinal_iff
 
 example : ¬ localPowers candidate ↔
-    ∃ k, 31 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := violation_iff
+    ∃ k, 51 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := violation_iff
 
 section
 local instance : TopologicalSpace Sphere.Seed := ⊥
@@ -193,7 +193,7 @@ example : ∃ N : ℕ, ∀ n ≥ N, ∃ (M : WordPOVM n Bool) (r : ListFn (Six.B
     (Six.prior n).E (signedTotal (signed (Six.finiteFrame n) M) r) < 0 :=
   FiniteObstruction.six_eventual
 
--- Alignment is conditional on block comparisons. The endpoint uses finite h.
+-- Intermediate scalar lemmas. The unconditional quantum statements follow below.
 example {M G : ℝ} (step : ∀ h : ℝ, 0 < h → h < 1 →
     0 ≤ (1-Werner.Alignment.coeffZC h)*M + Werner.Alignment.coeffZC h*G) : 0 ≤ G :=
   Werner.Alignment.endpointZC step
@@ -212,3 +212,26 @@ example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     QIT.Bell.IsLocal (measured (onWords wernerState n) M D) := by
   rw [← local_iff, ← experiment_eq]
   exact through_thirty hu M D
+
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
+    {n : ℕ} (hn : n ≤ 50)
+    (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)) :
+    QIT.Bell.IsLocal (measured (onWords wernerState n) M D) :=
+  Alignment.local_fifty hn M D
+
+open Werner.Alignment in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → POVM A (Word n)) (D : Y → POVM B (Word n))
+    (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m)
+    (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
+    InLocalHull (readout M D (patch ∅ scaledFlip (family 0)) +
+      ∑ S ∈ Finset.univ.powerset with m ≤ S.card,
+        ξ S • readout M D (patch S (candidate - family 0) (family 0))) :=
+  masked M D m hm hn ξ hξ
+
+example {ι X Y A B : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    [Fintype X] [Fintype Y] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
+    [DecidableEq A] [DecidableEq B] (M : X → POVM A ι) (D : Y → POVM B ι) :
+    QIT.Bell.IsLocal (measured (Alignment.endpoint ι) M D) :=
+  Alignment.endpoint_local M D

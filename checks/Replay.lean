@@ -26,7 +26,7 @@ def main : IO Unit := do
   let source ← importModules #[{module := `Goal}] {}
   let mut imports : Array Import := #[]
   let mut constants : Std.HashMap Name ConstantInfo := {}
-  let mut modules := 0
+  let mut modules : Nat := 0
   for mod in source.header.moduleNames, data in source.header.moduleData do
     if project mod then
       modules := modules + 1
@@ -42,9 +42,9 @@ def main : IO Unit := do
   let external ← importModules imports {}
   if external.header.moduleNames.any project then
     throw <| IO.userError "Unexpected project module in the external environment"
-  let mut skipped := 0
-  let mut thms := 0
-  let mut unsafeAxioms := 0
+  let mut skipped : Nat := 0
+  let mut thms : Nat := 0
+  let mut unsafeAxioms : Nat := 0
   for (name, c) in constants do
     if c.isUnsafe || c.isPartial then
       skipped := skipped + 1

@@ -1,6 +1,6 @@
 # Can this Werner state stay Bell local at every tensor power?
 
-**Open.** For $W=(23I-3F)/1448$ on $\mathbb C^8\otimes\mathbb C^8$, where $F$ swaps the factors, the current bounds for **unrestricted** Bell experiments are **30 copies in Lean** and **1,026 copies on paper**. No Bell violation is known here. The swap expectation $-1/181$ proves [entanglement](Merge/State.lean).
+**Open.** For $W=(23I-3F)/1448$ on $\mathbb C^8\otimes\mathbb C^8$, where $F$ swaps the factors, the current bounds for **unrestricted** Bell experiments are **50 copies in Lean** and **1,026 copies on paper**. No Bell violation is known here. The swap expectation $-1/181$ proves [entanglement](Merge/State.lean).
 
 Each laboratory can use any finite collection of joint POVMs on all its copies. Local means the entire table of probabilities is a mixture of deterministic local response tables. See [the Bell definition](Werner/Bell.lean), [physical measurements](Werner/Quantum.lean) and [the target](Goal.lean). Ignoring extra sites is allowed. Locality at unbounded lengths would suffice to answer yes.
 
@@ -8,16 +8,17 @@ Each laboratory can use any finite collection of joint POVMs on all its copies. 
 
 | Status | Claim | Proof |
 | --- | --- | --- |
+| Lean | All measurements through 50. For any $N$, the orders $j\ge\lceil N/50\rceil$ stay local about the reference with arbitrary simultaneous multipliers in $[-2,2]$. | [Joint menus](Merge/Masked.lean), [proof](paper/Alignment.tex) |
 | Lean | All measurements through 30. One positive response per Alice POVM works for every Bob test and retains at least $2/401$ of the normalized positive part of the signed row. | [Sphere](Merge/Sphere.lean), [finite proof §§13–15](paper/main.tex) |
 | Paper | All measurements through 1,026. The corresponding retention exceeds 29% through 1,024 and 17.8% through 1,026. | [Haar integral and certificate](paper/haar.tex), [integer checks](checks/haar/verify.py). Lean verifies the [schedule](Merge/HaarSchedule.lean) and [implication from the estimate](Merge/Haar.lean). |
 | Lean | Any number of copies if Alice adaptively measures fresh blocks of at most 30 sites with classical memory. | [Physical protocols](Merge/Fresh.lean), [local model](Merge/Sphere/Fresh.lean) |
 | Lean | Any number if each Alice effect is a finite sum of positive matrices, each omitting some unordered pair of letters at each site in its nonzero entries. | [Positive completions](Merge/Completion.lean), [finite proof §10](paper/main.tex) |
 | Paper | Fresh blocks through size 1,026 at any length. Separate bounds for sums of products on crossing partitions, including 9,355,792,691 sites for blocks of size at most two. | [Weighted estimates §§6–10](paper/weighted.tex) |
-| Open | All joint POVMs at every length. A first violation would have to occur at 31 or later by Lean, at 1,027 or later by the paper proof. | [`from_thirty_one_iff`, `cofinal_iff`, `violation_iff`](Goal.lean) |
+| Open | All joint POVMs at every length. A first violation would have to occur at 51 or later by Lean, at 1,027 or later by the paper proof. | [`from_fifty_one_iff`, `cofinal_iff`, `violation_iff`](Goal.lean) |
 
 Bob's measurements are unrestricted in each row. **Lean** denotes a kernel-checked statement including its displayed hypotheses. **Paper** denotes a mathematical proof outside the kernel, sometimes with exact finite computations. **Open** means unresolved here. Numerical controls are diagnostics only.
 
-[Alignment](paper/Alignment.tex) bounds how much of a Bell gap can come from high orders. The [Lean proof](Werner/Alignment.lean) starts from two block inequalities. The [audit](AUDIT.md#alignment) separates those inputs from the result about low orders.
+[Alignment](paper/Alignment.tex) leaves one question. Can the lower orders exhaust the classical gap? The [Haar comparison](Merge/HaarShift.lean) and the [critical Werner model](Merge/Endpoint.lean) are checked for every finite dimension. The [audit](AUDIT.md#alignment) covers the polynomial argument and its limits.
 
 ## What failed
 
@@ -31,14 +32,14 @@ Read the [referee report](AUDIT.md) for the source comparison, the repaired roun
 
 ## Reproduce
 
-With [elan](https://lean-lang.org/install/), Make and Python 3.10+ with assertions enabled, run from this directory.
+Lean 4.33.0, Mathlib and [QuantumLib](https://github.com/Timeroot/Lean-QuantumInfo) are pinned. With [elan](https://lean-lang.org/install/), Make and Python 3.10+ with assertions enabled, run from this directory.
 
 ```sh
 lake exe cache get   # optional if building mathlib from source
 make check           # Lean, theorem types, axiom audit, arithmetic and paper references
 make replay          # second kernel pass over safe project declarations
 make full            # includes both certificate meshes and numerical controls, needs NumPy and SciPy
-make paper           # six notes in build/ using pdfLaTeX or Tectonic
+make paper           # LaTeX sources in paper/ to build/ using pdfLaTeX or Tectonic
 ```
 
 [Working on a proof](CONTRIBUTING.md) · [Type checks](Audit.lean) · [Continuous integration](.github/workflows/check.yml)
