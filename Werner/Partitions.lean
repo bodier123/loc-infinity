@@ -48,10 +48,10 @@ theorem positive_edge (f : I → C(Ω,ℝ)) (i : I) (z : Ω) :
   rw [max_eq_left h,max_eq_left h',parts]
   exact le_max_left _ _
 
-theorem crossing (μ : Mean Ω) (sizes : I → ℕ) (f : I → C(Ω,ℝ))
+theorem crossing_rates (μ : Mean Ω) (r : I → ℝ) (hr : ∀ i, 0 ≤ r i) (f : I → C(Ω,ℝ))
     (w : C(Ω,ℝ)) (h0 : ∀ z, 0 ≤ w z)
-    (h : ∀ i, SignBound μ (rate (sizes i)) (f i) (pos (rest f i)*w)) :
-    SignBound μ (∑ i, rate (sizes i)) (∏ i, f i) w := by
+    (h : ∀ i, SignBound μ (r i) (f i) (pos (rest f i)*w)) :
+    SignBound μ (∑ i, r i) (∏ i, f i) w := by
   unfold SignBound
   have hh := μ.mono (show neg (∏ i, f i)*w ≤
       ∑ i, neg (f i)*(pos (rest f i)*w) from by
@@ -65,12 +65,18 @@ theorem crossing (μ : Mean Ω) (sizes : I → ℕ) (f : I → C(Ω,ℝ))
   apply sum_le_sum
   intro i _
   apply (h i).trans
-  apply mul_le_mul_of_nonneg_left _ (rate_nonneg _)
+  apply mul_le_mul_of_nonneg_left _ (hr i)
   apply μ.mono
   apply ContinuousMap.le_def.mpr
   intro z
   simpa only [ContinuousMap.mul_apply,mul_assoc] using
     mul_le_mul_of_nonneg_right (positive_edge f i z) (h0 z)
+
+theorem crossing (μ : Mean Ω) (sizes : I → ℕ) (f : I → C(Ω,ℝ))
+    (w : C(Ω,ℝ)) (h0 : ∀ z, 0 ≤ w z)
+    (h : ∀ i, SignBound μ (rate (sizes i)) (f i) (pos (rest f i)*w)) :
+    SignBound μ (∑ i, rate (sizes i)) (∏ i, f i) w :=
+  crossing_rates μ (fun i => rate (sizes i)) (fun _ => rate_nonneg _) f w h0 h
 
 theorem crossing_at_cap (μ : Mean Ω) (sizes : I → ℕ) (f : I → C(Ω,ℝ))
     (w : C(Ω,ℝ)) (h0 : ∀ z, 0 ≤ w z)

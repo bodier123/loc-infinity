@@ -1,4 +1,4 @@
-.PHONY: check build audit test full paper
+.PHONY: check build audit replay test meshes full paper
 
 export LEAN_NUM_THREADS ?= 2
 export OPENBLAS_NUM_THREADS = 1
@@ -12,8 +12,17 @@ build:
 
 audit: build
 	lake env lean Audit.lean
+	$(PYTHON) scripts/check_schedules.py
+
+replay: build
+	lake env lean --run checks/Replay.lean
 
 test:
+	$(PYTHON) scripts/check_angular.py
+	$(PYTHON) scripts/check_wheel.py
+	$(PYTHON) scripts/check_pooling.py
+	$(PYTHON) scripts/check_sphere.py
+	$(PYTHON) scripts/check_weighted.py
 	$(PYTHON) scripts/check_lending.py
 	$(PYTHON) scripts/check_one_copy.py
 	$(PYTHON) scripts/sanity.py
@@ -23,16 +32,34 @@ test:
 	  $(PYTHON) "$$tmp/scripts/gen_tail.py"; \
 	  cmp Werner/Tail.lean "$$tmp/Werner/Tail.lean"
 
-full: check
+meshes:
+	@set -eu; for checker in checks/extra/Werner_Correction_Checks/check_repair.py \
+	    checks/extend_725.py checks/haar/verify.py; do \
+	  echo "Checking $$checker on both meshes"; \
+	  $(PYTHON) "$$checker"; \
+	  $(PYTHON) "$$checker" --audit; \
+	done
+
+full: check meshes
 	$(PYTHON) scripts/check_one_copy.py --all
 	$(PYTHON) scripts/check_controls.py
 	$(PYTHON) scripts/verify_werner_joint.py
 	$(PYTHON) scripts/schedule.py
 	$(PYTHON) scripts/swap_rates.py
 	$(PYTHON) scripts/verify_werner_swap.py
-	$(PYTHON) checks/extend_725.py
-	$(PYTHON) checks/extend_725.py --audit
 
 paper:
 	mkdir -p build
-	tectonic -X compile --outdir build paper/main.tex
+	@set -eu; for src in paper/*.tex; do \
+	  if command -v pdflatex >/dev/null 2>&1; then \
+	    for pass in 1 2; do \
+	      pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error \
+	        -output-directory=build "$$src"; \
+	    done; \
+	  else \
+	    tectonic -X compile --keep-logs --outdir build "$$src"; \
+	  fi; \
+	  log="build/$$(basename "$$src" .tex).log"; \
+	  test -s "$$log"; \
+	  if grep -E 'undefined references|undefined citations|multiply defined' "$$log"; then exit 1; fi; \
+	done

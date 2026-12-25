@@ -16,7 +16,7 @@ concurrency:
 jobs:
   proofs:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,5 +32,15 @@ jobs:
           auto-config: false
           use-mathlib-cache: true
       - run: make check
+      - run: make replay
       - name: Check pinned dependencies
         run: git diff --exit-code -- lean-toolchain lake-manifest.json
+
+  certificates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: make meshes

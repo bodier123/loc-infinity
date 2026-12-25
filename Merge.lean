@@ -8,3 +8,13 @@ import Merge.Parameters
 import Merge.Lending
 import Merge.PairBarrier
 import Merge.ThirdOutcome
+import Merge.RowCharges
+import Merge.Projective
+import Merge.Angular.Physical
+import Merge.FiniteObstruction
+import Merge.Padding
+import Merge.AffineThird
+import Merge.Sphere.Fresh
+import Merge.Sphere.Limit
+import Merge.Haar
+import Merge.Neighbours

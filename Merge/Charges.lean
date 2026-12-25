@@ -1,4 +1,9 @@
-import Merge.OneCopy
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-! Parity accounting. Each negatively signed term is covered by at least
 one single-bit deletion. A positive term can be used at most 2n times. -/

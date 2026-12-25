@@ -17,9 +17,9 @@ theorem one_obs : observable F 1 = 1 := by
   have e := response_sum _ D F.unit z
   simpa only [Fintype.sum_unique] using e
 
-theorem adj_obs (D : Op n) : observable F Dᴴ = observable F D := by
+theorem adj_response (v : Rays Ω n) (D : Op n) : responseMap (projector v) Dᴴ = responseMap (projector v) D := by
   ext z
-  have e : evalC (projector F.v) Dᴴ z = conj (evalC (projector F.v) D z) := by
+  have e : evalC (projector v) Dᴴ z = conj (evalC (projector v) D z) := by
     simp only [evalC, ContinuousMap.sum_apply, ContinuousMap.smul_apply, smul_eq_mul,
       tensor, ContinuousMap.prod_apply, map_sum, map_mul, map_prod, project_herm,
       Matrix.conjTranspose_apply, Complex.star_def]
@@ -27,19 +27,25 @@ theorem adj_obs (D : Op n) : observable F Dᴴ = observable F D := by
   exact (congrArg Complex.re e).trans (Complex.conj_re _)
 
 omit [Fintype A] [Nonempty A] in
-theorem hermitian_list {h : ListFn Ω A} (hh : h ∈ tests F A) :
-    ∃ H : A → Op n, (∀ i, (H i).IsHermitian) ∧ (∀ i, observable F (H i) = h i) := by
-  have rep : ∀ i, ∃ D, observable F D = h i := fun i => hh i (Set.mem_univ _)
+theorem ray_hermitian_list (v : Rays Ω n) {h : ListFn Ω A}
+    (hh : ∀ i, h i ∈ LinearMap.range (responseMap (projector v))) :
+    ∃ H : A → Op n, (∀ i, (H i).IsHermitian) ∧ (∀ i, responseMap (projector v) (H i) = h i) := by
+  have rep : ∀ i, ∃ D, responseMap (projector v) D = h i := fun i => hh i
   choose D hD using rep
   refine ⟨fun i => (1/2:ℝ) • (D i + (D i)ᴴ),?_,?_⟩
   · intro i
     unfold IsHermitian
     rw [conjTranspose_smul,star_trivial,conjTranspose_add,conjTranspose_conjTranspose,add_comm]
   intro i
-  rw [map_smul,map_add,adj_obs,hD]
+  rw [map_smul,map_add,adj_response,hD]
   ext z
   simp only [ContinuousMap.smul_apply,ContinuousMap.add_apply,smul_eq_mul]
   ring
+
+omit [Fintype A] [Nonempty A] in
+theorem hermitian_list {h : ListFn Ω A} (hh : h ∈ tests F A) :
+    ∃ H : A → Op n, (∀ i, (H i).IsHermitian) ∧ (∀ i, observable F (H i) = h i) :=
+  ray_hermitian_list F.v (fun i => hh i (Set.mem_univ _))
 
 theorem shifted_positive {H : Op n} (hh : H.IsHermitian) (c : ℝ)
     (bound : ∀ i, 0 ≤ 1/2 + c * hh.eigenvalues i) :

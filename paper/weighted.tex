@@ -1,0 +1,584 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.92in,headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,microtype,booktabs,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\renewcommand{\sfdefault}{phv}
+\renewcommand{\ttdefault}{pcr}
+\usepackage[pdfborder={0 0 0},pdftitle={Crossing partitions of the copies},pdfauthor={Research note}]{hyperref}
+\definecolor{ink}{HTML}{18334C}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{muted}{HTML}{526779}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\M}{\mathcal M}
+\newcommand{\note}[1]{\par\medskip{\sffamily\bfseries\color{accent}#1}\quad}
+\newcommand{\head}[2]{\noindent{\sffamily\bfseries\color{accent}#1}\hspace{0.65em}{\sffamily\bfseries\color{ink}\Large #2}\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}LOC-INFINITY\quad /\quad BELL LOCALITY}
+\fancyhead[R]{\small\sffamily\color{muted}RESEARCH NOTE}
+\fancyfoot[L]{\small\sffamily\color{muted}Positive probability rows for the Werner state}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\raggedbottom
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\negp}[1]{(#1)_{-}}
+\newcommand{\posp}[1]{(#1)_{+}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\EE}{\E_w}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\bet}{\beta}
+\newcommand{\gam}{\gamma}
+\newcommand{\fee}{\varepsilon}
+\newcommand{\kap}{\kappa}
+\newcommand{\Sec}[2]{\newpage\pdfbookmark[0]{#2}{h#1}\head{#1}{#2}}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\K}{K}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\PPt}{\mathsf P}
+\newcommand{\NNt}{\mathsf N}
+\newcommand{\br}[1]{\left[#1\right]}
+\newcommand{\signbound}[1]{\mathcal S_{#1}}
+\begin{document}
+\raggedright
+\pdfbookmark[0]{Scope and statements}{scope}
+{\sffamily\bfseries\color{ink}\fontsize{22}{25}\selectfont
+Crossing partitions of the copies\par}
+{\large\color{muted}A weighted Haar estimate and its use with the two-effect comparison\par}
+\medskip
+
+\note{Paper.}
+We use $W=(23I-3F)/1448$ on $\C^8\otimes\C^8$, where $F$ is swap.
+Take independent uniform complex unit vectors $q_s$ and put
+\[
+ P_q=qq^\dagger,\qquad K(q)=(26I-27P_q)/181,\qquad
+ X_M=\tr\big(M\textstyle\bigotimes_s K(q_s)\big).
+\]
+A real test of degree $d$ here is a polynomial in the entries of $P_{q_s}$,
+of degree at most $d$ \emph{separately} at each site, restricted to these
+projectors. The coefficients can couple all sites. In particular, real
+degree-one tests include the evaluations of all Hermitian matrices on
+Bob's product ray. Constant factors are allowed.
+
+\note{One effect.}
+For $1\le n\le231$, $M\ge0$ on $n$ sites, and $w=|H|$ with $H$ a
+degree-two test, we prove
+\[
+ \NNt(X_M,w)\le r_n\PPt(X_M,w),\qquad
+ \NNt(X,w)=\E X_- w,\quad \PPt(X,w)=\E X_+ w.             \tag{W}
+\]
+Here $X_\pm=\max(\pm X,0)$. The rates $r_n$ are the exact numbers in
+\texttt{Werner.Recurrence}. Taking $H=X_N h$ with a degree-one $h$
+gives the physical input of \texttt{WeightedPairs}. The bound includes
+weights that change sign before the absolute value.
+
+\note{Applications.}
+At each setting Alice may use a complete POVM whose effects are finite
+sums of tensor products of positive operators. Each summand can choose
+its own partition. With blocks of size at most two, we obtain locality
+through $9\,355\,792\,691$ copies. With one common block of size at
+most $1026$ and the rest partitioned into singletons and pairs, we allow
+$2\,800\,000\,000$ additional sites. Bob's joint POVMs are unrestricted.
+These assertions use the two-effect inequality (3) in \texttt{haar.tex}.
+The size restrictions apply to Alice. The question for arbitrary joint
+measurements at all powers remains open.
+
+\note{Verification.}
+Sections 1--5 supply analysis underlying the scalar inputs of
+\texttt{Werner.OneSite}. The checks in \texttt{scripts/check\_weighted.py}
+use exact fractions. Sections 6--10 specify which combinations are checked
+in Lean and which steps rely on the Haar law.
+
+\Sec{1}{The inductive step}
+Let $\tau=3/625$, $d=8/189$, $b=208/27$, $f=4\cdot10^{-11}$,
+$\delta=1-(1-\tau)(1-d)$ and $D=(189/181)/(1-\tau)$.
+For a step from $i$ to $i+1$ set
+\[
+ \sigma_\ell=\left(1-\frac1{7(\ell+1)}\right)^6,\quad
+ p_\ell=\tau+(1-\tau)\frac47\sigma_\ell,\quad
+ r_{i+1}=\frac{p_\ell r_i+f}{p_\ell-\delta+f},\qquad r_0=0 .
+\]
+Use $\ell=5000,500,100,40,22$ on successive ranges ending at
+$174,200,218,226,231$. Lean checks $0\le r_i<r_{i+1}<1/3$,
+$1-r_{i+1}\ge\ell(r_{i+1}-r_i)$, the defining balance identity
+and monotonicity of $r_i/i$ for $i>0$ (\texttt{transfer\_at}).
+
+Freeze all sites except the last. The contraction of $M$ with the other
+kernels is a Hermitian matrix $A$, possibly indefinite. Write $X(u)=u^*Au$,
+$t=\tr A/8$. The original response on the last ray $q$ is
+$S(q)=(208t-27X(q))/181$. For a replacement, sample $u$ uniformly in
+$q^\perp$ with probability $1-\tau$ and uniformly in $\C^8$ otherwise.
+Keep $w$ on $q$ in both cases. Let $K_p,K_n$ be the weighted positive
+and negative masses of $S$, and $P,N$ those of $X(u)$ in this coupling.
+
+Conditionally on $q$ one has
+$S/D=\E[X(u)\mid q]-\delta t$.
+For $t\le0$, convexity gives $S_-/D\le\E[X(u)_-\mid q]$.
+For $t>0$, divide $A$ by $t$ and the weight by its mean, omitting
+the trivial zero-weight case. For now $t=1$ and $\E w=1$. We will prove
+that for a reserve $R\ge0$,
+\[
+ (K_p-K_n)/D=P-N-\delta,\quad
+ K_n/D-N\le f-R,\quad p_\ell\le P+\ell R.                 \tag{1}
+\]
+Set $a=r_i$, $c=r_{i+1}$. The difference
+$(K_n-cK_p)/D-(N-aP)$ is
+\[
+ (1-c)(K_n/D-N)+c\delta-(c-a)P
+ \le (1-c)f+c\delta-(c-a)p_\ell=0.
+\]
+We used $1-c\ge\ell(c-a)$. For $t\le0$ the same expression has $c\delta t$
+in place of $c\delta$, and is nonpositive. Restore the scales. For each
+fixed $q,u$, compression of $M$ against $u$ is positive on the other
+sites, and $H$ still has degree at most two there. Thus integrating
+$N-aP$ over the frozen sites gives a nonpositive number by induction.
+The base is a nonnegative scalar. This proves (W) once (1) is established.
+
+\Sec{2}{What a degree-two weight can concentrate on}
+Fix an axis $e$ and put $x=|\langle q,e\rangle|^2$. It has density
+$\rho(x)=7(1-x)^6$ by the uniform-simplex law of squared moduli.
+Choose the global phase so $q=\sqrt{x}\,e+\sqrt{1-x}\,v$ with $v$
+uniform in the orthogonal sphere, independent of $x$. For each fixed
+$v$ the two signs of $v$ give
+\[
+ H=p(x)\pm\sqrt{x(1-x)}\,s(x),\qquad \deg p\le2,\quad \deg s\le1 .
+\]
+This follows by expanding each projector. Averaging the absolute values
+over the signs gives $g_v(x)=\max(|p(x)|,\sqrt{x(1-x)}|s(x)|)$.
+
+To recover the even polynomial use endpoints
+$(0,.049925,.202425,1)$, and for the odd polynomial use $(0,.18,1)$.
+Let $j=0,1$ respectively and $m=3-j$. For the successive intervals $I_l$ put
+\[
+ M_{lk}=\int_{I_l}y^k[y(1-y)]^j\rho(y)\,dy\quad(0\le k<m),
+ \qquad Q_l(x)=\sum_{k=0}^{m-1}(M^{-1})_{kl}x^k .
+\]
+Then a polynomial $p_j$ of degree below $m$ equals
+$\sum_l Q_l(x)\int_{I_l}p_j(y)[y(1-y)]^j\rho(y)\,dy$.
+The inverse identities and
+\[
+ 4^{-j}|Q_l(x)|\le76x^2\quad(.4\le x\le1),\qquad
+ |Q_l(1)|<75\quad(j=0)
+\]
+are verified over the rationals. The sign check substitutes
+$x=(.4+z)/(1+z)$, clears the denominator and checks coefficients.
+For $j=1$ one factor $1/2$ comes from $\sqrt{x(1-x)}$ and the other
+from $\sqrt{y(1-y)}$. Thus both entries in the maximum are bounded
+by $76x^2\int g_v\rho$. At $x=1$ only the even term survives.
+
+Average over $v$ and use $\E w=1$. Writing $\E_w$ for weighted
+expectation yields
+\[
+ \E[w\mid x]\le76x^2\ (x\ge .4),\qquad
+ w(q)\le75,\qquad
+ \E_w x<.45,\qquad \Pr_w(x>1/2)<.19 .                    \tag{2}
+\]
+For the pointwise claim, take the axis through the desired $q$.
+For the last two bounds integrate $76x^2(x-.4)_+$ and
+$76x^2\mathbf1_{x>1/2}$ against $\rho$, adding $.4$ to the first.
+In particular $\E[wP_q]\le .45 I$ as an operator, uniformly in the axis.
+
+
+\Sec{3}{Geometry and the reserve}
+In the normalized case let $L$ be the largest eigenvalue of $A$, take $e$
+a top eigenvector and write $c=X(q)$, $S=8-c$. Let $P_q^+,P_q^-$
+denote the positive and negative masses of $X(u)$ for uniform
+$u\perp q$. In this section use $p=P_q^+$, $m=P_q^-$.
+Then $p-m=S/7$. Almost surely $x<1$. The expectation of $A$ on the
+normalized projection of $e$ into $q^\perp$ is
+\[
+ \beta=\frac{L(1-2x)+xc}{1-x}.
+\]
+On the event that the squared overlap of $u$ with this direction
+is at least $\theta$, the mean projector is
+$\theta$ times the projector onto that direction plus $(1-\theta)I_{q^\perp}/7$.
+Indeed the squared overlap has density $6(1-t)^5$ and the remaining
+coordinates are rotationally invariant. Consequently
+\[
+ p\ge(1-\theta)^6\big(\theta\beta+(1-\theta)S/7\big)
+       \qquad (0\le\theta\le1).                                      \tag{3}
+\]
+Define $R_q=(p-d)_+$ and $J_q=(d-p)_+$ for $c>b$. Otherwise put
+$R_q=m$, $J_q=0$. With $\eta=\E_{u\ {\rm Haar}} X(u)_-$ and
+$R=(1-\tau)\E_w R_q$, direct subtraction gives
+\[
+ N=(1-\tau)\E_w m+\tau\eta,\quad
+ K_n/D-N=(1-\tau)\E_w J_q-R-\tau\eta .                     \tag{4}
+\]
+Here $(d-S/7)_+-m=J_q-R_q$, including at $c=b$.
+
+\note{Lean.}
+These facts meet the hypotheses of \texttt{Geometry.unified} in
+\texttt{Werner/Integration.lean}. It proves, for $\ell\ge22$,
+\[
+ p+\ell R_q\ge\frac{\sigma_\ell}7
+ \left(4+(L-4)_+(1-2x)-\mathbf1_{L>b,\ x>1/2}\right).      \tag{5}
+\]
+To see how, use $(1-x)\beta+xS=4+(L-4)(1-2x)$. For $L\le4$,
+$p\ge S/7\ge4/7$. For $L>4$, $c\le b$, use (3) with
+$\theta=(1-x)/(7(\ell+1))$ in $(1+\ell)p-\ell S/7$ when $\beta>0$.
+The estimate $(1-\theta)^7\ge1-7\theta$ suffices. For $\beta\le0$
+use $p\ge S/7$. For $c>b$ one has $p+\ell R_q\ge23p-22d$.
+Write $A_0=(1-x)\beta+xS$. For $x\le1/2$, use $\beta\ge c$
+and (3) at $1/4$. For $x>1/2$ and $A_0\le1$ the indicator pays for
+$A_0$. Otherwise $(1-x)(\beta+S)=A_0+(1-2x)S\ge .7 A_0$ since $S<.3$.
+Use $\beta+S\ge1.4A_0$ in (3) at $1/8$ as in \texttt{Werner/Reserve.lean}.
+
+Taking expectations in (5) gives at least $4\sigma_\ell/7$ by (2)
+and $(b-4)(1-2\cdot.45)>.19$. Now $P=(1-\tau)\E_w p+\tau(1+\eta)$,
+proving the last claim of (1).
+
+\Sec{4}{Bounding the loss}
+We need $(1-\tau)\E_w J_q\le f+\tau\eta$. We will in fact use
+$f'=3.995\cdot10^{-11}$ in this inequality.
+
+\note{A spectral lower bound.}
+Suppose that $A$ has trace eight and the sum of its negative
+eigenvalue magnitudes is $u>0$. Split the spectrum into $k$ positive
+and $8-k$ other eigenvalues. Convexity and permutation symmetry allow
+averaging within each group to lower bound $\eta$. For
+$T\sim{\rm Beta}(k,8-k)$ the resulting bound is
+\[
+ J_k(u)=\E\left(\frac{u}{8-k}(1-T)-\frac{8+u}{k}T\right)_+ .
+\]
+This function is convex in $u$, nonnegative and zero at zero, hence
+nondecreasing for $u\ge0$. The exact integral stops at
+$uk/[8(8-k+u)]$. One can also isolate the largest eigenvalue
+$L\ge8$ and average all seven others, irrespective of signs. This gives
+\[
+ \eta\ge J_1(L-8)=(7/8)^8L^8/[7(L-1)^7]-1 .
+\]
+
+\note{Large top eigenvalue.}
+A positive loss forces $L\ge c>b$, $p<d$. Then (3) at $1/8$
+implies
+\[
+ x>\frac{L-.8}{2L-.8-b}=1-y,\qquad y=\frac{L-b}{2L-.8-b}.
+\]
+Indeed $x\le1/2$ gives $\beta\ge c$. Between $1/2$ and the displayed
+threshold one has $\beta-c\ge .8-b$ by the projection formula. Both
+cases contradict $p<d$ by (3). This is \texttt{cap\_location}.
+Since $1-y>1/2$ and $J_q\le d$, (2) gives
+\[
+ (1-\tau)\E_w J_q\le
+ (1-\tau)d\cdot76\,y^7(1-7y/4+7y^2/9)=:C(L).
+\]
+For $L\ge8.11$, Lean proves $C(L)\le\tau J_1(L-8)$
+(\texttt{tail\_bound}). The checker independently clears positive
+denominators, obtains a degree-17 polynomial in $L-8$ and tests
+coefficients after interval transformations and a shift on the last ray.
+
+For $L\le b$ there is no loss. For $b<L<8.11$ the threshold decreases
+with $L$, so the loss is at most $C(8.11)<\tau\,10^{-6}$.
+This suffices when $\eta\ge10^{-6}$. It remains to examine a small
+neighborhood of the positive cone.
+
+\Sec{5}{Small loss and strict slack}
+Use the following rational rows, with $\eta$ between the lower and
+upper endpoints. Here $U$ bounds the sum of positive eigenvalues and
+$B$ bounds the largest one.
+\[
+\begin{array}{rrrrr}
+ \eta_{\rm lo}&\eta_{\rm hi}&B&U&\text{loss bound}\\ \hline
+ 0&10^{-8}&8.0011&8.21&3.99\cdot10^{-11}\\
+ 10^{-8}&10^{-6}&8.011&8.43&5.29\cdot10^{-11}
+\end{array}
+\]
+In each row $J_1(B-8)>\eta_{\rm hi}$ and
+$\min_{1\le k\le7}J_k(U-8)>\eta_{\rm hi}$. Section 4 justifies both
+spectral bounds. The vector
+$(B,U-B,0,0,0,0,0,8-U)$ majorizes this spectrum, since its first
+partial sum is $B$, all intermediate sums are $U$, and both totals
+are eight.
+
+By $p\ge S/7$ we have $J_q\le(c-b)_+/7$. Replacing the density by
+$75$ and using the symmetric convex function
+$\E_q(\sum_j \lambda_j |q_j|^2-b)_+$ lets us use the majorizing vector.
+Only its first entry exceeds $b$. For this vector the exact integral is
+\[
+ \frac{(B-b)^8}{8\prod_{j>1}(B-\lambda_j)} .
+\]
+In fact the survival probability above $s\in[b,B]$ is the volume ratio
+of a corner simplex, $\prod_{j>1}(B-s)/(B-\lambda_j)$. Integrate in $s$.
+The last denominator factor satisfies $B-8+U\ge B$, hence
+\[
+ (1-\tau)\E_w J_q
+ \le \frac{75(1-\tau)(B-b)^8}{56(2B-U)B^6}
+ \le f'+\tau\eta_{\rm lo}.
+\]
+These comparisons, including the two displayed loss bounds, are checked
+by \texttt{verify\_werner\_joint.py} and \texttt{check\_weighted.py}.
+This proves (1) and completes the induction.
+
+\note{Strictness.}
+For nonzero $M\ge0$ and $H$ nonzero as a function, (W) is strict
+at positive lengths. Section 1 saves $(1-c)(f-f')$ on each normalized
+positive-mean slice. Before scaling, the saved quantity also includes
+$t_+$ and the slice weight. The mean of $t$ over the frozen rays is
+$\tr M/8^n>0$. Its positive set contains an open set. The nonzero
+real-analytic function $H$ cannot vanish there for every last ray, by
+connectedness and unique continuation. The integrated saving is positive.
+
+\note{Scope.}
+Lean proves \texttt{certified\_iff} for nonnegative weights through 231.
+Thus (W) supplies \texttt{Certified} on paper even where intermediate
+compression data have not been formalized. This also explains why the
+formal chain alone cannot certify the physical estimate.
+
+
+\Sec{6}{Combining the two comparisons}
+Call $a\ge0$ a ratio for $X$ at weight $w\ge0$ if
+$\NNt(X,w)\le a\PPt(X,w)$. Equivalently the negative mass is at most
+$a/(1+a)$ of $\E |X|w$, interpreted by multiplication even at zero.
+
+\note{Lean.}
+For $X=\prod_i X_i$, let $X_{\hat\imath}=\prod_{j\ne i}X_j$.
+If $X_i$ has ratio $a_i$ at weight $(X_{\hat\imath})_+ w$, then
+$X$ has ratio $\sum_i a_i$ at weight $w$. Indeed
+\[
+ X_-\le\sum_i(X_i)_-(X_{\hat\imath})_+,\qquad
+ (X_i)_+(X_{\hat\imath})_+\le X_+ .
+\]
+This is \texttt{crossing\_rates}. If $X,Y$ have ratios $a,b$ at
+weights $|Y|w,|X|w$ respectively and $ab<1$, then $XY$ has ratio
+\[
+ R(a,b)=\frac{a+b+2ab}{1-ab}.                                 \tag{6}
+\]
+The fraction of opposite signs is at most $a/(1+a)+b/(1+b)$
+by the union bound, giving (6) (\texttt{two\_orders}).
+
+\note{Paper application.}
+Take two tensor-product summands of effects of the same POVM, with
+responses $X,Y$, and $w=|h|$ for an arbitrary degree-one score.
+Use (W) on each block of $X$, freezing the other sites.
+$Yh$ still has degree at most two on this block, even if the partitions
+cross. The factor $(X_{\hat\imath})_+$ is fixed. Integrating and applying
+the first rule gives $a=\sum_i r_{|i|}$ for $X$ at weight $|Yh|$,
+where $|i|$ denotes block size. Interchanging the two terms gives $b$.
+For maximum block size $k\le231$ one has $a,b\le n r_k/k$.
+If both are at most $1/3$, (6) gives $R\le1$.
+
+The following are the thirteen strict budgets from
+\texttt{Werner.Arithmetic}, $\lceil k/(3r_k)\rceil-1$.
+\[
+\begin{array}{r r@{\qquad} r r@{\qquad} r r}
+ k&n&k&n&k&n\\ \hline
+ 2&4\,200\,016\,404&32&870\,994\,907&200&2\,989\\
+ 3&4\,018\,385\,665&64&106\,435\,189&230&254\\
+ 8&3\,192\,468\,401&100&7\,660\,285&231&233\\
+ 16&2\,142\,662\,575&128&897\,677&&\\
+ 25&1\,311\,672\,656&160&73\,020&&
+\end{array}
+\]
+These are limits for this estimate. The original checker
+\texttt{verify\_werner\_joint.py} uses an earlier 230-step schedule.
+
+\Sec{7}{Shared blocks and the full measurement}
+A group of sites may be a union of complete blocks on both sides.
+One can thus factor $XY=\prod_g Z_g$ over such disjoint groups.
+Within a group, either use (6) or combine the two positive operators
+on its entire support using (3) of \texttt{haar.tex}. The latter gives
+the ratio $e_k/(1-e_k)$ on $k\le1026$ sites. In both cases the weight
+is $|h|$ times the positive part of the product of the other groups.
+After freezing outside the group this extra factor is constant.
+So the first rule of Section 6 applies again. This avoids any
+independence assertion for the signs.
+
+For example $1460$ groups of size $725$, covering $1\,058\,500$ sites,
+fit since $1460e_{725}/(1-e_{725})<1$ with the \emph{new} errors.
+Alternatively take one group on up to $1026$ sites and a remaining
+group of $10^9$ sites partitioned on each side into singletons and pairs.
+Their partitions may cross. By the size-two budget each side costs
+at most $2/25$ on this last group, giving $R(2/25,2/25)=4/23$.
+The total ratio is less than
+\[
+ \frac{1643}{2000}+\frac4{23}<\frac{249}{250}.
+\]
+The scalar steps and the composition under the stated integral inputs
+are Lean theorems in \texttt{Merge/Grouped.lean}. The next sections
+improve the pair budget.
+
+\note{From summands to experiments.}
+A ratio at most $r\le1$ means
+\[
+ \E XY |h|\ \ge\ \frac{1-r}{1+r}\E |XYh|.                       \tag{7}
+\]
+For every pair of summands use its own grouping, with a common upper
+bound $r$. Sum (7) over all pairs of summands in two effects. Linearity
+on the left and the triangle inequality on the right preserve (7) for
+the full effects. Apply the threshold and separation argument of
+\texttt{haar.tex}, Section 1. The POVM as a whole must sum to the identity.
+We require no normalization of the summands or of individual tensor
+factors. A setting may choose a new decomposition. Every setting still
+uses the same product Haar prior, so the entire behavior is local.
+
+For $r<1$, (7) has error $r/(1+r)$. The clipped row can be retained
+with coefficient $1-r$ by Section 19 of \texttt{haar.tex} and
+\texttt{pair\_repair}. In particular the mixed example retains at least
+$1/250$. A failure of either grouping criterion says nothing by itself
+about Bell nonlocality.
+
+\Sec{8}{The cost of replacing a signed kernel}
+We can avoid paying (W) separately for every small factor in each term.
+The key is a relative estimate on integrals of absolute values.
+
+\note{Paper lemma.}
+Let $Y=X_N$ on $1\le k\le10$ sites, $N\ge0$. Replace $K$ at one site
+by its operator absolute value, obtaining $Y'$. For $w=|H|$ with
+$H$ of degree at most two,
+\[
+                         \E |Y'|w\le1.07\,\E |Y|w .                    \tag{8}
+\]
+Freeze the other sites and write $A,t,\eta$ as in Section 1, now
+without rescaling. Write $V=\tr A_+$ and $u=\tr A_-$.
+Then
+\[
+                       V\le(41/5)t+21\,000\,001\eta.                  \tag{9}
+\]
+If $u\le t/5$, use $V=8t+u$. Otherwise $V<41u$. When $V>0$,
+average over the $j$ positive and $8-j$ other eigenvalues separately,
+then increase the sum of the positives to $41u$, which can only lower
+the negative expectation. After division by $5u$ the trace is eight
+and the negative mass is $1/5$. Thus
+$\eta\ge5u\min_{1\le j\le7}J_j(1/5)\ge u/21\,000\,000$ by exact integration.
+Since $-t\le\eta$ this proves (9). For $V=0$ use $\eta=-t$.
+
+Let $W_0$ be the average of $w$ over this site's $q$, and put
+$T=\E W_0t$, $H_0=\E W_0\eta$. For every fixed $u_0$ on the ordinary
+sphere, compression of $N$ against $u_0$ is positive. Apply (W) to that
+compression with $q$ fixed in the weight. Average over independent
+$u_0,q$. The positive mass is $T+H_0$, so
+$H_0\le r_{k-1}(T+H_0)$. This includes the scalar base case. Therefore
+$T\ge0$ and $H_0\le10^{-9}T$, by the first nine rates.
+
+By (2), $\E_q wP_q\le .45W_0 I$. Consequently, with $B=\E|Y|w$,
+\[
+ 181 B\ge181\E Yw\ge208T-27\cdot.45\,\E W_0 V .
+\]
+Now $|K|=(26I-25P_q)/181=(25/27)K+52I/4887$, and
+$\E W_0 |t|\le T+2H_0$. Thus
+\[
+ \E |Y'|w\le(25/27)B+(416/4887)(T+2H_0)\le1.07B .
+\]
+The last computation is \texttt{replacement\_cost}. Replacements can
+be iterated. Indeed $|K|$ is the image of $K$ under the completely
+positive map $A\mapsto(25/27)A+(52/4887)\tr(A)I$.
+Move the map to $N$ by its adjoint, preserving positivity on all sites.
+
+\Sec{9}{Only the intersecting blocks need a replacement}
+Write $X=\prod_i X_i$, $Y=\prod_j Y_j$ for two summands with blocks
+of size at most $b\le10$. Let $B=\E |XYh|$.
+Fix an $X$-block $i$ of size $k_i$. Let $d_i$ count all sites of the
+$Y$-blocks meeting $i$. Thus $d_i\le b k_i$.
+Replace $K$ by $|K|$ on \emph{every site} of these $Y$-blocks.
+Each modified factor is nonnegative and dominates the original absolute
+value, since $-|L|\le L\le|L|$ for a Hermitian tensor product $L$
+and $|L|$ is the tensor product of the absolute values.
+The modified integral $B'$ costs at most $1.07^{d_i}B$ by (8).
+Indeed, on each $Y$-block the other $Y$-factors are fixed, and $|Xh|$
+is the absolute value of a degree-two test.
+
+Freeze the sites outside $i$. In each meeting block the outside
+kernels are now positive. Contraction there leaves a positive operator
+on the intersection. Move the maps of Section 8 to those operators
+on the remaining sites, then tensor them. Their joint response on $i$
+has the form $X_N$ with $N\ge0$ and is pointwise nonnegative.
+Only now do we apply (3) of \texttt{haar.tex} to $X_i,X_N$.
+The factors outside $i$ enter in absolute value. This proves
+\[
+ \E \mathbf1_{X_i<0}|XYh|\le e_{k_i} B'\le e_{k_i}\,1.07^{d_i}B .
+\]
+The analogous estimate holds for every $Y$-block. A negative product
+requires a negative factor. Summing over \emph{both} partitions gives
+the negative fraction $q\le\sum_i e_{k_i}\,1.07^{d_i}$, with the sum
+now over their disjoint union of labels. For $b=2$ the cost per site
+per partition is bounded by
+\[
+ p=\max_{k=1,2}e_k1.07^{2k}/k = e_2(1.07)^4/2 < 2673/10^{14}.
+\]
+Thus $q\le2np$. The last integer with $4np<1$ is $9\,355\,792\,691$
+(\texttt{pair\_cap}). At $9\cdot10^9$ sites $q<241/500$. At $2.8\cdot10^9$ sites
+we have $q<3/20$, or ratio at most $3/17$. Alongside the common block
+of Section 7 the ratio is less than
+$1643/2000+3/17<499/500$. The clipped row retains at least $1/500$.
+Using the exact $r=e_{1026}/(1-e_{1026})$ instead, the last integer
+with $r+2np/(1-2np)<1$ and $2np<1$ is $2\,836\,701\,603$
+by \texttt{check\_weighted.py}. These endpoints concern the stated
+uniform prices. No claim of optimality over partitions is needed.
+
+\note{Lean and paper.}
+\texttt{Merge/Neighbours.lean} checks the costs, the union bound and
+both budgets. Its \texttt{Controlled} input is supplied here on paper.
+Replacing only the shared sites would leave signed contractions on the
+unshared part of a meeting block. The positivity argument requires the
+entire meeting block.
+
+
+\Sec{10}{One finite design and arbitrarily many fresh blocks}
+The heavy-atom obstruction for the original finite two-design is
+compatible with the Haar argument. A sufficiently fine finite law works
+simultaneously for the indicated finite range.
+
+\note{Exact moments, approximate integrals.}
+Take the one-site finite two-design \texttt{Six.frame}. Any unitary
+rotation preserves both design moments. Partition the compact group
+$U(8)$ into finitely many Borel cells of diameter tending to zero and
+mix one rotation per cell with its Haar cell mass. These finite designs
+converge weakly to the uniform sphere by uniform continuity and unitary
+invariance. Their independent products converge weakly at each fixed
+length. The representation of $W$ is exact at every stage.
+
+For a fixed $n$, normalize nonzero $XY$ and $h$ separately by their sup
+norms. They lie on unit spheres of finite-dimensional spaces of real
+analytic functions of degrees two and one on the product of spheres.
+These unit spheres are compact. The Haar integral $\E |XYh|$ has a
+positive minimum over the two unit spheres. Two nonzero analytic
+functions on this connected manifold have nonempty intersecting open
+nonzero sets, and Haar has full support. Both families of integrands
+$XY|h|$ and $|XYh|$ are compact in uniform norm. Weak convergence is
+uniform on them by a finite net. Identically zero functions need no
+estimate.
+
+Consequently any strict positive comparison in this note or (3) of
+\texttt{haar.tex} transfers with arbitrarily small loss in its
+coefficient. For (W) use instead the compact PSD trace-one slice and
+unit degree-two weights before absolute value, and the strict slack of
+Section 5. Finitely many lengths require just one sufficiently fine
+one-site law. In particular it can serve through $1026$ with retention
+above $.29$ through $1024$ and above $.178$ through $1026$.
+Through $725$ choose the error also below the older schedule, using
+\texttt{Haar.improves}. This supplies \texttt{FiniteInput} there by
+\texttt{ray\_proof\_iff}. No effective support size is asserted.
+A design with a heavy atom still fails as proved in \texttt{HeavyAtom}.
+
+\note{Fresh measurements.}
+For any total length, give Bob all the independent rays. At a node of
+a finite Alice protocol, simulate the chosen POVM on fresh sites using
+its probability row on just those rays. Discard those sites. The next
+choice may depend on all earlier answers. Each branch uses disjoint
+sets, so multiplying its response functions gives its operator moment
+by independence. Unused rays contribute the maximally mixed marginal.
+Summing leaves and applying any Bob POVM gives the desired behavior.
+For the sphere law, \texttt{Sphere.local\_protocol} proves this for
+blocks of up to 30 sites in Lean. This argument allows blocks of up to $1026$ sites
+with arbitrary joint measurements and the restricted larger blocks
+above. It does not cover a protocol that keeps quantum memory across
+these blocks.
+
+\end{document}

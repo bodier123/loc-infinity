@@ -1,32 +1,35 @@
-# Working on a proof
+# Working on the all-copy question
 
-Start with [Goal.lean](Goal.lean). The target is `localPowers candidate`. The open hypothesis in `via_pooling` is one way to get there.
+Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target is `localPowers candidate`. Its Lean reduction `from_thirty_one_iff` starts at 31. The [paper proof](paper/haar.tex) covers the next 996 lengths. Any cofinal set of lengths suffices by `cofinal_iff`.
 
-## Two questions worth a branch
+## Questions worth pursuing
 
-1. Can we prove `Pooled 6`? The [abstract counterexample](Merge/PhaseLimit.lean) already obeys all the one-bit bounds. A proof using the masks needs another property of the [actual measurement table](Merge/PhasePool.lean).
-2. Which third scores work in [the three-outcome example](Merge/ThirdOutcome.lean)? Keep the measurement fixed. Replace the midpoint by a general convex combination of the first two scores. Check the endpoints as well as the midpoint.
+1. **Open.** Can the physical Haar comparison be formalized? The [estimate](Merge/Haar.lean) requires one frame for all measurements at a length. The [row schedule](Merge/HaarSchedule.lean) alone cannot supply it. The [weighted proof](paper/weighted.tex) also has analytic inputs.
+2. **Open.** Can one use responses that depend on the entire local measurement, or prove a score ceiling directly at unbounded lengths? The [support condition](Merge/Completion.lean) and [fresh-block protocol](Merge/Fresh.lean) give two precise all-length classes. An unrestricted quantum memory across blocks is a different problem.
+3. **Open.** What are the first failures of the original `PairSafe` and `Pooled`? Any sharp value needs both a witness and a lower range. See [the windows](Goal.lean). The six-copy case and [constant affine third scores](Merge/AffineThird.lean) have been resolved in Lean.
+4. **Open.** Is there a Bell functional with a rigorously certified violation by this state? Specify every setting, effect and output and prove the classical bound against whole-setting strategies. A counterexample to [pooling](Merge/FullPool.lean) closes that particular route.
 
-A negative pair rules out a pairwise argument. A negative sum would rule out this sufficient condition. A Bell violation requires a separate witness. Keep those conclusions distinct.
+## Evidence and review
 
-## Review
+Use one branch per claim. Give the exact statement, its hypotheses and the step that uses it. Record failed approaches with a counterexample or the precise gap.
 
-Use one issue and one branch per claim. Give the exact statement and the next proof step that would use it. A counterexample is useful if it closes a route. Leave scratch calculations on the branch.
-
-- Put new proofs beside their dependencies. Import them through the corresponding library root so `Goal` reaches them.
-- Express an open estimate as a proposition or a named hypothesis. Put all measurement restrictions in the theorem type. Keep `sorry` and new axioms off main.
-- For a change to the main result, update the type checks in [Audit.lean](Audit.lean) and the [LaTeX note](paper/main.tex). Use `\lean{Lending.through_five}` for declarations relative to `Werner.Merge`.
-- Keep the exact inputs and a rerunnable check for a computational claim. Label numerical evidence separately.
+* Label results **Lean**, **paper** or **open**. State whether the claim concerns the state, a particular law, or a conditional estimate. Report numerical tests separately.
+* Put proofs beside their dependencies. Import them through the library roots so that `Goal` reaches them. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms off main.
+* For a change in scope add an explicit type check in [Audit.lean](Audit.lean). In [the formal proof guide](paper/main.tex), use e.g. `\lean{Lending.through_thirty}` for names relative to `Werner.Merge`. Reference resolution only checks names.
+* For a computational bound give exact inputs, directed-rounding arguments and a reproducible checker. Test limiting cases. Keep the pinned original checker and its hash intact when extending a schedule. Commit TeX sources only, leaving generated files under `build/`.
 
 ## Checks
 
-Run `lake exe cache get` after cloning. The toolchain and mathlib revision are pinned. Use `lake build Merge.ThirdOutcome` to rebuild one module.
+Use Lean 4.20.0 and the revision in [lake-manifest.json](lake-manifest.json). Run `lake exe cache get` if available. A build from source also works. Use `lake build Merge.Sphere` to build one import tree.
 
 | Command | Scope |
 | --- | --- |
-| `make check` | Lean build, import and axiom audit, theorem types, LaTeX references, rational checks and regeneration of the tail polynomial |
-| `make test` | Fast arithmetic checks without Lean |
-| `make full` | Also run the numerical controls and both interval meshes. Requires NumPy and SciPy |
-| `make paper` | Compile with Tectonic into the ignored `build/` directory |
+| `make test` | Standard-library Python, exact regressions and byte comparison of the generated tail polynomial |
+| `make audit` | Build, imports, transitive axioms, named references, theorem types and comparison of compiled schedules against scripts and printed data |
+| `make check` | `audit` and `test` |
+| `make replay` | Kernel replay over direct external imports, with excluded unsafe and partial declarations counted |
+| `make meshes` | Both partitions of the 721, 725 and 1,026 calculations |
+| `make full` | `check`, `meshes` and remaining legacy and numerical checks including NumPy and SciPy controls |
+| `make paper` | All five notes using pdfLaTeX or Tectonic, with reference checks |
 
-The [231](Werner/Targets.lean) and [725](Merge/Finite.lean) calculations cover conditional routes. The missing estimates are part of their hypotheses. The [majority argument](Merge/Current.lean) is another way to attack the all-copy question.
+CI runs `make check`, `make replay` and `make meshes`. Run `make full` and `make paper` locally for the complete review. Passing the two meshes checks the same analytic reduction twice. The human proof obligations are described in [AUDIT.md](AUDIT.md).

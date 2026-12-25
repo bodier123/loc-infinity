@@ -41,14 +41,15 @@ run_cmd do
       throwError "Unexpected transitive axiom {a}"
   logInfo m!"Checked {thms} theorem declarations. Axioms {report.axioms}"
 
--- In the paper, each Lean reference is relative to Werner.Merge.
+-- In the paper use full Werner names or names relative to Werner.Merge.
 run_cmd do
   let env ← getEnv
   let paper ← IO.FS.readFile "paper/main.tex"
   let refs := (paper.splitOn "\\lean{").drop 1
   if refs.isEmpty then throwError "No Lean references in paper/main.tex"
   for ref in refs do
-    let name := ("Werner.Merge." ++ (ref.takeWhile (· != '}'))).toName
+    let raw := ref.takeWhile (· != '}')
+    let name := (if raw.startsWith "Werner." then raw else "Werner.Merge." ++ raw).toName
     unless env.contains name do throwError "Unknown declaration in paper/main.tex: {name}"
   logInfo m!"Checked {refs.length} references in the paper"
 
@@ -67,3 +68,126 @@ example (n : ℕ) (hn : 0 < n) (z : Lending.Seeds n) :
     0 ≤ ∑ i, ∑ j, p i * p j * |r i - r j| := Lending.Probe.pooled hn z
 example (h : ∀ n, 6 ≤ n → Lending.Pooled n) : ¬ LocEqSep8 :=
   (Lending.via_pooling h).2.2.2
+
+-- Pin the quantifiers and the actual prior, including the complete ordered sum.
+open Werner.Merge.Lending
+
+example (n : ℕ) : Pooled n ↔
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A)
+      (r : ListFn (Seeds n) A), r ∈ testSpace n A →
+        0 ≤ (law n).E (signedTotal (signedRow M) r) := Iff.rfl
+example (n : ℕ) (hn : n ≤ 11) : PairSafe n := safe_eleven hn
+example (n : ℕ) (hn : n ≤ 11) : Pooled n := pooled_through_eleven hn
+example (n : ℕ) (hn : n ≤ 14) : PairSafe n := safe_fourteen hn
+example (n : ℕ) (hn : n ≤ 14) : Pooled n := pooled_through_fourteen hn
+example (n : ℕ) (hn : n ≤ 15) : Pooled n := pooled_through_fifteen hn
+example (n : ℕ) (hn : n ≤ 15) : AllMeasurementsLocal n := through_fifteen hn
+example (n : ℕ) : Pooled n ↔
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M D : POVM n A),
+      0 ≤ (law n).E (signedTotal (signedRow M) (fun i => response (bob n) (D.op i))) :=
+  pooled_iff_matching
+example (n : ℕ) : Wheel.fullValue n < 0 ↔ 76 ≤ n := Wheel.full_iff n
+example (n : ℕ) (hn : 76 ≤ n) : ¬ Pooled n := pooled_failure hn
+example (n : ℕ) (r : ListFn (Seeds n) (Wheel.Label n)) (hr : r ∈ testSpace n (Wheel.Label n)) :
+    value (law n) (signedRow (Wheel.measure n)) r ≤ ceiling (law n) r :=
+  Wheel.below_ceiling r hr
+example (n : ℕ) :
+    (law n).E (signedTotal (signedRow (Wheel.measure n))
+      (fun x => response (bob n) ((Wheel.measure n).op x))) =
+      (1/12:ℝ)*Wheel.fullValue n := Wheel.recorded_matching n
+example (n : ℕ) (hn : 76 ≤ n) (i : Fin n) :
+    ∃ d, (law n).E (signedTotal (signedRow (Wheel.basis i d))
+      (fun x => response (bob n) ((Wheel.basis i d).op x))) < 0 :=
+  Wheel.same_basis_failure hn i
+example {n : ℕ} (i : Fin n) (d : Wheel.Dial) (x : Word n) :
+    let E := (Wheel.basis i d).op x
+    E * E = E ∧ E.trace = 1 ∧ Damped.Admissible E :=
+  ⟨Wheel.projective i d x,Wheel.trace_basis i d x,Wheel.basis_admissible i d x⟩
+example (n : ℕ) (hn : 4911135 ≤ n) : ¬ Pooled n := binary_failure hn
+example : ¬ ∀ n, Pooled n := not_all_pooled
+example : ¬ ∀ n, 6 ≤ n → Pooled n := pooling_route_fails
+example (n : ℕ) (hn : 4911135 ≤ n) :
+    Angular.scores n ∈ testSpace n Bool ∧
+    (law n).E (signedTotal (signedRow (Angular.binary n)) (Angular.scores n)) < 0 :=
+  ⟨Angular.admissible n, Angular.negative hn⟩
+example (n : ℕ) (hn : 4911135 ≤ n) :
+    ∃ D : POVM n Bool, (law n).E (signedTotal (signedRow (Angular.binary n))
+      (fun b => response (bob n) (D.op b))) < 0 := Angular.negative_binary hn
+example (n : ℕ) :
+    ∃ J : Joint (law n) Bool, ∀ r ∈ testSpace n Bool,
+      J.law r = value (law n) (signedRow (Angular.binary n)) r := Angular.simulated n
+example : ∃ j k : ℕ, 15 ≤ j ∧ j ≤ 27 ∧ j ≤ k ∧ 16 ≤ k ∧ k ≤ 76 ∧
+    (∀ n, PairSafe n ↔ n < j) ∧ (∀ n, Pooled n ↔ n < k) := failure_windows
+example (n : ℕ) (hn : 0 < n) (t : ℝ) :
+    0 ≤ (law n).E (Probe.payout hn t) := Probe.affine_nonnegative hn t
+example (t : ℝ) :
+    (∀ n, ∀ h : 0 < n, ∀ z, 0 < mass z → 0 ≤ Probe.payout h t z) ↔ t = 1/2 :=
+  Probe.all_pointwise_iff t
+
+example (n : ℕ) (hn : 0 < n) (t : ℝ) :
+    (law n).E (Probe.payout hn t) ≤ (law n).E (Probe.payout hn (1/2)) ↔ 0 ≤ t ∧ t ≤ 1 :=
+  Probe.minimum_iff hn t
+example (n : ℕ) (hn : 0 < n) (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1) :
+    (∀ z, 0 ≤ Probe.payout hn t z) ↔ Probe.inRange n t :=
+  Probe.convex_pointwise_iff hn ht hu
+
+-- Keep the statements about the state separate from statements about a prior.
+example (n : ℕ) (hn : n ≤ 30) : AllMeasurementsLocal n := through_thirty hn
+example : ¬ PairSafe 27 ∧ AllMeasurementsLocal 27 :=
+  pair_failure_with_locality le_rfl (by decide)
+example : localPowers candidate ↔ ∀ n, 31 ≤ n → AllMeasurementsLocal n :=
+  from_thirty_one_iff
+example : localPowers candidate ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
+  cofinal_iff
+
+example : ¬ localPowers candidate ↔
+    ∃ k, 31 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := violation_iff
+
+section
+local instance : TopologicalSpace Sphere.Seed := ⊥
+example {n : ℕ} {A : Type} [Fintype A] [Nonempty A] (M : POVM n A) (h : n ≤ 30) :
+    ∃ J : Joint (Sphere.law n) A, (∀ r ∈ Sphere.testSpace n A,
+      J.law r = value (Sphere.law n) (Sphere.signedRow M) r) ∧
+      ∀ r, (∀ i z, 0 ≤ r i z) → 2/401*value (Sphere.law n)
+        (clip (Sphere.signedRow M) (response_sum _ M (fun _ _ => Sphere.K_unit _))) r ≤
+          J.law r := Sphere.repair h M
+end
+
+example {n : ℕ} {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] (M : X → POVM n A) (D : Y → POVM n B)
+    (hm : ∀ x a, Damped.Admissible ((M x).op a)) : IsLocal (experiment M D) :=
+  Damped.local_of_admissible M D hm
+
+example {n : ℕ} {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] (M : X → POVM n A) (D : Y → POVM n B)
+    (h : ∀ x, Fresh.Protocol 30 (M x)) : IsLocal (experiment M D) :=
+  Sphere.local_protocol M D h
+
+-- The larger bound in Lean has an analytic premise.
+example {n : ℕ} {Ω : Type} [TopologicalSpace Ω] (F : Frame Ω n) (h : n ≤ 1026)
+    (est : ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A),
+      PairEstimate F M (Haar.error n)) : AllMeasurementsLocal n :=
+  Haar.local_of_estimates F h est
+example {n : ℕ} (h : n ≤ 1026) : 178/1000 < retained (Haar.error n) := Haar.retention1026 h
+example {n : ℕ} (h : n ≤ 1024) : 29/100 < retained (Haar.error n) := Haar.retention1024 h
+example {n : ℕ} (hn : 0 < n) (h : n ≤ 725) : Haar.error n < WernerAudit725.error n :=
+  Haar.improves hn h
+
+-- These obstructions concern the older frame construction.
+example {Ω : Type} [TopologicalSpace Ω] [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
+    (F : Frame Ω 1) (size : Fintype.card Ω ≤ 5950000000) :
+    ¬ WeightedPairs F ∧ ∃ M : POVM 1 Bool, ¬ RayProof F M :=
+  HeavyAtom.small_support F size
+example {Ω : Type} [TopologicalSpace Ω] [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
+    (F : Frame Ω 1) (size : Fintype.card Ω ≤ 9720000000) :
+    ∃ M : POVM 1 Bool, ¬ RayProof F M := HeavyAtom.small_725 F size
+example {Ω : Type} [TopologicalSpace Ω] [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
+    (F : Frame Ω 1) (size : Fintype.card Ω ≤ 22380000000) :
+    ∃ M : POVM 1 Bool, ¬ PairEstimate F M (Haar.error 1) := HeavyAtom.small_haar F size
+example (z : Six.Seed) : ¬ WeightedPairs Six.frame ∧
+    ¬ RayProof Six.frame (HeavyAtom.binary Six.frame z) ∧
+    Exact Six.frame (HeavyAtom.binary Six.frame z) := HeavyAtom.six_failure z
+example : ∃ N : ℕ, ∀ n ≥ N, ∃ (M : POVM n Bool) (r : ListFn (Six.BlockSeed n) Bool),
+    r ∈ tests (Six.finiteFrame n) Bool ∧
+    (Six.prior n).E (signedTotal (signed (Six.finiteFrame n) M) r) < 0 :=
+  FiniteObstruction.six_eventual

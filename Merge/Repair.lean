@@ -153,4 +153,24 @@ theorem repair_joint (μ : Mean Ω) (S : Submodule ℝ (ListFn Ω A)) (p : ListF
   · exact (div_le_iff₀ hd).mpr (by linarith)
   · exact fun h hh => repair μ p h hp he he' (pair h hh)
 
+/-- The estimate for an arbitrary score difference suffices for the
+full repair theorem on any of the matrix priors. -/
+theorem matrix_repair {n : ℕ} (μ : Mean Ω) (L : Op n →ₗ[ℝ] C(Ω,ℝ))
+    (p : ListFn Ω A) (hp : ∀ z, ∑ i, p i z = 1)
+    {e : ℝ} (he : 0 ≤ e) (he' : e < 1/2)
+    (pair : ∀ i j D, (1-2*e)*μ.E (|p i * p j| * |L D|) ≤ μ.E (p i * p j * |L D|)) :
+    ∃ J : Joint μ A, (∀ h ∈ matrixTests L A, J.law h = value μ p h) ∧
+      ∀ h, (∀ i z, 0 ≤ h i z) → retained e*value μ (clip p hp) h ≤ J.law h := by
+  apply repair_joint _ _ _ _ he he'
+  intro h hh
+  simp only [unsignedTotal,signedTotal,map_sum,mul_sum]
+  apply sum_le_sum
+  intro i _
+  apply sum_le_sum
+  intro j _
+  obtain ⟨D,hd⟩ := (LinearMap.range L).sub_mem
+    (hh i (Set.mem_univ i)) (hh j (Set.mem_univ j))
+  rw [← hd]
+  exact pair i j D
+
 end Werner.Merge
