@@ -1,5 +1,5 @@
 """Audit addendum to Probability Correction, equations (7), (11), (18).
-Run with python3 -B extend_725.py [--audit] from the archive root.
+Run with python3 -B checks/extend_725.py [--audit] from the project root.
 Uses the unchanged check_repair.py in the supplied correction package.
 No changes to covariances, hulls, rounding, meshes, depth or acceptance tests.
 """

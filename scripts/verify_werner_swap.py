@@ -1,4 +1,4 @@
-"""Check every numerical inequality used in Werner_Swap_Games.pdf with exact fractions.
+"""Check every numerical inequality used in the swap game estimates with exact fractions.
 
 Run with Python 3 and assertions enabled. Only the standard library is needed.
 The Haar integrals, the reduction to scalar inequalities, and the game argument
