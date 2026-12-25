@@ -1,3 +1,4 @@
+import Mathlib.Data.Fintype.Fin
 import Merge.Sphere.Numbers
 import Mathlib.Tactic.FinCases
 

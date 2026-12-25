@@ -11,7 +11,7 @@ namespace Werner.Merge
 given length share the same prior. -/
 def Block (m : ℕ) : Prop :=
   ∃ (Ω : Type) (_ : TopologicalSpace Ω) (F : Frame Ω m),
-    ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM m A),
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM m A),
       (m ≤ 725 ∧ RayProof F M) ∨ Majority F M
 
 def OpenInput : Prop := ∀ m, 0 < m → Block m
@@ -30,12 +30,12 @@ theorem all_powers (input : OpenInput) : AllPowers :=
 /-- This is a conditional counterexample at the specified matrix.
 Inspect OpenInput before using the theorem. -/
 theorem current (input : OpenInput) :
-    density candidate ∧ ¬ separable candidate ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
   ⟨witness.1,witness.2.2,powers_iff.mpr (all_powers input),refute_of_powers (all_powers input)⟩
 
 def LateInput : Prop :=
   ∀ m, 725 < m → ∃ (Ω : Type) (_ : TopologicalSpace Ω) (F : Frame Ω m),
-    ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM m A), Majority F M
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM m A), Majority F M
 
 theorem by_length (early : ∀ n, 0 < n → n ≤ 725 → FiniteInput n)
     (late : LateInput) : OpenInput := by
@@ -52,12 +52,12 @@ obstructing all three methods at every repetition count. No converse to
 the implication from joint hidden laws to ordinary Bell locality is used. -/
 theorem necessary_at_failure {m : ℕ} (bad : ¬ AllMeasurementsLocal m)
     {Ω : Type} [TopologicalSpace Ω] (F : Frame Ω m) :
-    ∃ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : POVM m A),
+    ∃ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : WordPOVM m A),
       ¬ Exact F M ∧ (m ≤ 725 → ¬ RayProof F M) ∧
       ∃ h : ListFn Ω A, Centered F M h ∧ ceiling F.μ h < value F.μ (signed F M) h ∧
         ∃ r : ℝ, 0 < r ∧ r < 1 ∧ ∀ n credit,
           Evidence F.μ (value F.μ (signed F M) h) h (1/2) 2 n credit → credit ≤ 3*r^n := by
-  have fail : ¬ ∀ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : POVM m A),
+  have fail : ¬ ∀ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : WordPOVM m A),
       Exact F M := fun ok => bad (all_of_exact F (fun M => ok _ _ _ M))
   push_neg at fail
   obtain ⟨A,fa,na,M,h⟩ := fail
@@ -68,7 +68,7 @@ open Filter Real in
 for each list. No finite ray certificates are required on this route. -/
 theorem from_sqrt (bound : ∀ m, 0 < m →
     ∃ (Ω : Type) (_ : TopologicalSpace Ω) (F : Frame Ω m),
-      ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM m A) (h : ListFn Ω A),
+      ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM m A) (h : ListFn Ω A),
         Centered F M h → ∃ᶠ n : ℕ in atTop,
           Evidence F.μ (value F.μ (signed F M) h) h (1/2) 2 n (exp (-√(n:ℝ)))) :
     localPowers candidate ∧ ¬ LocEqSep8 := by

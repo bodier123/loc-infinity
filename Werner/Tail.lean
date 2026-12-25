@@ -96,9 +96,9 @@ theorem tail_bound {L : ℝ} (hL : 811/100 ≤ L) :
   unfold tailCost
   apply le_of_mul_le_mul_right _ (show 0 < D*y^9 by positivity)
   have eq1 : (1-tau)*d*76*(x/y)^7*(1-7*(x/y)/4+7*(x/y)^2/9)*(D*y^9) =
-      (1-tau)*d*76*D*x^7*(y^2-7/4*x*y+7/9*x^2) := by field_simp; ring
+      (1-tau)*d*76*D*x^7*(y^2-7/4*x*y+7/9*x^2) := by field_simp
   have eq2 : tau*((7/8)^8*L^8/D-1)*(D*y^9) =
-      tau*((7/8)^8*L^8-D)*y^9 := by field_simp; ring
+      tau*((7/8)^8*L^8-D)*y^9 := by field_simp
   rw [eq1,eq2]
   exact sub_nonneg.mp hg
 

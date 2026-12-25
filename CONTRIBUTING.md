@@ -20,7 +20,7 @@ Use one branch per claim. Give the exact statement, its hypotheses and the step 
 
 ## Checks
 
-Use Lean 4.20.0 and the revision in [lake-manifest.json](lake-manifest.json). Run `lake exe cache get` if available. A build from source also works. Use `lake build Merge.Sphere` to build one import tree.
+Use Lean 4.33.0 and the revisions in [lake-manifest.json](lake-manifest.json). Run `lake exe cache get` if available. A build from source also works. Use `lake build Merge.Sphere` to build one import tree.
 
 | Command | Scope |
 | --- | --- |

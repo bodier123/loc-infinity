@@ -19,8 +19,8 @@ private theorem letters (i j : Word n) (s : Fin n) (h : yes n i j ≠ 0) :
   · by_contra! bad
     exact e (by simp [proj,ket,bad.1,bad.2])
 
-theorem binary_admissible (n : ℕ) (b : Bool) : Damped.Admissible ((binary n).op b) := by
-  apply Damped.Admissible.piece _ (fun _ i => if i=0 then 0 else 1) ((binary n).positive b)
+theorem binary_admissible (n : ℕ) (b : Bool) : Damped.Admissible ((binary n).effects b) := by
+  apply Damped.Admissible.piece _ (fun _ i => if i=0 then 0 else 1) ((binary n).pos b)
   intro i j h s
   by_cases e : i=j
   · exact Or.inl (by rw [e])

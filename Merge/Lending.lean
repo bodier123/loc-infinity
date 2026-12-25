@@ -13,9 +13,9 @@ variable {n : ℕ} {A B Y : Type} [Fintype A] [Fintype B] [Fintype Y]
 
 def testMap (n : ℕ) : Op n →ₗ[ℝ] C(Seeds n,ℝ) := responseMap (bob n)
 
-def answers (D : Y → POVM n B) : Bob (Seeds n) Y B where
-  p y b := response (bob n) ((D y).op b)
-  nonneg y b := bob_nonnegative (raysB n) _ ((D y).positive b)
+def answers (D : Y → WordPOVM n B) : Bob (Seeds n) Y B where
+  p y b := response (bob n) ((D y).effects b)
+  nonneg y b := bob_nonnegative (raysB n) _ ((D y).pos b)
   norm y := response_sum _ (D y) (fun _ _ => Q_unit _)
 
 def total (M N D : Op n) := ∑ f, ∑ g, factor f * factor g * table M N D f g
@@ -26,27 +26,27 @@ theorem safe (budget : 30*n ≤ 161) : PairSafe n :=
   fun M N D hm hn => table_bound M N D hm hn budget
 
 def testSpace (n : ℕ) (A : Type) := matrixTests (testMap n) A
-def signedRow (M : POVM n A) : ListFn (Seeds n) A := fun i => response (alice n) (M.op i)
+def signedRow (M : WordPOVM n A) : ListFn (Seeds n) A := fun i => response (alice n) (M.effects i)
 
 variable [Nonempty A]
 
-theorem row_le (h : PairSafe n) (M : POVM n A)
+theorem row_le (h : PairSafe n) (M : WordPOVM n A)
     (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
     value (law n) (signedRow M) r ≤ ceiling (law n) r :=
   row_of_pairs _ _ (response_sum _ M (fun _ _ => K_unit _)) (testMap n)
-    (fun i j D => (pair_eq (M.op i) (M.op j) D).symm ▸
-      h _ _ D (M.positive i) (M.positive j)) r hr
+    (fun i j D => (pair_eq (M.effects i) (M.effects j) D).symm ▸
+      h _ _ D (M.pos i) (M.pos j)) r hr
 
 /-- A positive joint law matching all tests at once. -/
-theorem common_row (budget : 30*n ≤ 161) (M : POVM n A) :
+theorem common_row (budget : 30*n ≤ 161) (M : WordPOVM n A) :
     ∃ J : Joint (law n) A, ∀ r ∈ testSpace n A, J.law r = value (law n) (signedRow M) r :=
   extend _ _ _ (row_le (safe budget) M)
 
 theorem of_safe (h : PairSafe n) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
   exact local_of_matrix_rows _ (law n) (answers D) (fun y => signedRow (M y)) (testMap n)
-    (fun x a y b => reproduce _ _ ((M x).positive a).isHermitian)
-    (fun y b => ⟨(D y).op b, rfl⟩) fun x => row_le h (M x)
+    (fun x a y b => reproduce _ _ ((M x).pos a).isHermitian)
+    (fun y b => ⟨(D y).effects b, rfl⟩) fun x => row_le h (M x)
 
 theorem rule (budget : 30*n ≤ 161) : AllMeasurementsLocal n := of_safe (safe budget)
 
@@ -68,7 +68,7 @@ end Werner.Merge.Lending
 namespace Werner.Merge
 
 theorem two_verified :
-    density candidate ∧ ¬ separable candidate ∧ AllMeasurementsLocal 2 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ AllMeasurementsLocal 2 :=
   ⟨witness.1,witness.2.2,Lending.two_copy⟩
 
 def FromSix := ∀ n : ℕ, 6 ≤ n → AllMeasurementsLocal n
@@ -84,7 +84,7 @@ theorem from_six_iff : FromSix ↔ localPowers candidate := by
 
 /-- Conditional. Only the finite initial segment is proved here. -/
 theorem current_from_six (later : FromSix) :
-    density candidate ∧ ¬ separable candidate ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
   ⟨witness.1,witness.2.2,from_six_iff.mp later,
     refute_of_powers (powers_iff.mp (from_six_iff.mp later))⟩
 

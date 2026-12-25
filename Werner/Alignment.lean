@@ -1,6 +1,6 @@
 import Werner.Bell
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Complex.Exponential
+import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Data.Nat.Choose.Bounds
 /-!
 A single score and a single pair of menus. This file checks the downstream
@@ -337,7 +337,7 @@ theorem segment {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (h : ∀ (g : Behavior X Y A B) (u : ℝ),
       (∀ f : Table X Y A B, score (deterministic f) g ≤ u) →
       |score D g| ≤ k*(u-score P g)) (w : ℝ) (hw : |w| ≤ 1) :
-    IsLocal (P + (w/k) • D) := by
+    InLocalHull (P + (w/k) • D) := by
   apply local_of_tests
   intro g u hu
   have a : score (P + (w/k) • D) g = score P g + (w/k)*score D g := by
@@ -496,7 +496,7 @@ theorem masked_local {X Y A B ι : Type} [Fintype X] [Fintype Y] [Fintype A] [Fi
       ∃ b : Finset ι → ℝ, Tests b ∧ b ∅ = u-score P f ∧
         ∀ t ∈ s.powerset, m ≤ t.card → score (D t) f = -term b t)
     (ξ : Finset ι → ℝ) (hξ : ∀ t, |ξ t| ≤ 2) :
-    IsLocal (P + ∑ t ∈ s.powerset with m ≤ t.card, ξ t • D t) := by
+    InLocalHull (P + ∑ t ∈ s.powerset with m ≤ t.card, ξ t • D t) := by
   apply local_of_tests
   intro f u hu
   obtain ⟨b,hb,h0,hw⟩ := phys f u hu

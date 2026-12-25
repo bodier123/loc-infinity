@@ -60,7 +60,7 @@ theorem abs_factor_sum (n : ℕ) : ∑ f : Mask n, |factor f| = (81/80:ℝ)^n :=
   simp only [factor,abs_prod]
   rw [← Fintype.prod_sum (fun (_ : Fin n) b => |coef b|)]
   norm_num [Fintype.sum_bool,coef]
-  norm_num [abs_of_pos (by norm_num : (0:ℝ)<1/160),abs_of_pos (by norm_num : (0:ℝ)<161/160)]
+  norm_num [abs_of_pos (by norm_num : (0:ℝ)<1/160),abs_of_pos (by norm_num : (0:ℝ)<161/160),div_pow]
 
 theorem charging_fails (n : ℕ) (hn : 6 ≤ n) :
     ∃ T : Mask n → Mask n → ℝ, (∀ f g, 0 ≤ T f g) ∧

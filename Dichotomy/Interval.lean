@@ -24,7 +24,7 @@ theorem scale_top : Tendsto L.scale atTop atTop := by
 
 theorem weighted_abs (n : ℕ) : L.W (n+1) (fun x => |x|) ≤ L.scale n := by
   have h := L.Wmo (n+1) (f := fun x => (2*L.scale n)*|x|)
-      (g := fun x => x^2 + L.scale n^2) (fun x => by dsimp; linarith only [sq_nonneg (|x|-L.scale n),sq_abs x])
+      (g := fun x => x^2 + L.scale n^2) (fun x => by linarith only [sq_nonneg (|x|-L.scale n),sq_abs x])
   rw [Wmul, Wadd, Wc, momentW, Nat.cast_succ, ← scale_sq] at h
   exact le_of_mul_le_mul_left (show 2*L.scale n*L.W (n+1) (fun x => |x|) ≤ 2*L.scale n*L.scale n by
     linarith) (by have := L.scale_pos n; positivity)
@@ -76,8 +76,7 @@ theorem small_ball (n : ℕ) (a b : ℝ) (hab : a ≤ b) :
       (j.trans (mul_le_mul_of_nonneg_left (L.weighted_abs n) hB))
   apply (le_div_iff₀ (L.scale_pos n)).mpr
   apply le_of_mul_le_mul_right _ (L.scale_pos n)
-  convert bound using 1
-  ring
+  simpa only [B, sq, mul_assoc, mul_left_comm, mul_comm] using bound
 
 theorem interval (n : ℕ) {a b : ℝ} (h : a ≤ b) :
     L.F n b - L.F n a ≤ (b-a+2*L.K)/L.scale n := by

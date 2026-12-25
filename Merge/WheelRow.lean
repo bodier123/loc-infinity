@@ -8,10 +8,10 @@ open scoped ComplexOrder
 namespace Werner.Merge.Lending.Wheel
 variable {n : ℕ}
 
-theorem measure_admissible (n : ℕ) (a : Label n) : Damped.Admissible ((measure n).op a) := by
+theorem measure_admissible (n : ℕ) (a : Label n) : Damped.Admissible ((measure n).effects a) := by
   let x := a.1
   let y := other x
-  apply Damped.Admissible.piece _ (fun s i => if i=x s then 0 else 1) ((measure n).positive a)
+  apply Damped.Admissible.piece _ (fun s i => if i=x s then 0 else 1) ((measure n).pos a)
   intro i j h s
   change piece x y (tick a.2) i j ≠ 0 at h
   have left : i=x ∨ i=y := by

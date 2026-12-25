@@ -20,7 +20,7 @@ namespace Werner.Merge.Lending
 /-- One proposed sufficient condition. Alice's measurement acts on all n
 copies. Each score in r is a real matrix test on Bob's hidden product ray. -/
 def Pooled (n : ℕ) : Prop :=
-  ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A)
+  ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM n A)
     (r : ListFn (Seeds n) A), r ∈ testSpace n A →
       0 ≤ (law n).E (signedTotal (signedRow M) r)
 
@@ -38,7 +38,7 @@ theorem pooled_of_pairs (h : PairSafe n) : Pooled n := by
   have b : r j ∈ LinearMap.range (testMap n) := hr j (Set.mem_univ _)
   obtain ⟨D, hd⟩ := (LinearMap.range (testMap n)).sub_mem a b
   rw [← hd]
-  exact (pair_eq (M.op i) (M.op j) D).symm ▸ h _ _ D (M.positive i) (M.positive j)
+  exact (pair_eq (M.effects i) (M.effects j) D).symm ▸ h _ _ D (M.pos i) (M.pos j)
 
 theorem pooled_through_five (hn : n ≤ 5) : Pooled n :=
   pooled_of_pairs (safe (by omega))
@@ -65,18 +65,18 @@ theorem pooling_route_fails : ¬ (∀ n, 6 ≤ n → Pooled n) :=
 /-- On this same prior it suffices to use scores from one Bob POVM
 and a unit reward for matching Alice's answer. -/
 theorem pooled_iff_matching : Pooled n ↔
-    ∀ {A : Type} [Fintype A] [Nonempty A] (M D : POVM n A),
-      0 ≤ (law n).E (signedTotal (signedRow M) (fun i => response (bob n) (D.op i))) := by
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M D : WordPOVM n A),
+      0 ≤ (law n).E (signedTotal (signedRow M) (fun i => response (bob n) (D.effects i))) := by
   constructor
   · intro h A _ _ M D
-    exact h M _ (fun i _ => ⟨D.op i,rfl⟩)
+    exact h M _ (fun i _ => ⟨D.effects i,rfl⟩)
   · intro h A _ _ M r hr
     obtain ⟨D,c,pc,hd⟩ := matching_total M r hr
     exact nonneg_of_mul_nonneg_right ((h M D).trans_eq hd) pc
 
 /-- One positive joint law works for all scores on each measurement. -/
 theorem pooled_le (h : Pooled n) {A : Type} [Fintype A] [Nonempty A]
-    (M : POVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
+    (M : WordPOVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
     value (law n) (signedRow M) r ≤ ceiling (law n) r := by
   let p := signedRow M
   have hp : ∀ z, ∑ i, p i z = 1 :=
@@ -95,15 +95,15 @@ theorem pooled_le (h : Pooled n) {A : Type} [Fintype A] [Nonempty A]
   linarith only [ub,nonneg]
 
 theorem common_row_of_pooled (h : Pooled n) {A : Type} [Fintype A] [Nonempty A]
-    (M : POVM n A) : ∃ J : Joint (law n) A, ∀ r ∈ testSpace n A,
+    (M : WordPOVM n A) : ∃ J : Joint (law n) A, ∀ r ∈ testSpace n A,
       J.law r = value (law n) (signedRow M) r :=
   extend _ _ _ (pooled_le h M)
 
 theorem local_of_pooled (h : Pooled n) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
   exact local_of_matrix_rows _ (law n) (answers D) (fun y => signedRow (M y)) (testMap n)
-    (fun x a y b => reproduce _ _ ((M x).positive a).isHermitian)
-    (fun y b => ⟨(D y).op b,rfl⟩) fun x => pooled_le h (M x)
+    (fun x a y b => reproduce _ _ ((M x).pos a).isHermitian)
+    (fun y b => ⟨(D y).effects b,rfl⟩) fun x => pooled_le h (M x)
 
 theorem through_fifteen (hn : n ≤ 15) : AllMeasurementsLocal n :=
   local_of_pooled (pooled_through_fifteen hn)
@@ -118,7 +118,7 @@ theorem not_all_pooled : ¬ ∀ n, Pooled n :=
 
 /-- Historical sufficient condition. Its premise is false by `pooling_route_fails`. -/
 theorem via_pooling (more : ∀ n, 6 ≤ n → Pooled n) :
-    density candidate ∧ ¬ separable candidate ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
   current_from_six fun n hn => local_of_pooled (more n hn)
 
 /-- Ignoring an extra site preserves every score and both responses. -/

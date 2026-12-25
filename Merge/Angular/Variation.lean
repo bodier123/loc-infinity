@@ -36,7 +36,6 @@ private theorem split_word (w x y : S → ℝ) (z : Fin n → S) :
       intro i hi
       rw [← mul_prod_erase _ (fun j => x (z j)) hi]
       field_simp [h i]
-      ring
     simp only [e, atom, if_neg (h _), zero_mul, sum_const_zero, add_zero,
       tilt, prod_mul_distrib, abs_mul, abs_prod, mul_assoc]
   · push_neg at h

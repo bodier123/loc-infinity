@@ -1,4 +1,5 @@
 import Werner.Targets
+import Werner.Physical
 import Dichotomy.Matrix
 
 /-! The eight-dimensional instance of the conjecture, on the actual matrix
@@ -6,21 +7,12 @@ in Werner.Quantum. Separability means convex combinations of products of
 local density matrices. All tensor powers use the same word order as born. -/
 noncomputable section
 open Finset Matrix
-open scoped ComplexOrder Matrix
+open scoped ComplexOrder Matrix Kronecker
 namespace Werner.Merge
 
 abbrev Pair := Letter × Letter
 abbrev State := Matrix Pair Pair ℂ
 abbrev Single := Matrix Letter Letter ℂ
-def density {ι : Type} [Fintype ι] (R : Matrix ι ι ℂ) : Prop :=
-  R.PosSemidef ∧ R.trace = 1
-
-def product (R S : Single) : State :=
-  fun u v => R u.1 v.1 * S u.2 v.2
-
-def separable (ρ : State) : Prop :=
-  ρ ∈ convexHull ℝ {ρ | ∃ R S, density R ∧ density S ∧ ρ = product R S}
-
 def paired {n : ℕ} (ρ : State) (M B : Op n) : ℝ :=
   (∑ i, ∑ k, ∑ j, ∑ l, M i k * B j l *
     ∏ s, ρ (k s,l s) (i s,j s)).re
@@ -28,11 +20,12 @@ def paired {n : ℕ} (ρ : State) (M B : Op n) : ℝ :=
 def localPowers (ρ : State) : Prop :=
   ∀ n : ℕ, 0 < n → ∀ {X Y A B : Type} [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
-    (M : X → POVM n A) (D : Y → POVM n B),
-    IsLocal (fun c : Cells X Y A B =>
-      paired ρ ((M c.1).op c.2.1) ((D c.2.2.1).op c.2.2.2))
+    (M : X → WordPOVM n A) (D : Y → WordPOVM n B),
+    InLocalHull (fun c : Cells X Y A B =>
+      paired ρ ((M c.2.2.1).effects c.1) ((D c.2.2.2).effects c.2.1))
 
-def LocEqSep8 : Prop := ∀ ρ : State, density ρ → (localPowers ρ ↔ separable ρ)
+def LocEqSep8 : Prop :=
+  ∀ ρ : MState Pair, localPowers ρ.m ↔ QIT.IsSeparable.{0,0,0} ρ
 
 def flipOp : State := fun i j => if i = j.swap then 1 else 0
 def family (t : ℝ) : State :=
@@ -64,19 +57,10 @@ theorem flip_self : flipOpᴴ = flipOp := by
     constructor <;> intro h <;> rw [h,Prod.swap_swap]
   simp only [e]
 
-theorem psd_scale {ι : Type} [Fintype ι] {T : Matrix ι ι ℂ} (h : T.PosSemidef) {r : ℝ} (hr : 0 ≤ r) :
-    (r • T).PosSemidef := by
-  refine ⟨?_,?_⟩
-  · unfold IsHermitian
-    rw [conjTranspose_smul,star_trivial,h.1.eq]
-  intro x
-  rw [smul_mulVec_assoc,dotProduct_smul,Complex.real_smul]
-  exact mul_nonneg (Complex.nonneg_iff.mpr ⟨hr, rfl⟩) (h.2 x)
-
 theorem family_pos {t : ℝ} (h : 0 ≤ t) (ht : t ≤ 1) : (family t).PosSemidef := by
-  have p := psd_scale (Matrix.PosSemidef.one (n:=Pair) (R:=ℂ))
+  have p := Matrix.PosSemidef.smul (Matrix.PosSemidef.one (n:=Pair) (R:=ℂ))
     (show 0 ≤ (7-7*t)/504 by linarith)
-  have q := psd_scale (posSemidef_conjTranspose_mul_self (1 - flipOp))
+  have q := Matrix.PosSemidef.smul (posSemidef_conjTranspose_mul_self (1 - flipOp))
     (show 0 ≤ (1+8*t)/1008 by positivity)
   rw [conjTranspose_sub, conjTranspose_one, flip_self, Matrix.sub_mul, Matrix.one_mul,
     Matrix.mul_sub,Matrix.mul_one,flip_square] at q
@@ -111,38 +95,82 @@ theorem swap_family (t : ℝ) : swapMean (family t) = -t := by
   ring
 
 theorem product_swap (R S : Single) :
-    swapMean (product R S) = Dichotomy.Mat.pay R S := by
-  change ((product R S * flipOp).trace).re = (R*S).trace.re
+    swapMean (R ⊗ₖ S) = Dichotomy.Mat.pay R S := by
+  change (((R ⊗ₖ S) * flipOp).trace).re = (R*S).trace.re
   simp [Matrix.trace, Fintype.sum_prod_type, Matrix.mul_apply,flipOp,
-    product,mul_ite]
+    Matrix.kronecker_apply,mul_ite]
 
-theorem swap_nonneg {ρ : State} (hs : separable ρ) : 0 ≤ swapMean ρ := by
+theorem swap_nonneg {ρ : MState Pair} (hs : QIT.IsSeparable.{0,0,0} ρ) :
+    0 ≤ swapMean ρ.m := by
   have c : Convex ℝ {T : State | 0 ≤ swapMean T} :=
     convex_halfSpace_ge swapMean.isLinear 0
-  refine convexHull_min ?_ c hs
+  refine convexHull_min ?_ c ((separable_iff_matrices ρ).mp hs)
   rintro _ ⟨R,S,hR,hS,rfl⟩
-  change 0 ≤ swapMean (product R S)
+  change 0 ≤ swapMean (R ⊗ₖ S)
   rw [product_swap]
   exact Dichotomy.Mat.pay_pos hR.1 hS.1
 
-theorem entangled_family {t : ℝ} (h : 0 < t) : ¬ separable (family t) := by
+theorem entangled_family {t : ℝ} (h : 0 < t) {ρ : MState Pair}
+    (he : ρ.m = family t) : ¬ QIT.IsSeparable.{0,0,0} ρ := by
   intro hs
   have m := swap_nonneg hs
-  rw [swap_family] at m
+  rw [he,swap_family] at m
   linarith
 
-theorem witness : density candidate ∧ swapMean candidate = -1/181 ∧ ¬ separable candidate := by
-  rw [candidate_eq]
-  exact ⟨⟨family_pos (by norm_num) (by norm_num),family_trace _⟩,
-    (swap_family _).trans (by ring), entangled_family (by norm_num)⟩
+def wernerState : MState Pair :=
+  MState.ofMatrix candidate (by rw [candidate_eq]; exact family_pos (by norm_num) (by norm_num))
+    (by rw [candidate_eq]; exact family_trace _)
+
+theorem witness : wernerState.m = candidate ∧ swapMean candidate = -1/181 ∧
+    ¬ QIT.IsSeparable.{0,0,0} wernerState :=
+  ⟨rfl, by rw [candidate_eq, swap_family]; ring,
+    entangled_family (t:=1/181) (by norm_num) candidate_eq⟩
 
 theorem refute_of_powers (h : AllPowers) : ¬ LocEqSep8 := by
   intro eq
-  exact witness.2.2 ((eq candidate witness.1).mp (powers_iff.mpr h))
+  exact witness.2.2 ((eq wernerState).mp (powers_iff.mpr h))
 
 theorem refute_of_parameter {t : ℝ} (ht : 0 < t) (hu : t ≤ 1)
     (loc : localPowers (family t)) : ¬ LocEqSep8 := by
   intro eq
-  exact entangled_family ht ((eq _ ⟨family_pos ht.le hu,family_trace _⟩).mp loc)
+  let ρ := MState.ofMatrix (family t) (family_pos ht.le hu) (family_trace _)
+  exact entangled_family ht (ρ:=ρ) rfl ((eq ρ).mp loc)
+
+variable {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B] {n : ℕ}
+
+/-- Equality for every menu and every outcome, with no restriction on joint POVMs. -/
+theorem paired_eq_prob (ρ : MState Pair) (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (a : A) (b : B) (x : X) (y : Y) :
+    paired ρ.m ((M x).effects a) ((D y).effects b) =
+      (measured (onWords ρ n) M D).realTable (a,b,x,y) := by
+  rw [measured_entry]
+  simp only [paired, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
+    Fintype.sum_prod_type, Matrix.kronecker_apply, onWords_apply]
+  congr 1
+  apply sum_congr rfl
+  intro i _
+  rw [sum_comm]
+
+theorem experiment_eq (M : X → WordPOVM n A) (D : Y → WordPOVM n B) :
+    experiment M D = (measured (onWords wernerState n) M D).realTable := by
+  funext ⟨a,b,x,y⟩
+  exact paired_eq_prob wernerState M D a b x y
+
+/-- The old entrywise all-powers target in the native state and Bell APIs. -/
+theorem localPowers_iff (ρ : MState Pair) :
+    localPowers ρ.m ↔
+      ∀ n : ℕ, 0 < n → ∀ {X Y A B : Type} [Fintype X] [Fintype Y]
+        [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
+        (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)),
+        QIT.Bell.IsLocal (measured (onWords ρ n) M D) := by
+  constructor
+  · intro h n hn X Y A B _ _ _ _ _ _ _ _ M D
+    rw [← local_iff]
+    have H := h n hn M D
+    simpa only [paired_eq_prob] using H
+  · intro h n hn X Y A B _ _ _ _ _ _ M D
+    classical
+    have H := (local_iff _).mpr (h n hn M D)
+    simpa only [paired_eq_prob] using H
 
 end Werner.Merge

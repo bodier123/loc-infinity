@@ -15,7 +15,7 @@ theorem local_of_positive {Ω : Type} [TopologicalSpace Ω]
     (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (p : X → A → C(Ω,ℝ)) (hn : ∀ x z, ∑ a, p x a z = 1)
     (hp : ∀ x a z, 0 ≤ p x a z)
-    (repr : ∀ x a y b, P (x,a,y,b) = μ.E (p x a * R.p y b)) : IsLocal P := by
+    (repr : ∀ x a y b, P (a,b,x,y) = μ.E (p x a * R.p y b)) : InLocalHull P := by
   apply local_of_rows P μ R
   intro g x
   rw [score_identity P μ R p repr g x]
@@ -73,16 +73,11 @@ theorem diagonal_entry (i j l : Word n) :
     · simp [W,unitEntry,hh,Ne.symm hs]
 
 theorem diag_pos {M : Op n} (hm : M.PosSemidef) (i : Word n) : 0 ≤ (M i i).re := by
-  have h := hm.2 (Pi.single i 1)
-  have hs : star (Pi.single i 1 : Word n → ℂ) = (Pi.single i 1 : Word n → ℂ) := by
-    ext j
-    by_cases hj : j = i <;> simp [Pi.single_apply,hj]
-  rw [hs, Matrix.mulVec_single_one, single_dotProduct, one_mul] at h
-  exact (Complex.nonneg_iff.mp h).1
+  exact (Complex.nonneg_iff.mp hm.diag_nonneg).1
 
 omit [Nonempty A] in
-theorem diag_sum (M : POVM n A) (i : Word n) : ∑ a, (M.op a i i).re = 1 := by
-  rw [← Complex.re_sum,← Matrix.sum_apply,M.total,Matrix.one_apply_eq,Complex.one_re]
+theorem diag_sum (M : WordPOVM n A) (i : Word n) : ∑ a, (M.effects a i i).re = 1 := by
+  rw [← Complex.re_sum,← Matrix.sum_apply,M.sum_eq_one,Matrix.one_apply_eq,Complex.one_re]
 
 theorem born_eq (M D : Op n) (hM : M.IsHermitian)
     (h : ∀ i j, i ≠ j → M i j = 0) :
@@ -123,22 +118,22 @@ def discreteMean (n : ℕ) : Mean (Seed n) where
       mul_le_mul_of_nonneg_left (h (i,j)) (law_nonneg i j)
   norm := by simp [law_sum]
 
-def alice (M : X → POVM n A) (x : X) (a : A) : C(Seed n,ℝ) :=
-  ⟨fun z => ((M x).op a z.1 z.1).re, continuous_of_discreteTopology⟩
-def bob (D : Y → POVM n B) : Bob (Seed n) Y B where
-  p y b := ⟨fun z => ((D y).op b z.2 z.2).re, continuous_of_discreteTopology⟩
-  nonneg y b z := diag_pos ((D y).positive b) z.2
+def alice (M : X → WordPOVM n A) (x : X) (a : A) : C(Seed n,ℝ) :=
+  ⟨fun z => ((M x).effects a z.1 z.1).re, continuous_of_discreteTopology⟩
+def bob (D : Y → WordPOVM n B) : Bob (Seed n) Y B where
+  p y b := ⟨fun z => ((D y).effects b z.2 z.2).re, continuous_of_discreteTopology⟩
+  nonneg y b z := diag_pos ((D y).pos b) z.2
   norm y z := diag_sum (D y) z.2
 
 /-- All lengths, any finite questions and outcomes, no constraint on Bob.
 Alice's effects must all be diagonal in the displayed computational basis. -/
-theorem all_powers (M : X → POVM n A) (D : Y → POVM n B)
-    (diag : ∀ x a i j, i ≠ j → (M x).op a i j = 0) :
-    IsLocal (experiment M D) := by
+theorem all_powers (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (diag : ∀ x a i j, i ≠ j → (M x).effects a i j = 0) :
+    InLocalHull (experiment M D) := by
   apply local_of_positive _ (discreteMean n) (bob D) (alice M)
   · exact fun x z => diag_sum (M x) z.1
-  · exact fun x a z => diag_pos ((M x).positive a) z.1
-  · exact fun x a y b => born_eq _ _ ((M x).positive a).isHermitian (diag x a)
+  · exact fun x a z => diag_pos ((M x).pos a) z.1
+  · exact fun x a y b => born_eq _ _ ((M x).pos a).isHermitian (diag x a)
 
 end Diagonal
 end Werner

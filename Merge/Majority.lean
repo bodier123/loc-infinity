@@ -104,25 +104,25 @@ theorem mixed_effect {h : ListFn Ω A} (mix : Mixed F h) : IsEffectList F h := b
   have unit := Matrix.PosSemidef.one (n:=Word m) (R:=ℂ)
   refine ⟨fun i => d • (1 : Op m) + (1/4:ℝ) • E i,?_,?_⟩
   · intro i
-    refine ⟨(psd_scale unit (show 0 ≤ d by linarith)).add
-      (psd_scale (he i).1 (by norm_num)),?_⟩
+    refine ⟨(Matrix.PosSemidef.smul unit (show 0 ≤ d by linarith)).add
+      (Matrix.PosSemidef.smul (he i).1 (by norm_num)),?_⟩
     have key : (1 : Op m) - (d • (1 : Op m) + (1/4:ℝ) • E i) =
         (3/4-d) • (1 : Op m) + (1/4:ℝ) • (1-E i) := by
       rw [smul_sub,← add_sub_assoc,← add_smul,show 3/4-d+1/4 = 1-d by ring,
         sub_smul,one_smul,sub_add_eq_sub_sub]
     rw [key]
-    exact (psd_scale unit (by linarith)).add (psd_scale (he i).2 (by norm_num))
+    exact (Matrix.PosSemidef.smul unit (by linarith)).add (Matrix.PosSemidef.smul (he i).2 (by norm_num))
   intro i
   rw [map_add,map_smul,map_smul,one_obs,eq]
   rfl
 
 /-- A restricted set of lists around the fair coin. The scores are
 centered together, with no lower bound on their difference. -/
-def Centered (M : POVM m A) (h : ListFn Ω A) : Prop :=
+def Centered (M : WordPOVM m A) (h : ListFn Ω A) : Prop :=
   Mixed F h ∧ value F.μ (signed F M) h + ceiling F.μ h = 1 ∧
     3/8 < ceiling F.μ h ∧ value F.μ (signed F M) h < 5/8
 
-theorem centered_separator (M : POVM m A) (bad : ¬ Exact F M) :
+theorem centered_separator (M : WordPOVM m A) (bad : ¬ Exact F M) :
     ∃ h : ListFn Ω A, Centered F M h ∧ ceiling F.μ h < value F.μ (signed F M) h := by
   obtain ⟨f,hf,hq,hp,gap⟩ := interior_separator F M bad
   let d := 1/2 - (value F.μ (signed F M) f + ceiling F.μ f)/8
@@ -138,10 +138,10 @@ theorem centered_separator (M : POVM m A) (bad : ¬ Exact F M) :
     unfold d at x y <;> linarith only [x,y,hp,hq,gap]
 
 /-- Only weak majority, always with the same tie rule. -/
-def Majority (M : POVM m A) : Prop :=
+def Majority (M : WordPOVM m A) : Prop :=
   ∀ h : ListFn Ω A, Centered F M h → Subexp F.μ (value F.μ (signed F M) h) h (1/2) 2
 
-theorem majority_obstruction (M : POVM m A) (bad : ¬ Exact F M) :
+theorem majority_obstruction (M : WordPOVM m A) (bad : ¬ Exact F M) :
     ∃ h : ListFn Ω A, Centered F M h ∧ ceiling F.μ h < value F.μ (signed F M) h ∧
       ∃ r : ℝ, 0 < r ∧ r < 1 ∧ ∀ n credit,
         Evidence F.μ (value F.μ (signed F M) h) h (1/2) 2 n credit → credit ≤ 3*r^n := by
@@ -152,7 +152,7 @@ theorem majority_obstruction (M : POVM m A) (bad : ¬ Exact F M) :
   exact ⟨h,hc,gap,_,lo,hi,fun _ _ =>
     majority_bound (effect_range F (mixed_effect F hc.1)) hq gap hc.2.1⟩
 
-theorem majority_exact (M : POVM m A) (test : Majority F M) : Exact F M := by
+theorem majority_exact (M : WordPOVM m A) (test : Majority F M) : Exact F M := by
   by_contra bad
   obtain ⟨h,hc,gap⟩ := centered_separator F M bad
   have hq : 0 < ceiling F.μ h := lt_trans (by norm_num) hc.2.2.1
@@ -163,11 +163,11 @@ theorem majority_exact (M : POVM m A) (test : Majority F M) : Exact F M := by
   intro ε hε
   exact (test h hc ε hε).mono fun _ e => majority_transfer lt e
 
-theorem majority_of_repeated (M : POVM m A) (test : Repeated F M) : Majority F M :=
+theorem majority_of_repeated (M : WordPOVM m A) (test : Repeated F M) : Majority F M :=
   fun h hc => test h (mixed_effect F hc.1) (lt_trans (by norm_num) hc.2.2.1)
     (lt_trans hc.2.2.2 (by norm_num)) _ _ (by norm_num) (by norm_num)
 
-theorem majority_iff (sample : Sampling F.μ) (M : POVM m A) :
+theorem majority_iff (sample : Sampling F.μ) (M : WordPOVM m A) :
     Majority F M ↔ Exact F M :=
   ⟨majority_exact F M,fun e => majority_of_repeated F M ((repeated_iff F sample M).mpr e)⟩
 

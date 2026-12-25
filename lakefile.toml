@@ -5,7 +5,12 @@ defaultTargets = ["Goal"]
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.20.0"
+rev = "v4.33.0"
+
+[[require]]
+name = "quantumLib"
+git = "https://github.com/Timeroot/Lean-QuantumInfo.git"
+rev = "94d3fdd8458f2b63c6893d66b1dc62ee12263044"
 
 [[lean_lib]]
 name = "Werner"

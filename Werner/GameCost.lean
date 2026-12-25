@@ -14,8 +14,8 @@ variable {Ω X Y A B : Type} [TopologicalSpace Ω] [Fintype X] [Fintype Y]
 structure Payoff (g : Behavior X Y A B) where
   weight : X → Y → ℝ
   mass : ∑ x, ∑ y, weight x y = 1
-  lo : ∀ x a y b, 0 ≤ g (x,a,y,b)
-  hi : ∀ x a y b, g (x,a,y,b) ≤ weight x y
+  lo : ∀ x a y b, 0 ≤ g (a,b,x,y)
+  hi : ∀ x a y b, g (a,b,x,y) ≤ weight x y
 
 def ClassicalBound (g : Behavior X Y A B) (c : ℝ) :=
   ∀ f : Table X Y A B, score (deterministic f) g ≤ c
@@ -40,7 +40,7 @@ private theorem square_pointwise (p r : A → ℝ) {M w u : ℝ}
 
 theorem game_cost (P g : Behavior X Y A B) (pay : Payoff g) (μ : Mean Ω)
     (R : Bob Ω Y B) (p : X → A → C(Ω,ℝ))
-    (repr : ∀ x a y b, P (x,a,y,b) = μ.E (p x a * R.p y b))
+    (repr : ∀ x a y b, P (a,b,x,y) = μ.E (p x a * R.p y b))
     {K c : ℝ} (hK : 0 < K) (hc : 0 ≤ c) (hq : 0 ≤ score P g)
     (moment : ∀ x, μ.E ((positiveMass (p x))^2) ≤ K)
     (bound : ClassicalBound g c) : score P g ^ 2 ≤ c*K := by
@@ -120,7 +120,7 @@ theorem growth_via_proxy {games : Games} {cap m k : ℕ → ℕ} {b : ℕ}
     (small : Sublinear (fun n => (m n:ℝ)+k n))
     (proxies : ∀ n s q c, s ≤ cap n → games n s q c →
       0 ≤ q ∧ ∃ q', q ≤ (2:ℝ)^(m n)*q' ∧ q'^2 ≤ c*C^(k n))
-    (amp : ¬ IsLocal P → Amplifies games b) : IsLocal P := by
+    (amp : ¬ InLocalHull P → Amplifies games b) : InLocalHull P := by
   apply growing_cap hb reach (small_cost m k small) _ amp
   intro n s q c h g
   obtain ⟨hq,q',proxy,base⟩ := proxies n s q c h g

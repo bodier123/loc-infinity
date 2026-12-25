@@ -110,7 +110,7 @@ private theorem stats :
     rw [h, offset]
     split
     next e => simp [e]
-    next e => field_simp; ring
+    next e => field_simp
   have s (i) : tilt scaled bin i * (offset (bin i) / bin i)^2 =
       4053/2 * (count i / bin i) - 3803 * (if bin i = 0 then 0 else count i) +
       (3803/2)^2 * tilt scaled bin i := by

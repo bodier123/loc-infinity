@@ -55,19 +55,19 @@ theorem yes_star (n : ℕ) : (yes n)ᴴ = yes n := by
   exact prod_congr rfl fun _ _ => by ring
 
 /-- A two-outcome projective measurement on the entire word space. -/
-def binary (n : ℕ) : POVM n Bool where
-  op b := if b then yes n else 1 - yes n
-  positive := by
-    intro b
-    cases b
-    · have e := posSemidef_self_mul_conjTranspose (1 - yes n)
-      rw [conjTranspose_sub, conjTranspose_one, yes_star, Matrix.sub_mul, Matrix.one_mul,
-        Matrix.mul_sub, Matrix.mul_one, yes_sq, sub_self, sub_zero] at e
-      exact e
-    · have e := posSemidef_self_mul_conjTranspose (yes n)
-      rw [yes_star, yes_sq] at e
-      exact e
-  total := by simp [Fintype.sum_bool]
+def binary (n : ℕ) : WordPOVM n Bool :=
+  POVM.ofMatrices (fun b => if b then yes n else 1 - yes n)
+    (by
+      intro b
+      cases b
+      · have e := posSemidef_self_mul_conjTranspose (1 - yes n)
+        rw [conjTranspose_sub, conjTranspose_one, yes_star, Matrix.sub_mul, Matrix.one_mul,
+          Matrix.mul_sub, Matrix.mul_one, yes_sq, sub_self, sub_zero] at e
+        exact e
+      · have e := posSemidef_self_mul_conjTranspose (yes n)
+        rw [yes_star, yes_sq] at e
+        exact e)
+    (by simp [Fintype.sum_bool])
 
 theorem pair_proj (L : Letter → Letter → ℂ) (h : conj (L 1 0) = L 0 1) :
     pairing L proj = (L 0 0 + L 1 1 + 2*((conj α * L 1 0).re:ℂ))/2 := by

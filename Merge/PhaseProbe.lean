@@ -39,7 +39,7 @@ theorem positive (hn : 0 < n) (b : ℝ) (hb : b^2 = 1) : (effect n b).PosSemidef
       first | rfl | (exfalso; have := distinct hn; subst_vars; simp_all; done) |
         (rw [map_mul,Complex.conj_ofReal,Complex.conj_I]; ring)
   rw [e]
-  exact psd_scale (posSemidef_self_mul_conjTranspose _) (by norm_num)
+  exact Matrix.PosSemidef.smul (posSemidef_self_mul_conjTranspose _) (by norm_num)
 
 theorem residual (hn : 0 < n) :
     ((1:Op n) - effect n 1 - effect n (-1)).PosSemidef := by
@@ -53,15 +53,15 @@ theorem residual (hn : 0 < n) :
   rw [h,posSemidef_diagonal_iff]
   intro x; unfold d; split <;> norm_num
 
-def measurement (hn : 0 < n) : POVM n (Fin 3) where
-  op := ![effect n 1,effect n (-1),1-effect n 1-effect n (-1)]
-  positive := by
-    intro i
-    fin_cases i
-    · exact positive hn 1 (by norm_num)
-    · exact positive hn (-1) (by norm_num)
-    · exact residual hn
-  total := by rw [Fin.sum_univ_three]; simp
+def measurement (hn : 0 < n) : WordPOVM n (Fin 3) :=
+  POVM.ofMatrices (![effect n 1,effect n (-1),1-effect n 1-effect n (-1)])
+    (by
+      intro i
+      fin_cases i
+      · exact positive hn 1 (by norm_num)
+      · exact positive hn (-1) (by norm_num)
+      · exact residual hn)
+    (by rw [Fin.sum_univ_three]; simp)
 
 theorem dyad_eval {Ω : Type} [TopologicalSpace Ω] (R : Site Ω n)
     (i j : Word n) (z : Ω) : evalC R (dyad i j) z = tensor R j i z := by

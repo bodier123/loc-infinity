@@ -9,10 +9,10 @@ namespace Werner.Merge.Lending.Probe
 variable {n : ℕ}
 
 def row (hn : 0 < n) (z : Seeds n) (i : Fin 3) :=
-  response (alice n) ((measurement hn).op i) z
+  response (alice n) ((measurement hn).effects i) z
 
 def scores (hn : 0 < n) (z : Seeds n) : Fin 3 → ℝ :=
-  let b := fun i => response (bob n) ((measurement hn).op i) z
+  let b := fun i => response (bob n) ((measurement hn).effects i) z
   ![b 0,b 1,(b 0+b 1)/2]
 
 theorem row_sum (hn : 0 < n) (z : Seeds n) : ∑ i, row hn z i = 1 :=

@@ -166,7 +166,7 @@ theorem full_weight {s : Sample μ n} (full : Full s)
   · simpa using hc
 
 variable {m : ℕ} (F : Frame Ω m)
-theorem repeated_iff (sample : Sampling F.μ) (M : POVM m A) :
+theorem repeated_iff (sample : Sampling F.μ) (M : WordPOVM m A) :
     Repeated F M ↔ Exact F M := by
   refine ⟨repeated_exact F M,?_⟩
   rintro ⟨J,matchJ⟩ h hE _ _ a b _ _ ε hε

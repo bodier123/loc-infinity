@@ -25,8 +25,8 @@ omit [Fintype S] in
 theorem gap_nn (F : Frame S 1) (z s : S) : 0 ≤ gap F z s := by
   have e := response_sum _ (HeavyAtom.binary F z) F.unit s
   rw [Fintype.sum_bool] at e
-  have h := bob_nonnegative F.v _ ((HeavyAtom.binary F z).positive false) s
-  change 0 ≤ 1-response (projector F.v) ((HeavyAtom.binary F z).op true) s
+  have h := bob_nonnegative F.v _ ((HeavyAtom.binary F z).pos false) s
+  change 0 ≤ 1-response (projector F.v) ((HeavyAtom.binary F z).effects true) s
   linarith
 
 omit [Fintype S] in
@@ -46,20 +46,19 @@ private theorem other (F : Frame S 1) (z : S) : ∃ s, 0 < gap F z s := by
   norm_num at e
 
 private def coin (F : Frame S 1) (z : S) (t : ℝ) (l : 0 ≤ t) (u : t ≤ 1) :
-    POVM 1 Bool where
-  op i := (1-t) • (HeavyAtom.binary F z).op i + (if i then t else 0) • (1 : Op 1)
-  positive i :=
-    (psd_scale ((HeavyAtom.binary F z).positive i) (sub_nonneg.mpr u)).add
-      (psd_scale Matrix.PosSemidef.one (by split; exact l; exact le_rfl))
-  total := by
-    have h := (HeavyAtom.binary F z).total
-    rw [Fintype.sum_bool] at h
-    rw [Fintype.sum_bool]
-    simp only [if_true,Bool.false_eq_true,if_false,zero_smul,add_zero]
-    rw [add_right_comm,← smul_add,h,← add_smul,sub_add_cancel,one_smul]
+    WordPOVM 1 Bool :=
+  POVM.ofMatrices (fun i => (1-t) • (HeavyAtom.binary F z).effects i + (if i then t else 0) • (1 : Op 1))
+    (fun i => (Matrix.PosSemidef.smul ((HeavyAtom.binary F z).pos i) (sub_nonneg.mpr u)).add
+        (Matrix.PosSemidef.smul Matrix.PosSemidef.one (by split; exact l; exact le_rfl)))
+    (by
+      have h := (HeavyAtom.binary F z).sum_eq_one
+      rw [Fintype.sum_bool] at h
+      rw [Fintype.sum_bool]
+      simp only [if_true,Bool.false_eq_true,if_false,zero_smul,add_zero]
+      rw [add_right_comm,← smul_add,h,← add_smul,sub_add_cancel,one_smul])
 
 private theorem sign_choice (F : Frame S 1) (z : S) :
-    ∃ M : POVM 1 Bool, (∀ s, 0 < gap F z s → 0 < signed F M true s) ∧
+    ∃ M : WordPOVM 1 Bool, (∀ s, 0 < gap F z s → 0 < signed F M true s) ∧
       ∀ s, gap F z s = 0 → signed F M true s < 0 := by
   obtain ⟨s,hs⟩ := other F z
   obtain ⟨l,hl,low⟩ := exists_min_image (univ.filter fun i => 0 < gap F z i) (gap F z)
@@ -98,10 +97,10 @@ structure Copies (F : Frame S 1) (w : S → ℝ) (G : Frame (Fin n → S) n) : P
 
 variable {F : Frame S 1} {w : S → ℝ} {G : Frame (Fin n → S) n}
 
-private theorem yes_product (copies : Copies F w G) (M : POVM 1 Bool) (z : Fin n → S) :
+private theorem yes_product (copies : Copies F w G) (M : WordPOVM 1 Bool) (z : Fin n → S) :
     signed G (allYes M n) true z = ∏ i, signed F M true (z i) := by
   apply word_response (kernel F.v) (kernel G.v) _ (kernel_herm _)
-    (fun _ => M.op true) (fun _ => (M.positive true).isHermitian)
+    (fun _ => M.effects true) (fun _ => (M.pos true).isHermitian)
   intro i a b z
   simp [kernel,projector,copies.rays]
 
@@ -140,7 +139,7 @@ private theorem score_exists (copies : Copies F w G) (z : S) (a b : ℝ) :
 the pooled condition for its independent products at all lengths. -/
 theorem eventual (F : Frame S 1) (z : S) (w : S → ℝ) (hw : ∀ s, 0 < w s) :
     ∃ N : ℕ, ∀ n ≥ N, ∀ G : Frame (Fin n → S) n, Copies F w G →
-      ∃ (M : POVM n Bool) (r : ListFn (Fin n → S) Bool),
+      ∃ (M : WordPOVM n Bool) (r : ListFn (Fin n → S) Bool),
         r ∈ tests G Bool ∧ G.μ.E (signedTotal (signed G M) r) < 0 := by
   obtain ⟨M,pos,neg⟩ := sign_choice F z
   obtain ⟨a,b,N,loss⟩ := exposed (fun s => w s * signed F M true s) (gap F z)
@@ -176,7 +175,7 @@ theorem eventual (F : Frame S 1) (z : S) (w : S → ℝ) (hw : ∀ s, 0 < w s) :
   linarith only [h]
 
 theorem six_eventual :
-    ∃ N : ℕ, ∀ n ≥ N, ∃ (M : POVM n Bool) (r : ListFn (Six.BlockSeed n) Bool),
+    ∃ N : ℕ, ∀ n ≥ N, ∃ (M : WordPOVM n Bool) (r : ListFn (Six.BlockSeed n) Bool),
       r ∈ tests (Six.finiteFrame n) Bool ∧
       (Six.prior n).E (signedTotal (signed (Six.finiteFrame n) M) r) < 0 := by
   have p (s) : 0 < Six.atom s := by

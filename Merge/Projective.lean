@@ -43,7 +43,7 @@ private theorem other_other (x : Word n) : other (other x) = x :=
   funext fun _ => step_step _
 
 private def arm (i : Fin n) (d : Dial) (x : Word n) :=
-  (12:ℝ) • (measure n).op (x,orient i x d)
+  (12:ℝ) • (measure n).effects (x,orient i x d)
 
 private theorem arm_eq (i : Fin n) (d : Dial) (x : Word n) :
     arm i d x = (1/2:ℝ) • (dyad x x + dyad (other x) (other x) +
@@ -62,23 +62,23 @@ private theorem one_pair (i : Fin n) (d : Dial) (x : Word n) :
   push_cast
   ring
 
-def basis (i : Fin n) (d : Dial) : POVM n (Word n) where
-  op := arm i d
-  positive x := by
-    unfold arm
-    exact psd_scale ((measure n).positive _) (by positivity)
-  total := by
-    have e := sum_congr (s₁:=univ) (s₂:=univ) rfl fun x _ => one_pair i d x
-    have a := Equiv.sum_comp (flipWords n) (arm i d)
-    have b := Equiv.sum_comp (flipWords n) (fun x => dyad x x)
-    change ∑ x, arm i d (other x) = _ at a
-    change ∑ x, dyad (other x) (other x) = _ at b
-    rw [sum_add_distrib,sum_add_distrib,a,b,sum_dyad] at e
-    ext x y
-    have := congrArg (fun M : Op n => M x y) e
-    simp only [Matrix.add_apply] at this
-    apply mul_left_cancel₀ (two_ne_zero (α:=ℂ))
-    rwa [two_mul,two_mul]
+def basis (i : Fin n) (d : Dial) : WordPOVM n (Word n) :=
+  POVM.ofMatrices (arm i d)
+    (fun x => by
+      unfold arm
+      exact Matrix.PosSemidef.smul ((measure n).pos _) (by positivity))
+    (by
+      have e := sum_congr (s₁:=univ) (s₂:=univ) rfl fun x _ => one_pair i d x
+      have a := Equiv.sum_comp (flipWords n) (arm i d)
+      have b := Equiv.sum_comp (flipWords n) (fun x => dyad x x)
+      change ∑ x, arm i d (other x) = _ at a
+      change ∑ x, dyad (other x) (other x) = _ at b
+      rw [sum_add_distrib,sum_add_distrib,a,b,sum_dyad] at e
+      ext x y
+      have := congrArg (fun M : Op n => M x y) e
+      simp only [Matrix.add_apply] at this
+      apply mul_left_cancel₀ (two_ne_zero (α:=ℂ))
+      rwa [two_mul,two_mul])
 
 private theorem dyad_mul (x y z w : Word n) :
     dyad x y * dyad z w = if y=z then dyad x w else 0 := by
@@ -90,7 +90,7 @@ private theorem dyad_mul (x y z w : Word n) :
 
 /-- Every outcome is a projection. -/
 theorem projective (i : Fin n) (d : Dial) (x : Word n) :
-    (basis i d).op x * (basis i d).op x = (basis i d).op x := by
+    (basis i d).effects x * (basis i d).effects x = (basis i d).effects x := by
   have ne : other x ≠ x := fun e => step_ne (x i) (congrFun e i)
   change arm i d x * arm i d x = arm i d x
   rw [arm_eq]
@@ -103,7 +103,7 @@ theorem projective (i : Fin n) (d : Dial) (x : Word n) :
   linear_combination ((dyad x x a b + dyad (other x) (other x) a b)/4)*h
 
 theorem trace_basis (i : Fin n) (d : Dial) (x : Word n) :
-    ((basis i d).op x).trace = 1 := by
+    ((basis i d).effects x).trace = 1 := by
   have tr (a b : Word n) : (dyad a b).trace = if a=b then 1 else 0 := by
     simp [Matrix.trace,dyad]
   have ne : other x ≠ x := fun e => step_ne (x i) (congrFun e i)
@@ -118,13 +118,13 @@ theorem selected_test (i : Fin n) (d : Dial) : selected i d ∈ testSpace n (Wor
   fun x _ => allowed n (x,orient i x d) (Set.mem_univ _)
 
 theorem basis_admissible (i : Fin n) (d : Dial) (x : Word n) :
-    Damped.Admissible ((basis i d).op x) :=
+    Damped.Admissible ((basis i d).effects x) :=
   (measure_admissible n (x,orient i x d)).smul (by norm_num : (0:ℝ) ≤ 12)
 
 private theorem row_scale (i : Fin n) (d : Dial) (x : Word n) (z : Seeds n) :
     signedRow (basis i d) x z =
       Fintype.card Dial * signedRow (measure n) (x,orient i x d) z := by
-  change responseMap (alice n) ((12:ℝ) • (measure n).op (x,orient i x d)) z = _
+  change responseMap (alice n) ((12:ℝ) • (measure n).effects (x,orient i x d)) z = _
   have c : Fintype.card Dial = 12 := by simp [Dial,Six.Axis]
   rw [map_smul,ContinuousMap.smul_apply,smul_eq_mul,c]
   norm_num
@@ -221,7 +221,7 @@ private theorem common_diag (z : Seeds n) (x y : Word n) (d e : Dial)
   · exact (symm x).symm.trans ((eq _ _ u v).trans (symm y))
 
 private theorem readout (z : Seeds n) (x : Word n) (d : Dial) :
-    response (bob n) ((measure n).op (x,d)) z =
+    response (bob n) ((measure n).effects (x,d)) z =
       (diagPart z x + scores n (x,d) z)/12 := by
   let A := off x (other x) (tick d)
   have adj : Aᴴ = off (other x) x (conj (tick d)) := by
@@ -243,7 +243,7 @@ private theorem readout (z : Seeds n) (x : Word n) (d : Dial) :
 The score gap on every contributing pair is 1/12 of the original gap. -/
 theorem recorded_matching (n : ℕ) :
     (law n).E (signedTotal (signedRow (measure n))
-      (fun x => response (bob n) ((measure n).op x))) = (1/12:ℝ) * fullValue n := by
+      (fun x => response (bob n) ((measure n).effects x))) = (1/12:ℝ) * fullValue n := by
   rw [fullValue,← smul_eq_mul,← map_smul]
   congr 1
   apply signedTotal_scale _ _ _ (by norm_num)
@@ -253,13 +253,13 @@ theorem recorded_matching (n : ℕ) :
 
 /-- For a basis the score shift is constant on the support, with no scaling. -/
 theorem basis_matching (i : Fin n) (d : Dial) :
-    signedTotal (signedRow (basis i d)) (fun x => response (bob n) ((basis i d).op x)) =
+    signedTotal (signedRow (basis i d)) (fun x => response (bob n) ((basis i d).effects x)) =
       signedTotal (signedRow (basis i d)) (selected i d) := by
   have eq (x : Word n) (z : Seeds n) :
-      response (bob n) ((basis i d).op x) z = diagPart z x + selected i d x z := by
-    change responseMap (bob n) ((12:ℝ) • (measure n).op (x,orient i x d)) z = _
+      response (bob n) ((basis i d).effects x) z = diagPart z x + selected i d x z := by
+    change responseMap (bob n) ((12:ℝ) • (measure n).effects (x,orient i x d)) z = _
     rw [map_smul,ContinuousMap.smul_apply,smul_eq_mul]
-    change 12 * response (bob n) ((measure n).op (x,orient i x d)) z = _
+    change 12 * response (bob n) ((measure n).effects (x,orient i x d)) z = _
     rw [readout,selected]
     ring
   refine (signedTotal_scale _ _ _ (zero_le_one' ℝ) ?_).trans (one_smul ℝ _)
@@ -272,7 +272,7 @@ theorem basis_matching (i : Fin n) (d : Dial) :
 with one point for an exact match and zero otherwise. -/
 theorem same_basis_failure (hn : 76 ≤ n) (i : Fin n) :
     ∃ d, (law n).E (signedTotal (signedRow (basis i d))
-      (fun x => response (bob n) ((basis i d).op x))) < 0 := by
+      (fun x => response (bob n) ((basis i d).effects x))) < 0 := by
   simp_rw [basis_matching]
   by_contra! h
   exact not_lt.mpr ((sum_nonneg fun d _ => h d).trans (component_bound i))

@@ -40,7 +40,7 @@ theorem positive (x y : Word n) (d : Dial) : (piece x y (tick d)).PosSemidef := 
     split_ifs <;> simp only [map_zero,map_one,starRingEnd_self_apply] <;>
       first | ring1 | linear_combination -h
   rw [e]
-  exact psd_scale (posSemidef_self_mul_conjTranspose _) (by norm_num)
+  exact Matrix.PosSemidef.smul (posSemidef_self_mul_conjTranspose _) (by norm_num)
 
 theorem sum_piece (x y : Word n) :
     ∑ d, piece x y (tick d) = (1/2:ℝ) • (dyad x x + dyad y y) := by
@@ -57,16 +57,16 @@ theorem sum_dyad (n : ℕ) : ∑ x : Word n, dyad x x = 1 := by
   ext i j
   simp [Matrix.sum_apply,dyad,Matrix.one_apply,eq_comm]
 
-def measure (n : ℕ) : POVM n (Label n) where
-  op a := piece a.1 (other a.1) (tick a.2)
-  positive _ := positive _ _ _
-  total := by
-    have e : ∑ x : Word n, dyad (other x) (other x) = 1 :=
-      (Equiv.sum_comp (flipWords n) (fun x => dyad x x)).trans (sum_dyad n)
-    rw [Fintype.sum_prod_type]
-    simp only [sum_piece,← Finset.smul_sum,sum_add_distrib,e,sum_dyad]
-    rw [← two_smul ℝ (1:Op n),smul_smul]
-    norm_num
+def measure (n : ℕ) : WordPOVM n (Label n) :=
+  POVM.ofMatrices (fun a => piece a.1 (other a.1) (tick a.2))
+    (fun _ => positive _ _ _)
+    (by
+      have e : ∑ x : Word n, dyad (other x) (other x) = 1 :=
+        (Equiv.sum_comp (flipWords n) (fun x => dyad x x)).trans (sum_dyad n)
+      rw [Fintype.sum_prod_type]
+      simp only [sum_piece,← Finset.smul_sum,sum_add_distrib,e,sum_dyad]
+      rw [← two_smul ℝ (1:Op n),smul_smul]
+      norm_num)
 
 def scores (n : ℕ) : ListFn (Seeds n) (Label n) :=
   fun a => testMap n (off a.1 (other a.1) (tick a.2))

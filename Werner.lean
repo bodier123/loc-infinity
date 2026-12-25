@@ -26,3 +26,4 @@ import Werner.ChainAudit
 import Werner.Combine
 import Werner.SwapAudit
 import Werner.Alignment
+import Werner.AlignmentQuantum

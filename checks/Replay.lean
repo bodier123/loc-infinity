@@ -12,29 +12,14 @@ open Lean
 private def project (n : Name) : Bool :=
   [`Werner, `Dichotomy, `Merge, `Goal].any (·.isPrefixOf n)
 
--- In Lean 4.20, addDeclCore updates the kernel map. The elaborator's
--- Environment.find? can miss a newly regenerated constructor (e.g. Move.mk).
--- Use the stock replay driver for each declaration, and read back *all*
--- constructors and recursors from the checked kernel map for comparison.
+-- Lean 4.33's public replay checks postponed constructors and recursors.
+-- Also check that nothing safe was silently omitted.
 private def recheck (cs : Std.HashMap Name ConstantInfo) (env : Environment) : IO Unit := do
-  let mut remaining : NameSet := ∅
+  let checked := (← Environment.replay cs env).toKernelEnv
   for (n, c) in cs do
-    unless c.isUnsafe || c.isPartial do remaining := remaining.insert n
-  let (_, state) ← StateRefT'.run (s := ({ env, remaining } : Environment.Replay.State)) do
-    ReaderT.run (r := ({ newConstants := cs } : Environment.Replay.Context)) do
-      for n in remaining do Environment.Replay.replayConstant n
-  let checked := state.env.toKernelEnv
-  for n in remaining do
-    let some rebuilt := checked.find? n
-      | throw <| IO.userError s!"Missing after replay: {n}"
-    match cs[n]!, rebuilt with
-    | .ctorInfo a, .ctorInfo b =>
-      unless a == b do throw <| IO.userError s!"Constructor mismatch: {n}"
-    | .recInfo a, .recInfo b =>
-      unless a == b do throw <| IO.userError s!"Recursor mismatch: {n}"
-    | .ctorInfo _, _ | .recInfo _, _ =>
-      throw <| IO.userError s!"Declaration kind mismatch: {n}"
-    | _, _ => pure ()
+    unless c.isUnsafe || c.isPartial do
+      unless (checked.find? n).isSome do
+        throw <| IO.userError s!"Missing after replay: {n}"
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)

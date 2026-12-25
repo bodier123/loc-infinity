@@ -49,17 +49,17 @@ theorem fee_is_positive : ¬ Sublinear (fun n => Real.log C*n) :=
 The physical second moment estimate is an explicit hypothesis. -/
 theorem werner_game_cost {Ω X Y A B : Type} [TopologicalSpace Ω] [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] {n : ℕ} (F : Frame Ω n)
-    (M : X → POVM n A) (D : Y → POVM n B)
+    (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
     (g : Behavior X Y A B) (pay : Payoff g)
     {c : ℝ} (hc : 0 ≤ c) (hq : 0 ≤ score (experiment M D) g)
     (moment : ∀ x, F.μ.E ((positiveMass (fun a =>
-      response (kernel F.v) ((M x).op a)))^2) ≤ C^n)
+      response (kernel F.v) ((M x).effects a)))^2) ≤ C^n)
     (bound : ClassicalBound g c) :
     score (experiment M D) g ^ 2 ≤ c*C^n := by
   have hp : 0 < C := by norm_num [C]
   exact game_cost _ _ pay F.μ (bobResponse F D)
-    (fun x a => response (kernel F.v) ((M x).op a))
-    (fun x a _ _ => signed_identity F _ _ ((M x).positive a).isHermitian)
+    (fun x a => response (kernel F.v) ((M x).effects a))
+    (fun x a _ _ => signed_identity F _ _ ((M x).pos a).isHermitian)
     (pow_pos hp _) hc hq moment bound
 
 end Werner

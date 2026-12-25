@@ -349,9 +349,9 @@ theorem minimum_iff (hn : 0 < n) (t : ℝ) :
 /-- The positive response works simultaneously for all real matrix tests,
 including scores outside the affine family. -/
 theorem probe_admissible (hn : 0 < n) (a : Fin 3) :
-    Damped.Admissible ((measurement hn).op a) := by
+    Damped.Admissible ((measurement hn).effects a) := by
   apply Damped.Admissible.piece _ (fun _ k => if k=0 then 0 else 1)
-    ((measurement hn).positive a)
+    ((measurement hn).pos a)
   intro i j h s
   by_cases e : i=j
   · exact Or.inl (by rw [e])

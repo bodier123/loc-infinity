@@ -161,10 +161,10 @@ The law and Bob's responses are fixed across every Alice question. -/
 theorem local_of_matrix_rows {n : ℕ} {X Y B : Type} [Fintype X] [Fintype Y]
     [Fintype B] [Nonempty B] (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (p : X → ListFn Ω A) (L : Op n →ₗ[ℝ] C(Ω,ℝ))
-    (born_eq : ∀ x a y b, P (x,a,y,b) = μ.E (p x a * R.p y b))
+    (born_eq : ∀ x a y b, P (a,b,x,y) = μ.E (p x a * R.p y b))
     (test : ∀ y b, R.p y b ∈ LinearMap.range L)
     (bound : ∀ x r, r ∈ matrixTests L A → value μ (p x) r ≤ ceiling μ r) :
-    IsLocal P := by
+    InLocalHull P := by
   apply local_of_rows _ μ R
   intro g x
   rw [score_identity _ μ R p born_eq]
@@ -184,12 +184,12 @@ def observable : Op n →ₗ[ℝ] C(Ω,ℝ) := responseMap (projector F.v)
 def tests (F : Frame Ω n) (A : Type) : Submodule ℝ (ListFn Ω A) :=
   matrixTests (observable F) A
 
-def signed (M : POVM n A) : ListFn Ω A := fun a => response (kernel F.v) (M.op a)
+def signed (M : WordPOVM n A) : ListFn Ω A := fun a => response (kernel F.v) (M.effects a)
 
-def Exact (M : POVM n A) : Prop :=
+def Exact (M : WordPOVM n A) : Prop :=
   ∃ J : Joint F.μ A, ∀ h ∈ tests F A, J.law h = value F.μ (signed F M) h
 
-theorem exact_iff (M : POVM n A) :
+theorem exact_iff (M : WordPOVM n A) :
     Exact F M ↔ ∀ h ∈ tests F A, value F.μ (signed F M) h ≤ ceiling F.μ h := by
   constructor
   · rintro ⟨J,he⟩ h hh
@@ -197,11 +197,11 @@ theorem exact_iff (M : POVM n A) :
     exact J.dominated h
   · exact extend _ _ _
 
-theorem all_of_exact (h : ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A),
+theorem all_of_exact (h : ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM n A),
     Exact F M) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
   exact local_of_matrix_rows _ F.μ (bobResponse F D) (fun y => signed F (M y))
-    (observable F) (fun x a y b => signed_identity F _ _ ((M x).positive a).isHermitian)
-    (fun y b => ⟨(D y).op b, rfl⟩) fun x => (exact_iff F (M x)).mp (h (M x))
+    (observable F) (fun x a y b => signed_identity F _ _ ((M x).pos a).isHermitian)
+    (fun y b => ⟨(D y).effects b, rfl⟩) fun x => (exact_iff F (M x)).mp (h (M x))
 
 end Werner.Merge
