@@ -6,3 +6,4 @@ import Merge.FromTwo
 import Merge.NineBases
 import Merge.Parameters
 import Merge.Lending
+import Merge.PairBarrier

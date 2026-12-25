@@ -160,3 +160,15 @@ open Werner.Merge
 #print axioms Lending.necessary
 #print axioms two_verified
 #print axioms current_from_six
+
+-- Exact tests for the limitations of the new prior.
+#check Lending.Probe.measurement
+#check Lending.Probe.fixed_iff
+#check Lending.Probe.full_formula
+#check Lending.Probe.probe_iff
+#check Lending.Probe.pair_failure
+#print axioms Lending.Probe.measurement
+#print axioms Lending.Probe.fixed_iff
+#print axioms Lending.Probe.full_formula
+#print axioms Lending.Probe.probe_iff
+#print axioms Lending.Probe.pair_failure
