@@ -52,3 +52,34 @@ run_cmd do
 #check Werner.Schedule.feasible_iff
 #print axioms Werner.all_powers_from_sparse
 #check Werner.all_powers_from_sparse
+
+#print axioms Werner.Swap.page_five
+#print axioms Werner.Swap.Stage.exit_bound
+#print axioms Werner.Swap.Run.survival
+#print axioms Werner.Swap.price
+#print axioms Werner.Swap.uniform_game
+#print axioms Werner.Swap.approximate_game
+#print axioms Werner.Swap.positive_parameter
+#print axioms Werner.Swap.parity_impossible
+#check Werner.Swap.price
+#check Werner.Swap.uniform_game
+#check Werner.Swap.approximate_game
+#print Werner.Swap.Trials
+#print Werner.Swap.Run
+#print Werner.Swap.Stage
+
+#print axioms Werner.Swap.parameter_from_approximation
+#print Werner.Swap.ApproxGame
+#print Werner.Swap.ApproxSequence
+#check Werner.Swap.parameter_lower
+#check Werner.Swap.parameter_from_approximation
+#print axioms Werner.Swap.hoeffding_unit
+#print axioms Werner.Swap.tail_of_steps
+#check Werner.Swap.hoeffding_unit
+#check Werner.Swap.tail_of_steps
+#print axioms Werner.Swap.discarded
+#print axioms Werner.Swap.retained
+#print axioms Werner.Swap.tail_needed
+#print axioms Werner.Swap.parameter_from_cutoff
+#check Werner.Swap.tail_needed
+#check Werner.Swap.parameter_from_cutoff

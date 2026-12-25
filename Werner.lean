@@ -13,3 +13,12 @@ import Werner.Obstruction
 import Werner.Targets
 import Werner.Assembly
 import Werner.ScheduleLimit
+import Werner.SwapMenu
+import Werner.SwapStop
+import Werner.SwapBounds
+import Werner.SwapUniform
+import Werner.SwapRay
+import Werner.SwapObstruction
+import Werner.SwapLimit
+import Werner.SwapHoeffding
+import Werner.SwapCutoff
