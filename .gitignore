@@ -1,4 +1,28 @@
+# Lean and Lake
 .lake/
 *.olean
 *.ilean
+*.trace
+
+# Typesetting
+/build/
+*.[pP][dD][fF]
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# Local environments
+__pycache__/
+*.py[cod]
+.venv/
+.env
 .DS_Store
