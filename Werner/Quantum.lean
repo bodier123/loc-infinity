@@ -212,7 +212,7 @@ def WeightedPairs (F : Frame Ω n) : Prop :=
       Certified F.μ n (response (kernel F.v) M)
         |response (kernel F.v) N * (∑ y, ∑ b, g y b • (bobResponse F D).p y b)|
 
-theorem local_W_of_weighted_pairs (F : Frame Ω n) (hn : n ≤ 230)
+theorem local_W_of_weighted_pairs (F : Frame Ω n) (hn : n ≤ 231)
     (analysis : WeightedPairs F) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
   let p x a := response (kernel F.v) ((M x).op a)

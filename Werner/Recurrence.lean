@@ -36,7 +36,7 @@ structure Spec (r : Row) : Prop where
 theorem row_spec (i : ℕ) : Spec (row i) := by
   unfold row
   split_ifs <;> constructor <;>
-    norm_num [early, middle, late, reserve, fee, delta, tau]
+    norm_num [firstPhase, early, middle, penultimate, late, reserve, fee, delta, tau]
 
 structure Move (a b : ℝ) (l : ℕ) : Prop where
   large : 22 ≤ l
@@ -56,7 +56,7 @@ private theorem raw {i : ℕ} {r : Row} {x : Fr} (h : test i r x = true) :
   rcases h with ⟨⟨⟨⟨⟨h1,h2⟩,h3⟩,h4⟩,h5⟩,h6⟩
   exact ⟨h1,h2,h3,h4,h5,h6⟩
 
-theorem den_pos (n : ℕ) (hn : n ≤ 230) : 0 < (ratio n).den := by
+theorem den_pos (n : ℕ) (hn : n ≤ 231) : 0 < (ratio n).den := by
   induction n with
   | zero => decide
   | succ n ih =>
@@ -108,13 +108,13 @@ private theorem transfer {i : ℕ} {r : Row} {x : Fr} (sp : Spec r) (hx : 0 < x.
     rw [mul_assoc _ (step r x).val,hb]
     exact_mod_cast h5
 
-theorem transfer_at {i : ℕ} (hi : i < 230) :
+theorem transfer_at {i : ℕ} (hi : i < 231) :
     Move (rate i) (rate (i+1)) (row (i+1)).ell ∧
     ((i:ℝ)+1)*rate i ≤ (i:ℝ)*rate (i+1) ∧
     3*(copies (i+1):ℝ)*rate (i+1) < (i:ℝ)+1 :=
   transfer (row_spec _) (den_pos i hi.le) (checked hi)
 
-theorem rate_safe {n : ℕ} (hn : n ≤ 230) : rate n < 1/3 := by
+theorem rate_safe {n : ℕ} (hn : n ≤ 231) : rate n < 1/3 := by
   cases n with
   | zero => rw [rate_zero]; norm_num
   | succ n => exact (transfer_at hn).1.safe

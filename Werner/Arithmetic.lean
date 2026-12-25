@@ -1,7 +1,7 @@
 import Std
 
 /-!
-Integer reflection for pp. 13 and 17. The three rows encode
+Integer reflection for pp. 13 and 17. The five rows encode
 (p, e, p-δ+e) with a common denominator. The analytic file checks this
 interpretation over the reals. No floating point or native evaluator is needed.
 -/
@@ -14,14 +14,21 @@ structure Row where
   c : Nat
   scale : Nat
 
+def firstPhase : Row := ⟨5000, 184678443858706439494196676030280000000,
+  12883308529024791353332113543, 169564755157011035119196090585972113543,
+  322082713225619783833302838575000000000⟩
 def early : Row := ⟨500, 186396755394131639585430280000000, 13023047821010757702543,
   171119135497765771015923397702543, 325576195525268942563575000000000⟩
 def middle : Row := ⟨100, 335570383202512501177560000000, 23603602213432782261,
   307880485433722894486712782261, 590090055335819556525000000000⟩
+def penultimate : Row := ⟨40, 1483192555431251281560000000, 105621707617538301,
+  1359285439066182025697538301, 2640542690438457525000000000⟩
 def late : Row := ⟨22, 45476051581876515480000000, 3291675843637629,
   41614515246272238403637629, 82291896090940725000000000⟩
 
-def row (i : Nat) : Row := if i ≤ 190 then early else if i ≤ 210 then middle else late
+def row (i : Nat) : Row :=
+  if i ≤ 174 then firstPhase else if i ≤ 200 then early else
+  if i ≤ 218 then middle else if i ≤ 226 then penultimate else late
 
 /-- Numerator and positive denominator, deliberately left unreduced. -/
 structure Fr where
@@ -40,9 +47,9 @@ def ratio : Nat → Fr
 /-- Sufficient block counts. Zero means this particular row was not tabulated. -/
 def copies (n : Nat) : Nat :=
   match n with
-  | 2 => 4192739794 | 3 => 4011131142 | 8 => 3185451603 | 16 => 2136405656
-  | 25 => 1306618030 | 32 => 866944550 | 64 => 105507542 | 100 => 7556638
-  | 128 => 882162 | 160 => 71446 | 200 => 2901 | 230 => 239 | _ => 0
+  | 2 => 4200016404 | 3 => 4018385665 | 8 => 3192468401 | 16 => 2142662575
+  | 25 => 1311672656 | 32 => 870994907 | 64 => 106435189 | 100 => 7660285
+  | 128 => 897677 | 160 => 73020 | 200 => 2989 | 230 => 254 | 231 => 233 | _ => 0
 
 def test (i : Nat) (r : Row) (x : Fr) : Bool :=
   let b := r.u * x.num + r.v * x.den
@@ -61,7 +68,7 @@ def checkFrom : Nat → Nat → Fr → Bool
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
-theorem certificate : checkFrom 230 0 start = true := by decide +kernel
+theorem certificate : checkFrom 231 0 start = true := by decide +kernel
 
 theorem checkFrom_at {m i : Nat} (hc : checkFrom m i (ratio i) = true)
     (j : Nat) (lo : i ≤ j) (hi : j < i + m) :
@@ -74,8 +81,8 @@ theorem checkFrom_at {m i : Nat} (hc : checkFrom m i (ratio i) = true)
     · subst j; exact hc.1
     · exact ih (i := i+1) hc.2 (by omega) (by omega)
 
-theorem checked {i : Nat} (hi : i < 230) :
+theorem checked {i : Nat} (hi : i < 231) :
     test i (row (i+1)) (ratio i) = true :=
-  checkFrom_at (i := 0) (m := 230) certificate i (Nat.zero_le i) hi
+  checkFrom_at (i := 0) (m := 231) certificate i (Nat.zero_le i) hi
 
 end Werner

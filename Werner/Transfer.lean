@@ -48,7 +48,7 @@ inductive Chain : ℕ → ℝ → ℝ → Prop
   | next {n : ℕ} {P N Kp Kn : ℝ} (before : Chain n P N)
       (witness : Comparison (row (n+1)).ell P N Kp Kn) : Chain (n+1) Kp Kn
 
-theorem Chain.bound {n : ℕ} {P N : ℝ} (h : Chain n P N) (hn : n ≤ 230) :
+theorem Chain.bound {n : ℕ} {P N : ℝ} (h : Chain n P N) (hn : n ≤ 231) :
     N ≤ rate n*P := by
   induction h with
   | base => simp
@@ -66,7 +66,7 @@ def Certified (μ : Mean Ω) (n : ℕ) (p w : C(Ω,ℝ)) : Prop :=
 def PairData {A : Type} (μ : Mean Ω) (n : ℕ) (p r : A → C(Ω,ℝ)) : Prop :=
   ∀ i j, Certified μ n (p i) |p j*(r i-r j)|
 
-theorem certified_support {A : Type} [Fintype A] {n : ℕ} (hn : n ≤ 230)
+theorem certified_support {A : Type} [Fintype A] {n : ℕ} (hn : n ≤ 231)
     (μ : Mean Ω) (p r : A → C(Ω,ℝ)) (g : C(Ω,ℝ)) (hp : ∀ z, ∑ i, p i z = 1)
     (hg : ∀ i z, r i z ≤ g z) (h : PairData μ n p r) :
     μ.E (∑ i, p i*r i) ≤ μ.E g := by
@@ -82,7 +82,7 @@ theorem certified_support {A : Type} [Fintype A] {n : ℕ} (hn : n ≤ 230)
     exact (h j i).bound hn
 
 /-- Linear growth of the per-site price, including at a change of schedule. -/
-theorem rate_scaled {m n : ℕ} (hmn : m ≤ n) (hn : n ≤ 230) :
+theorem rate_scaled {m n : ℕ} (hmn : m ≤ n) (hn : n ≤ 231) :
     (n:ℝ)*rate m ≤ (m:ℝ)*rate n := by
   induction n, hmn using Nat.le_induction with
   | base => exact le_rfl
@@ -100,7 +100,7 @@ theorem rate_scaled {m n : ℕ} (hmn : m ≤ n) (hn : n ≤ 230) :
 
 /-- No hypothesis that different terms use the same partition. -/
 theorem partition_budget {I : Type} [Fintype I] (sizes : I → ℕ) {b : ℕ}
-    (hb : 0 < b) (hb' : b ≤ 230) (cap : ∀ i, sizes i ≤ b)
+    (hb : 0 < b) (hb' : b ≤ 231) (cap : ∀ i, sizes i ≤ b)
     (fit : ∑ i, sizes i ≤ copies b) : ∑ i, rate (sizes i) < 1/3 := by
   have hc : 3*(copies b:ℝ)*rate b < (b:ℝ) := by
     cases b with

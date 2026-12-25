@@ -149,10 +149,10 @@ theorem score_identity (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
   simp only [rowScore,answerScore,mul_sum,mul_smul_comm,map_sum,map_smul,smul_eq_mul,h]
   simp only [mul_comm]
 
-/-- Conditional 230-copy theorem. The moment identity, normalization and
+/-- Conditional 231-copy theorem. The moment identity, normalization and
 one-site analytic comparison witnesses must be supplied by a concrete model. -/
 theorem local_of_certificates (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
-    (p : X → A → C(Ω,ℝ)) {n : ℕ} (hn : n ≤ 230)
+    (p : X → A → C(Ω,ℝ)) {n : ℕ} (hn : n ≤ 231)
     (norm : ∀ x z, ∑ a, p x a z = 1)
     (repr : ∀ x a y b, P (x,a,y,b) = μ.E (p x a * R.p y b))
     (cert : ∀ (g : Behavior X Y A B) (x : X), PairData μ n (p x) (answerScore R g x)) :

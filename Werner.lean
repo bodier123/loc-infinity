@@ -2,3 +2,14 @@ import Werner.Adaptive
 import Werner.Amplification
 import Werner.Quantum
 import Werner.Reserve
+import Werner.Diagonal
+import Werner.GameCost
+import Werner.ConstantCap
+import Werner.Partitions
+import Werner.Tail
+import Werner.Integration
+import Werner.OneSite
+import Werner.Obstruction
+import Werner.Targets
+import Werner.Assembly
+import Werner.ScheduleLimit

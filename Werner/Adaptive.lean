@@ -26,7 +26,7 @@ def Handles (cap : ℕ) : Prop :=
     (∀ z, ∑ i, p i z = 1) → ∀ g : C(Ω,ℝ), (∀ i z, r i z ≤ g z) →
     μ.E (∑ i, p i*r i) ≤ μ.E g
 
-theorem handles230 : Handles 230 := by
+theorem handles231 : Handles 231 := by
   intro Ω I _ _ μ p r n hn h hp g hg
   exact certified_support hn μ p r g hp hg h
 
@@ -66,10 +66,10 @@ theorem adaptive_local {cap : ℕ} (ok : Handles cap)
   local_of_rows P μ R fun g x => (tree g x).sound ok
 
 /-- No depth or total-site bound. The input is a derivation for each reward
-and row. It is *not* a proof that all physical POVMs admit these derivations. -/
-theorem adaptive230 (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
+and row. It is *not* a proof that all physical POVMs have these derivations. -/
+theorem adaptive231 (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (tree : ∀ (g : Behavior X Y A B) (x : X),
-      Play 230 μ (rowScore P g x) (best R g x)) : IsLocal P :=
-  adaptive_local handles230 P μ R tree
+      Play 231 μ (rowScore P g x) (best R g x)) : IsLocal P :=
+  adaptive_local handles231 P μ R tree
 
 end Werner
