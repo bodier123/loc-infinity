@@ -1,19 +1,36 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,mathpazo,microtype}
+\usepackage[margin=1in,headheight=14pt,headsep=16pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,microtype,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{142E45}
+\definecolor{teal}{HTML}{126562}
+\definecolor{quiet}{HTML}{415B6B}
 \usepackage[T1]{fontenc}
 \renewcommand{\sfdefault}{phv}
 \renewcommand{\ttdefault}{pcr}
+\usepackage[pdfborder={0 0 0},pdftitle={Bell locality of tensor powers of a Werner state}]{hyperref}
 \setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \raggedbottom
 \makeatletter
-\renewcommand\section{\@startsection{section}{1}{0pt}{-1ex}{.5ex}{\sffamily\bfseries\large}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-1ex}{.6ex}{\sffamily\bfseries\Large\color{ink}}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{0pt}{1ex}{-.65em}{\sffamily\bfseries\color{teal}}}
 \makeatother
-\newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{quiet} WERNER STATES\quad / \quad BELL LOCALITY}
+\fancyhead[R]{\footnotesize\sffamily\color{quiet} DIMENSION EIGHT}
+\fancyfoot[L]{\footnotesize\sffamily\color{quiet} LOC-INFINITY\quad / \quad FINITE MODELS}
+\fancyfoot[R]{\small\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\lean}[1]{{\small\color{ink}\ttfamily\detokenize{#1}}}
 \newcommand{\E}{\mathbb E}
 \newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
 \newcommand{\tr}{\operatorname{Tr}}
 \newcommand{\ket}[1]{\lvert #1\rangle}
 \newcommand{\proj}[1]{\lvert #1\rangle\langle #1\rvert}
@@ -22,57 +39,55 @@
 \newcommand{\Sep}{\mathrm{Sep}}
 \begin{document}
 \raggedright
-
-{\sffamily\bfseries\fontsize{20}{23}\selectfont Bell locality of tensor powers of a Werner state\par}
+{\sffamily\bfseries\color{ink}\LARGE Bell locality of tensor powers of a Werner state\par}
 \smallskip
-{\small Names in typewriter font refer to declarations in the
-\texttt{Werner.Merge} namespace.}
+{\sffamily\color{teal}Finite models, signed tests and their limits}\par
+{\small Lean references are relative to \texttt{Werner.Merge} unless qualified.}
 
-\section{The question}
-Let $\Loc$ be the set of bipartite states $\rho$ for which every finite
-Bell experiment on $\rho^{\otimes n}$ has a local model, for every $n\ge1$.
-Each laboratory may perform a joint POVM on all its local copies.
-Locality means that the complete table of conditional probabilities belongs
-to the convex hull of deterministic local tables.
-
-Every separable state has this property. Does the converse hold?
-To disprove $\Loc=\Sep$ it would suffice to exhibit one entangled state
-that stays local at every power. We use the dimension-eight example
-from Faisal~\cite{faisal},
+\section{What is known about the state}
+A state belongs to $\Loc$ if for each $n\ge1$ every finite Bell
+experiment on its $n$th tensor power gives a table in the convex hull of
+deterministic local tables. Each laboratory may measure all of its copies
+jointly. The inputs and outputs are finite, with no prescribed size.
+For the candidate in Faisal~\cite{faisal}, write
 \[
- W=\frac{23I-3F}{1448},\qquad F(u\otimes v)=v\otimes u
- \quad (u,v\in\C^8).
+ W=\frac{23I-3F}{1448},\qquad F(u\otimes v)=v\otimes u\quad(u,v\in\C^8).
 \]
-The swap expectation $\tr(FW)=-1/181$ is negative. On a product of
-density matrices it is $\tr(RS)\ge0$. This proves entanglement
-(\lean{witness}). Zhang, Wang and Chen~\cite{zhang} give a many-copy Bell violation for
-distillable states. This motivates the choice of a candidate studied for
-undistillability. Our locality proof uses neither distillation result.
+The swap has eigenvalues $\pm1$ and trace 8. Thus $W$ is positive
+with trace one, and $\tr(FW)=-1/181$. On a product $R\otimes S$ of
+density matrices this expectation is $\tr(RS)\ge0$. This proves
+entanglement (\lean{witness}). The implication from distillability to a
+many-copy Bell violation in Zhang, Wang and Chen~\cite{zhang} gives
+no converse for an undistillable state. We use neither external result
+in the locality proofs.
 
-\paragraph{Results.}
-For $1\le n\le15$, $W^{\otimes n}$ is Bell local for arbitrary finite
-settings and outcomes on both sides (\lean{Lending.through_fifteen}).
-This is the range of the Lean proof below. The separate note
-\texttt{haar.tex} gives an analytic proof with an integer certificate
-through 1,024. The question at all lengths remains open.
+\paragraph{Lean.}
+For $1\le n\le30$ the full state is Bell local
+(\lean{Lending.through_thirty}). Sections 13--15 give the finite
+construction. Sections 10 and 18 give all-length results with
+restrictions on Alice only.
 
-One sufficient condition is the following. Let $p_i$ denote Alice's
-signed response for outcome $i$ of a POVM and let $r_i$ be any real
-matrix test on Bob's hidden state, as defined in Section~2. Require
+\paragraph{Paper.}
+An independent Haar comparison with integer certificates gives
+unrestricted locality through 1,026 copies (\texttt{haar.tex}).
+The schedule is formal. Its physical estimate is a hypothesis in
+\lean{Haar.local_of_estimates}. The note \texttt{weighted.tex} treats
+structured measurements, including crossing partitions.
+
+\paragraph{A sufficient test.}
+For the law in Section 2 let $p_i$ be Alice's signed responses and
+$r_i$ real matrix tests on Bob's rays. The complete ordered sum is
 \begin{equation}\label{eq:pool}
- \mathcal P_n(M,r)=\E\sum_{i,j}p_i p_j\abs{r_i-r_j}\ \ge\ 0
+  \mathcal P_n(M,r)=\E\sum_{i,j}p_i p_j\abs{r_i-r_j}.
 \end{equation}
-for every such measurement and list of tests.
-This is \lean{Lending.Pooled}. It depends on the hidden distribution.
-The theorem \lean{Lending.local_of_pooled} proves its sufficiency at
-any fixed length.
+Requiring nonnegativity for all such lists and measurements is
+\lean{Lending.Pooled}. It holds through 15 and fails by 76.
+A stronger test on individual pairs holds through 14 and fails by 27.
+Both tests depend on the law.
 
-\textbf{The inequality fails at every $n\ge76$.}
-Section~8 gives an explicit family with its first negative value at 76.
-The first failure among all strategies lies between 16 and 76, inclusive.
-Section~9 gives a positive response on the same prior for this family,
-valid for \emph{every} linear score list. This rules out the premise of
-\lean{Lending.via_pooling} while leaving Bell locality undecided.
+\paragraph{Open.}
+Is $W\in\Loc$? A positive answer would disprove $\Loc=\Sep$.
+A negative sum in~\eqref{eq:pool} is compatible with a local model.
 
 \newpage
 \section{A finite signed representation}
@@ -124,11 +139,11 @@ inequality in {\small\texttt{Werner/Threshold.lean}} gives, pointwise,
 \[
  \sum_{i,j}p_i p_j\abs{r_i-r_j}\le 2\Big(m-\sum_i p_i r_i\Big).
 \]
-Thus~\eqref{eq:pool} bounds Alice's expected score by $\E m$. Apply this
+Nonnegativity in~\eqref{eq:pool} bounds Alice's expected score by $\E m$. Apply this
 to the real linear combinations of Bob's responses in a Bell functional,
 one Alice setting at a time. Maximizing Alice's answer for each input,
 then optimizing Bob's answers, gives the local bound. Separation gives
-membership in the local polytope.
+membership in the local polytope (\lean{Lending.local_of_pooled}).
 
 \newpage
 \section{Why five copies follow}
@@ -343,14 +358,7 @@ This proves \lean{Lending.pooled_through_fifteen} without requiring
 pairwise nonnegativity at fifteen.
 
 \newpage
-\section{What happens to the three-outcome test}
-
-At six copies the scalar bounds alone are insufficient. Give an abstract
-table $T$ value $1$ at even parity and $15$ at odd parity. Every
-single-bit comparison holds, but the signed sum is
-$8-7(81/80)^{2n}<0$ for $n\ge6$ (\lean{Lending.charging_fails}).
-This construction does not realize $T$ by a measurement.
-
+\section{A pair, a third outcome and every affine score}
 \paragraph{A physical test.}
 In both labs use the three-outcome POVM
 \[
@@ -375,45 +383,39 @@ factor $d^3(160/181)^n$. The result is
 The sign is negative exactly for $n\ge27$ (\lean{Lending.Probe.probe_iff}).
 This rules out the separate-pair proof for the present distribution.
 
-\paragraph{Restoring the third outcome.}
-If any input uses coordinate vectors then $r_+=r_-$ and the entire sum
-vanishes. Otherwise let $G$ be the product of the cut multipliers $1$ or
-$-81/80$, and $y$ the imaginary part of the product of the relative phases
-on coordinates $0,1$. Then $p_\pm=d(1\pm Gy)$ and $p_*=1-2d$. The
-midpoint score gives
-\begin{align*}
- \sum_{i,j}p_i p_j |r_i-r_j|
- &=\big[2p_+p_-+(p_++p_-)p_*\big]|r_+-r_-|\\
- &=4d^2|y|\big(1-d-dG^2y^2\big)\ge0,
-\end{align*}
-since $G^2\le2^n$. This holds pointwise at every positive length
-(\lean{Lending.Probe.pooled}).
-
-\paragraph{All convex combinations.}
-For $r_*=\alpha r_++(1-\alpha)r_-$ with $0\le\alpha\le1$, the full
-sum at this seed is
+\paragraph{An exact distinction between mean and pointwise tests.}
+Replace the midpoint by $r_*=(1-t)r_++t r_-$ for $t\in\R$.
+If any site uses coordinate vectors the three scores coincide. Otherwise
+write $G$ for the product of the cut multipliers, $y$ for the imaginary
+part of the product of relative phases and $u=Gy$. The signed responses
+are $d(1+u),d(1-u),1-2d$. Direct expansion gives the full sum as
 \[
- 4d^2|y|\,[1-d-d(Gy)^2+(1-2\alpha)(1-2d)Gy].
+ 4d^2|y|\left[d(1-u^2)+(1-2d)
+ \left(|t|+|1-t|+(|t|-|1-t|)u\right)\right].
 \]
-Changing the first relative fourth root by a sign flips $y$ and
-preserves all other factors and the prior. The mean is therefore identical
-for all $\alpha$, including $0$ and $1$ (\lean{Lending.Probe.mean_convex}).
-Even for $\alpha$ outside the interval the mean is nonnegative, since
-$|\alpha|+|1-\alpha|\ge1$ (\lean{Lending.Probe.mean_nonnegative}).
+A half turn of one fourth root negates $y$ while preserving $G$ and
+the mass. The odd term cancels. At the midpoint the bracket is
+$1-d-du^2\ge0$ since $u^2\le2^n$. The mean is therefore nonnegative
+for every real $t$. Its minimum occurs exactly on $[0,1]$ since
+$|t|+|1-t|$ increases outside the segment and $|y|=1$ occurs with
+positive mass (\lean{Lending.Probe.minimum_iff}).
+
+The bracket is concave in $u$, and both endpoints $\pm g$, $g=(81/80)^n$,
+occur with $|y|=1$ by using only separating cuts and one relative phase
+$\pm i$. Nonnegativity at every seed is equivalent to
+\[
+ \begin{cases}
+ |1-2t|(1-2d)g\le1-d-dg^2,&0\le t\le1,\\
+ |1-2t|\ge g+d(g^2-1)/(1-2d),&t\notin[0,1].
+ \end{cases}
+\]
+Thus $0,1$ fail at every length, while only the midpoint works at all
+positive lengths. See \lean{Lending.Probe.convex_pointwise_iff},
+\lean{Lending.Probe.exterior_pointwise_iff} and
+\lean{Lending.Probe.all_pointwise_iff}.
 
 \newpage
-\section{An explicit failure of the full sum}
-First finish the pointwise question for the preceding test. Set $c=(81/80)^n$.
-Both extrema $Gy=\pm c$ occur. Take only separating cuts, set the
-sixth roots to one and use a single relative fourth root $\pm i$.
-Since $|Gy|\le c$, the exact condition for nonnegativity at every seed is
-\[
- |1-2\alpha|(1-2d)c\le 1-d-dc^2 .
-\]
-The theorem \lean{Lending.Probe.pointwise_iff} proves both directions.
-Each endpoint fails at every positive length (\lean{Lending.Probe.endpoint_fails}). Only $\alpha=1/2$
-works pointwise for all lengths (\lean{Lending.Probe.uniform_iff}).
-
+\section{A failure of the complete ordered sum}
 \paragraph{Pairing the entire space.}
 Write $D=8^n$. For every word $w$ let $w'$ be obtained by flipping the
 low bit of each letter. Keep every word, so each unordered pair occurs
@@ -449,8 +451,7 @@ radii $a\le b$ the sign average gives $b(1-G^2 a^2)$. Thus
  \qquad (\text{\lean{Lending.Wheel.dial_sum}}).
 \]
 
-\newpage
-\section{The crossing and a positive replacement}
+
 All sites are flat with probability $(160/181)^n$. Under this condition,
 \[
   \E G^2=\left(\tfrac37+\tfrac47(81/80)^2\right)^n=(1623/1600)^n.
@@ -468,6 +469,62 @@ and \lean{Lending.pooled_failure}. An independent check of all 144 ordered
 pairs and both signs uses only integer and rational arithmetic in
 \texttt{scripts/check\_wheel.py}.
 
+\newpage
+\section{One projective basis on both sides}
+The recorded phase is dispensable. Let $n\ge1$. Fix a word position
+$s$ and a twelfth root $d$. If $w_s$ is even write $u_w=d$, otherwise
+write $u_w=-\bar d$. Then $u_{w'}=-\bar u_w$. Set
+\[
+ P_w^{(d)}=12M_{w,u_w},\qquad q_w^{(d)}=\tr(P_w^{(d)}K_{[n]}).
+\]
+Each $P_w^{(d)}$ is a trace-one projector. Two partners have sum
+$\proj{w}+\proj{w'}$. Distinct pairs have disjoint supports, giving
+a projective measurement with $D=8^n$ answers (\lean{Lending.Wheel.basis},
+\lean{Lending.Wheel.projective}, \lean{Lending.Wheel.trace_basis}).
+Each word sees every phase once as $d$ varies. Keeping the value of
+$d$ after a uniform choice of basis therefore gives Section 8's POVM,
+up to relabeling.
+
+\paragraph{Why recording the phase can only raise the sum.}
+Fix the hidden input. Use the common label set of all word--phase pairs,
+extending each component row by zero. Its total is one. For a cut
+between two successive scores, write $q_d$ for the signed mass above the
+cut, and $q$ for its average over bases. The contribution across the cut
+in both directions, per unit score gap, is $2q(1-q)$. Now
+\[
+ q(1-q)=\E_d[q_d(1-q_d)]+\E_d(q_d-q)^2 .
+\]
+This applies even for signed masses outside the unit interval.
+Summing over cuts and then taking expectations shows that the mean of
+the twelve component sums is at most the recorded sum
+(\lean{Lending.recorded_average}, \lean{Lending.Wheel.component_bound}).
+
+\paragraph{Identical measurements and one point for an exact match.}
+Bob's probability for the word $w$ in the same basis is
+$b_w=r_{w,u_w}+a_w$, where
+$a_w=(Q_{[n],ww}+Q_{[n],w'w'})/2$.
+Only words with nonzero signed response matter. For any such word
+either $w$ or $w'$ must match Alice's letter on \emph{all} coordinate
+draws, since the corresponding rows of $K$ vanish elsewhere.
+Orient each pair that way. The two resulting Bob diagonal entries
+are the same for every oriented pair, since flat draws have uniform
+diagonal. Hence $a_w$ cancels on every contributing pair.
+
+For every $n\ge76$ at least one basis now gives a negative full sum
+with unit match reward (\lean{Lending.Wheel.same_basis_failure}).
+For the same recorded POVM in both labs, Bob's probabilities are
+$(r_{w,u}+a_w)/12$. Thus the entire sum scales by $1/12$ and crosses
+at exactly 76 (\lean{Lending.Wheel.recorded_matching}).
+
+\paragraph{General score lists.}
+For any list replace its matrices by their Hermitian parts $H_i$,
+subtract their mean $\bar H$, and use $D_i=I/m+c(H_i-\bar H)$,
+where $m$ is the number of labels. A sufficiently small common $c>0$
+makes every effect positive. They sum to $I$, and all differences of
+scores scale by $c$. This proves \lean{Lending.pooled_iff_matching}.
+
+\newpage
+\section{Locality at every length with a support condition}
 \paragraph{What the negative sign detects.}
 Keep the same prior and Bob's response. Replace $K$ at each site by $L$,
 retaining the diagonal and setting every off-diagonal entry to
@@ -476,24 +533,448 @@ was the average multiplier. All other off-diagonal moments vanish by the
 same fourth-root calculation. Therefore $\E[L\otimes Q]=W$ and every
 linear test is still reproduced at every length (\lean{Lending.Damped.reproduce}).
 
-Both diagonal entries in any two-coordinate compression are nonnegative,
-and $|L_{ij}|^2\le L_{ii}L_{jj}$. Indeed this follows from the constant
-flat diagonals or the coordinate formula. Multiplying these inequalities
-shows that every two-coordinate compression of $L_{[n]}$ is positive
-semidefinite. Thus
+On the flat event $L$ is a diagonal phase conjugate of $C_8/8$, where
+$C_m$ has diagonal $1$ and all other entries $-3/20$. Its eigenvalue
+along the all-ones vector is $1-3(m-1)/20$. For $m=8$ it is negative.
+For $m=7$ the eigenvalues are $1/10$ and $23/20$. This gives a
+positive completion on any proper subset of the off-diagonal pairs.
+
+\paragraph{The support condition.}
+For each setting and outcome allow Alice's effect to be a finite sum
+of positive matrices. For each summand $B$ and site $s$ require a pair
+of distinct letters $a,b$ such that
 \[
- f_{w,u}=\tr(M_{w,u} L_{[n]})\ge0, \qquad \sum_{w,u} f_{w,u}=1 .
+ B_{ij}\ne0\quad\Longrightarrow\quad \{i_s,j_s\}\ne\{a,b\}.
 \]
-These probabilities work simultaneously for \emph{all} lists $r$ of linear
-tests. In particular
+The omitted pair can change with the site, summand, outcome or setting.
+Equivalently, one can assign seven colors to the letters at each site
+so that distinct letters used together in any nonzero entry there
+have distinct colors. Identify $a,b$ for the forward implication.
+For the converse some two letters must share a color
+(\lean{Lending.Damped.missing_iff}).
+
+For each site of a summand, repeat the row and column of $C_7$
+corresponding to the identified letters and restore the phases and
+factor $1/8$. This Gram matrix is positive and agrees with $L$ on every
+entry tested by that summand. On coordinate draws use $L$ itself.
+The tensor product of these completions is positive, so its trace
+against $B$ is nonnegative and equals $\tr(BL_{[n]})$. Consequently
 \[
- \E\sum_a p_a r_a=\E\sum_a f_a r_a\le \E\max_a r_a
+ f_i=\tr(M_i L_{[n]})\ge0,\qquad \sum_i f_i=1,\qquad
+ \E\sum_i f_i r_i=\E\sum_i p_i r_i\le\E\max_i r_i.
 \]
-even at lengths where pooling fails. See \lean{Lending.Wheel.separation}
-for the simultaneous statement and \lean{Lending.Wheel.below_ceiling}
-for the bound. A negative pooled value cannot serve
-as a Bell witness. The replacement does have a negative eigenvalue along
-the flat ray, so this proof gives no positive row for an unrestricted POVM.
+Although the completions can vary, the final formula uses a single
+$L_{[n]}$, which ensures normalization. This works simultaneously for
+arbitrary finite families of such POVMs, with unrestricted joint
+measurements on Bob's side (\lean{Lending.Damped.local_of_admissible}).
+
+\paragraph{Application.}
+The three-outcome example, every paired-word basis, their recorded
+mixture and the binary example below meet this condition. In particular
+\lean{Lending.Wheel.separation} supplies one positive response for all
+matrix tests even when the signed sum is negative.
+
+\newpage
+\section{A binary obstruction with a product projector}
+The phase test above uses many answers. A separate construction needs
+only two on each side. It uses the first variation of a product at one negative atom.
+
+\paragraph{Alice's two outcomes.}
+Let $\alpha=e^{2\pi i/3}$, $P=P_{(e_0+\alpha e_1)/\sqrt2}$, and take
+$M_1=P^{\otimes n}$ and $M_0=I-M_1$. Write
+\[
+ \phi=8Q_{10},\qquad c=\operatorname{Re}(\bar\alpha\phi),\qquad
+ x=1-c,\qquad q=\tr(PK).
+\]
+On a flat site $\abs\phi=1$ and $q=(1+gc)/8$, where $g=1$ if the cut
+keeps $0,1$ together and $g=-81/80$ if it separates them. On a coordinate
+site $x=1$ and $q=\tfrac12$ for Alice index $0$ or $1$, and $0$ otherwise.
+In particular $x=0$ selects a separating cut with $\phi=\alpha$, hence
+$q=-1/640$. The yes vector has a component on every binary word.
+
+\paragraph{All the mass.}
+Define $w$ by $\E[q f(x)]=\sum_x w(x)f(x)/15204$ for every $f$.
+Averaging the fourth roots, the six phases and all seven cuts gives
+the following table (\lean{Lending.Angular.seven_bins}).
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+$x$ & $0$ & $2$ & $1$ & $1/2$ & $3/2$ & $1-\sqrt3/2$ & $1+\sqrt3/2$\\
+\midrule
+$w(x)$ & $-1$ & $161$ & $761/2$ & $349$ & $331$ & $340+9\sqrt3$ & $340-9\sqrt3$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Indeed, on the three unseparated cuts the four cosines
+$\pm1/2,\pm\sqrt3/2$ are equiprobable. On the other four the phase is
+uniform on the twelve roots. The coordinate part contributes $441/2$ at
+$x=1$. As a check, $\sum_x w(x)/15204=1/8$.
+
+\paragraph{Bob's score.}
+Write $A=4053/2$, $B=3803/2$, and $E_{ij}=\ket i\langle j\rvert$.
+The matrices $T=I-4(\bar\alpha E_{01}+\alpha E_{10})$ and $Y=AI-BT$
+give scores $x$ and $y=A-Bx$. Take $r_0=0$ and let $r_1$ use the matrix
+$D$ equal to the coefficient of $t$ in $(T+tY)^{\otimes n}$. Thus
+\[
+ H=r_1=\sum_{i=1}^n y_i\prod_{j\ne i}x_j .
+\]
+This is an admissible matrix test (\lean{Lending.Angular.score_eval}).
+\newpage
+
+\section{Why the complete sum is negative}
+
+\paragraph{An ordinary probability.}
+The signed table was chosen so that its one negative weight lies at
+$x=0$. The three sums needed below are
+\[
+ \sum_x xw(x)=A,\qquad
+ \sum_{x>0} w(x)=B,\qquad
+ C=\sum_{x>0} \frac{w(x)}x=\frac{12623}{3}.
+\]
+On $x>0$ let $\nu(x)=xw(x)/A$ and $U=y/x=A/x-B$. Then
+\[
+ \E_\nu U=0,\qquad
+ \E_\nu U^2=AC-B^2=19644537/4.
+\]
+
+\paragraph{A linear loss.}
+Set $p=p_1=\prod_i q_i$. Divide $\E[p\abs H]$ by the positive number
+$(A/15204)^n=(193/1448)^n$. Words with no zeros contribute the mean
+absolute value of a sum of independent copies of $U$. With one zero at
+$i$, the sole surviving score term is $A\prod_{j\ne i}x_j$, so that
+position contributes $-1$. Two or more zeros kill every term. Consequently
+\[
+ \frac{\E[p\abs H]}{(193/1448)^n}
+ =\E_{\nu^{\otimes n}}\left|\sum_i U_i\right|-n
+ \le \sqrt{n\cdot19644537/4}-n .
+\]
+The last inequality uses the second moment. The Lean proof sums
+$(|\sum_i U_i|-n)^2\ge0$ in the strict range, avoiding square roots
+(\lean{Lending.Angular.variation_negative}).
+
+\paragraph{Both ordered pairs.}
+The diagonal terms vanish and $p_0=1-p$. For every $n\ge4{,}911{,}135$,
+\[
+ \E\sum_{i,j} p_i p_j\abs{r_i-r_j}
+ =2\E[p\abs H]-2\E[p^2\abs H]<0 .
+\]
+This proves \lean{Lending.binary_failure}. For example, Bob's effects
+$I/2\pm D/(2L)$ work, with $L=1+\sum_i|\lambda_i(D)|$. Their score
+difference is $H/L$. Existence also follows by Section 9
+(\lean{Lending.Angular.negative_binary}).
+
+\paragraph{A positive model for this measurement.}
+On flat sites put $\tilde q=(1-3c/20)/8$, retaining $q$ on coordinate
+sites. This lies in $[0,1]$. The fourth-root average of $cQ$ is independent
+of the cut, so $\E[\tilde q Q]=\E[qQ]$ by the mean of $g$. Independence
+then gives a positive row $(\prod_i\tilde q_i,1-\prod_i\tilde q_i)$
+matching every matrix test (\lean{Lending.Angular.simulated}).
+This explicitly separates the failed criterion from the simulation problem.
+\newpage
+\section{A different prior for the same state}
+
+We now prove Bell locality beyond the range of the original pair test.
+Use the 48 distinct vectors obtained by permuting and independently
+signing the coordinates of $(45,80,156)/181$. Each is a unit vector.
+Choose $v$ uniformly from these directions.
+
+\paragraph{From the sphere to eight coordinates.}
+Split six coordinates into two triples. Give each entry of the first
+triple amplitude $a$ and each of the second amplitude $b$, leaving the
+last two zero. Choose phases so that
+\[
+ |a|^2=(1+v_z)/6,\qquad |b|^2=(1-v_z)/6,\qquad
+ b\bar a=(v_x+i v_y)/6.
+\]
+The corresponding projector $P(v)$ is affine in $v$ and $P(-v)$ is its
+orthogonal complement in the encoded qubit. Apply a common, independent,
+uniform coordinate permutation and independent fourth-root phases to
+both vectors. Write $P$ also for the transformed projectors. Put
+\[
+ Q=P(v),\qquad K=\frac{182P(-v)-P(v)}{181}.
+\]
+The original $\mathrm{Pooled}$ continues to use Section~2's law.
+
+\paragraph{The moment.}
+Both traces equal one and $\tr(KQ)=-1/181$. The sum of coincident
+diagonal entries is
+\[
+ \sum_j K_{jj}Q_{jj}=\frac{181-183v_z^2}{1086},
+ \qquad \E\sum_j K_{jj}Q_{jj}=\frac{20}{181}
+\]
+since $\E v_z^2=1/3$. The fourth roots kill entries outside the direct
+and exchange patterns. By permutation symmetry each repeated-index
+diagonal entry is $(20/181)/8$. Each distinct direct entry is
+$(1-20/181)/56$, and each distinct exchange entry is
+$(-1/181-20/181)/56$. These give $20,23,-3$ divided by $1448$,
+respectively. Hence $\E[K\otimes Q]=W$ (\lean{Sphere.moment}).
+Independent draws reproduce the full tensor-power Born table
+(\lean{Sphere.reproduce}).
+
+\paragraph{A better comparison.}
+Expand into masks as before, now with coefficients $182/181,-1/181$.
+With all other choices fixed, each pure evaluation is affine on the
+sphere and a positive effect gives a nonnegative function there.
+Put $U=T(f^i,g)+T(f,g^i)$, where a superscript toggles one bit.
+The two estimates, valid for every orientation of the bits, are
+\[
+       5U\le31T(f,g),\qquad T(f,g)\le 2U.
+\]
+Both matter when we count mismatches (\lean{Sphere.table_loan}).
+
+\newpage
+\section{Two finite comparisons on the sphere}
+\paragraph{Reduction to planes.}
+After fixing one site and all other randomness, positive evaluations
+are affine and nonnegative on the full sphere. A function with zero
+constant term therefore vanishes. Normalize the others to $1+X,1+Y$
+where $X=u\cdot v$, $Y=w\cdot v$ and $\|u\|,\|w\|\le1$.
+The sum of the two flipped products is $2-2XY$. It suffices to check
+\[
+ \sum_v \big[a+b(X+Y)+fXY\big]|h(v)|\ge0
+ \quad\text{for }(a,b,f)=(21,31,41),\ (3,-1,-5)
+\]
+for every affine $h$. This is \lean{Sphere.comparison}.
+It suffices to check planes through three distinct vertices. Indeed, if a test has
+fewer than three zeros, choose an independent affine test $g$ that
+vanishes on those zeros. On the support of $h$ take the minimum $l$
+and maximum $r$ of $g/h$. Then $rh-g$ and $g-lh$ agree in sign with
+$h$ wherever nonzero, have smaller supports and sum to $(r-l)h$.
+The vertices span affine space, so $r>l$. Any three distinct points
+on the sphere are noncollinear and determine the required plane
+(\lean{Sphere.support_reduction}, \lean{Sphere.plane_bound}).
+
+\paragraph{An integer certificate for each plane.}
+Put $c=a\sum|h|$, $d=b\sum |h|v$, $B=f\sum |h|vv^\top$.
+Minimizing over $w$ gives $c+d\cdot u-\|d+Bu\|$.
+It is enough that $c>\|d\|$ and that for some $\lambda\ge0$
+\[
+ (c+d\cdot u)^2-\|d+Bu\|^2-\lambda(1-\|u\|^2)\ge0
+ \quad\text{for every }u\in\R^3.
+\]
+Use the absolute determinant defining the plane for $|h|$. Clear
+denominators and test the four pivots of the homogenized form.
+For the forward comparison at least one of
+\[
+ 10^4\lambda/c^2\in\{5750,7610,9560,8890,9980,9870\}
+\]
+works on each plane. The reverse comparison always works with 7960.
+Signed permutations fix the first vertex up to symmetry, leaving
+$\binom{47}2=1081$ instances. Lean evaluates them using kernel reduction
+(\lean{Sphere.certificates}). The independent Python check uses leading
+principal determinants for all $\binom{48}3=17296$ triples.
+
+\paragraph{Earlier certificate.}
+The 24 directions from $(23,10,10)/27$ led to the 29-copy result.
+The forward comparison there uses $(13,19,25)$, giving $3U\le19T$.
+The checker still tests all 2,024 triples for this case.
+The proof below replaces the orbit and certifies the reverse comparison
+directly.
+
+\newpage
+\section{Thirty copies and a quantitative response}
+\paragraph{Distance between masks.}
+Write $S_k$ for the sum of $|c(f)c(g)|T(f,g)$ over pairs of masks
+at Hamming distance $k$, using Section 13's coefficients.
+Fix other bits and call the entries for the chosen bit $a,b,c,d$
+in order $00,10,01,11$. Up to a common nonnegative factor the masses
+at equal and unequal bits are $A=182^2a+d$, $B=182(b+c)$. By the two
+comparisons, $5(b+c)\le31a$ and $a,d\le2(b+c)$. Therefore
+$A/365\le B\le(31/910)A$. Summing over sites at each distance gives
+\[
+ \beta(n-k)S_k\le(k+1)S_{k+1}\le\alpha(n-k)S_k,
+ \qquad \beta=1/365,\quad\alpha=31/910.
+\]
+This counts $n-k$ equal bits in each term of $S_k$ and $k+1$ unequal
+bits in each term of $S_{k+1}$.
+
+\paragraph{The slack.}
+Give the upper slack $\alpha(n-k)S_k-(k+1)S_{k+1}$ weight $t$ at
+$k=0$ and weight $v=67/200$ at even $k\ge2$. Add the lower slack at
+$k=1$ with weight $v$. Take $t=122/125$ for $n=30$, $t=1003/1000$
+for smaller lengths. Ignore terms outside $0\le k<n$. The resulting
+coefficients of $S_k$ are
+\[
+\begin{array}{c|ccccc}
+k &0&1&2&\text{odd }k\ge3&\text{even }k\ge4\\ \hline
+ &t\alpha n&-t-v\beta(n-1)&v(2+\alpha(n-2))&-vk&v\alpha(n-k).
+\end{array}
+\]
+For $n\le30$ each is at most $(-1)^k-1/400$. The smallest slack from
+$(-1)^k$ is $29/11375$ at $n=30,k=0$. Hence
+$\sum(-1)^k S_k\ge\sum S_k/400$ (\lean{Sphere.margin}).
+The triangle inequality then gives, for arbitrary positive $M,N$ and
+matrix test $h$,
+\[
+ \E[p_M p_N|h|]\ge\tfrac1{400}\E[|p_Mp_N|\,|h|]
+ \qquad (\text{\lean{Sphere.pair_margin}}).
+\]
+Section 2 gives Bell locality. For instance at $n=27$ the original
+pair condition fails and the full state is local
+(\lean{Lending.pair_failure_with_locality}).
+
+\paragraph{A simultaneous repair.}
+Normalize the positive part of the signed row at each seed.
+The estimate above has $1-2e=1/400$ in the repair argument at the
+end of \texttt{haar.tex}. It gives a single positive joint law matching
+all tests, dominating the clipped law by $(1-2e)/(1-e)=2/401$
+(\lean{Sphere.repair}). This conclusion, including the repair argument,
+is formal and uses only the finite construction.
+
+\newpage
+\section{What the scalar bounds cannot prove}
+For a vector of signed mask coefficients $p$ with $\sum p_i=1$,
+let $T(i,j)$ equal 1 on $p_ip_j\ge0$ and $r\ge1$ on $p_ip_j<0$.
+This minimizes the signed expression under the entry bounds
+$1\le T(i,j)\le r$. The positive and negative masses have sum
+$\|p\|_1^2$ and difference 1. Thus the minimum is
+\[
+ \sum_{i,j} p_i p_j T(i,j)
+    = \frac{1+r-(r-1)\|p\|_1^2}{2}
+ \qquad (\text{\lean{Lending.stress_value}}).
+\]
+For a comparison on one flip the ratio is at most $r$.
+For a comparison on the sum of two flips it is at most $2r$.
+The following abstract tables meet the indicated inequalities in all
+orientations. The last column gives the first negative length in this
+construction. The preceding counting arguments rule out a negative table
+obeying the same bounds at shorter lengths.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Comparison & $\|p\|_1^{1/n}$ & $r$ & First & Lean declaration \\
+\midrule
+One flip & $81/80$ & $15$ & 6 & \lean{Lending.charging_fails}\\
+Two flips, six roots & $81/80$ & $29/4$ & 12 & \lean{Lending.hex_limit}\\
+Two flips, twelve roots & $81/80$ & $23/4$ & 15 & \lean{Lending.twelve_limit}\\
+Normalized rows & $81/80$ & $161/30$ & 16 & \lean{Lending.row_limit}\\
+Sphere, both bounds & $183/181$ & $309/100$ & 31 & \lean{Sphere.loan_limit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the sphere case $T\le3.09<4\le2U$. Even a forward bound of
+$6.18$ leaves this counterexample. Moreover, consider the affine binary
+probabilities $(1\pm u\cdot v)/2$ with $u$ parallel to $(80,-201,80)$,
+$\|u\|=1$, and the test $u\cdot v$. Writing $z=|u\cdot v|$, the
+forward ratio for this pair, also the normalized row ratio, is
+\[
+ 2\frac{\sum(z+z^3)}{\sum(z-z^3)}
+  =\frac{161763594561537}{26130751147690}>6.19 .
+\]
+This last calculation is a paper result with exact integer arithmetic
+in \texttt{scripts/check\_sphere.py}. A further advance needs more
+structure than a smaller uniform constant for these same slices.
+
+\paragraph{What these failures mean.}
+No physical realization of the abstract tables is asserted. On the
+phase law, ignoring copies gives permanent first failures $15\le j\le27$
+for the pair test and $16\le k\le76$ for pooling, with $j\le k$
+(\lean{Lending.failure_windows}). For actual Bell locality, any cofinal
+set of lengths suffices (\lean{Lending.cofinal_iff}). If a violation
+exists, there is a first length at least 31 by Lean and at least 1,027
+by the independent paper argument.
+
+\newpage
+\section{A limitation of three scheduled estimates}
+Use a one-site frame with $Q$ a rank-one projector and
+$K=(26I-27Q)/181$, satisfying the design moments in \lean{Werner.Frame}.
+For an atom of mass $m$ let $P$ be its projector, $y=\tr(PQ)$ and
+$p=\tr(PK)=(26-27y)/181$. Use the binary measurement $P,I-P$
+and Bob's score $y$. Write
+\[
+ G=\E[p(1-p)y],\quad B=\E[|p(1-p)|y],\quad s=\E[py]=20/1448.
+\]
+Since $\E y=1/8$, expanding $\E[(p-8s)^2 y]\ge0$ gives
+$G\le s(1-8s)$ (\lean{HeavyAtom.pair_upper}). At the atom, $p=-1/181$,
+$y=1$. Therefore $B-G\ge m\,364/181^2$. A necessary condition for
+$(1-2e)B\le G$ at $0\le e<1/2$ is
+\[
+  (1-2e)m\,364/181^2 \le 2e\,s(1-8s).
+\]
+For the reserve test take weight $(1-p)y\ge0$. Its negative-to-positive
+ratio bound $r$ gives this comparison with $e=r/(1+r)$. For the 725
+schedule use \lean{ray_proof_iff}. For the Haar schedule the comparison
+is an explicit hypothesis. The following upper bounds on $e$ violate
+the necessary inequality when $m\ge1/N$.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Schedule & Upper bound on $e$ & $N$ & Lean declaration \\
+\midrule
+231 & $7598/10^{14}$ & 5,950,000,000 & \lean{HeavyAtom.small_support}\\
+725 & $465/10^{13}$ & 9,720,000,000 & \lean{HeavyAtom.small_725}\\
+1,026 & $202/10^{13}$ & 22,380,000,000 & \lean{HeavyAtom.small_haar}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every discrete frame with at most $N$ seeds has such an atom.
+The supplied six-phase frame fails the first two tests even though it
+has an exact positive response for the very same binary POVM
+(\lean{HeavyAtom.six_failure}). These are restrictions on applying
+the estimates at one copy. The continuous Haar law has no atoms.
+
+\paragraph{Fixed independent finite laws.}
+For this kernel and any fixed finite law of positive weights put
+$x=1-y$. Choose $0<\epsilon<1/27$ smaller than the least positive $x$.
+For $t=(1-27\epsilon)/(182-27\epsilon)$ the effect $(1-t)P+tI$
+has signed response $27(x-\epsilon)/(182-27\epsilon)$.
+It is negative exactly at $x=0$. The centered first variation in
+Section 12 rules out the analogous pooled test eventually under iid
+repetition (\lean{FiniteObstruction.eventual}). Arbitrary correlated
+frames need not have these product averages.
+
+\newpage
+\section{Joint measurements on fresh sites}
+
+The finite model in Section 15 gives another all-length theorem with
+a restriction on Alice. Start with any number of sites. At a node choose
+a subset of at most thirty remaining sites, measure it with a joint POVM
+$M$, and discard it. For answer $i$, follow any finite continuation
+with POVM $D^{(i)}$ on the complement. A leaf may ignore the remaining
+sites and return a fixed label. This includes arbitrary classical
+postprocessing. The next subset may depend on all earlier answers.
+There is no quantum memory linking two measured blocks.
+
+\paragraph{Physical operator.}
+Reorder the sites according to the chosen split. The effect for final
+label $a$ is
+\[
+                   N_a=\sum_i M_i\otimes D^{(i)}_a .
+\]
+Each term is positive and $\sum_aN_a=I$. The constructors in
+\lean{Fresh.Protocol} index each protocol by this actual POVM.
+No assumption of a suitable score recursion is needed.
+
+\paragraph{Why a joint Bob measurement is allowed.}
+Use the same iid sphere law at all sites. Let $x$ denote the hidden
+variables on the chosen subset and $y$ those on the rest. Every score
+$r_a(x,y)$ is a matrix test on the whole product ray. Fixing either
+argument gives a matrix test on the other by contracting the fixed
+projector into the operator (\lean{Sphere.left_test},
+\lean{Sphere.right_test}). For branch $i$ form the score
+\[
+              R_i(x)=\E_y\sum_a p^{(i)}_a(y)r_a(x,y)
+\]
+using the signed continuation response. Since the law is finite, each
+$R_i$ is a linear combination of matrix tests on the chosen block.
+Writing $p_i(x)$ for its signed responses, the required mean score is
+$\E_x\sum_i p_i(x)R_i(x)$ by tensor factorization and independence.
+
+\paragraph{Order of the two bounds.}
+Use the thirty-copy result first, giving an upper bound
+$\E_x\max_i R_i(x)$. By induction every $R_i(x)$ is at most
+$\E_y\max_a r_a(x,y)$. The maximum preserves that bound even though the
+$p_i(x)$ may be negative. This order matters. Substitution inside the
+original signed sum could reverse an inequality.
+See \lean{Sphere.play} and \lean{Sphere.adaptive_joint}.
+
+Thus each Alice setting may use its own tree while Bob makes any joint
+POVM on all of his sites (\lean{Sphere.local_protocol}).
+The same argument on paper uses the larger block bounds of
+\texttt{weighted.tex}, Section 10, with one common Haar prior.
 
 \begingroup\small
 \begin{thebibliography}{2}\raggedright

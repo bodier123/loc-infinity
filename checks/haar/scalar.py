@@ -68,6 +68,14 @@ def ratio(d, c):
 def verify_constants():
     assert ratio(8, F(2155, 1000)) > 0
     assert ratio(7, F(5, 2)) > 0
+    # The two-value branch in dimension eight and the sup norm of the
+    # normalized weight (Section 5). The latter uses the weighted median.
+    assert (1 + F(1, 4)**2) <= F(2155, 1000) * F(3, 4)**2
+    assert (1 + 1/F("11.06"))**8 < 2
+    assert F(s2, Q) == F(1155, 1000)
+    assert F(s, Q)**2 >= F(1155, 1000)
+    assert F(w, Q)**2 >= F(2155, 1000)
+    assert F(L, Q) <= F(189, 181) < F(Lh, Q)
     # Two distinct negative eigenvalues with one positive, d=8.
     # x = 6*z(1-6z)/((1+z)*sqrt(1+48z^2)).
     tail = add(
@@ -99,6 +107,7 @@ def verify_constants():
     assert F(7, 8) ** 7 * F(63, 36) <= F(11, 6) * F(3, 8)
     assert F(36, 35) * (1 + F(3, 72)) == 1 + F(1, 14)
     assert F(8 * 6, 31 * 7) > F(21, 100)
+    assert (2*9*F(681, 1000)-8)/10 > F(17, 40)
     assert F(336, 360) ** 2 * F(9, 7) ** 3 < F(1361, 1000) ** 2
     assert F(1588, 1000) ** 2 >= F(63, 25)
     assert (3 * 72**2 + 6 * F(9, 7) ** 2 * (7**4 + 7)) / 7920 < 5

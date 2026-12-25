@@ -32,7 +32,9 @@ theorem handles231 : Handles 231 := by
 
 /-- A derivation of a score by a finite adaptive protocol. The last argument
 is an envelope on the original seed, such as the maximum terminal reward.
-There is no common partition requirement across subtrees or questions. -/
+There is no common partition requirement across subtrees or questions.
+The size cap governs the reserve constructor. Direct pair estimates can
+use their own range on each branch. -/
 inductive Play (cap : ℕ) :
     {Ω : Type} → [TopologicalSpace Ω] → Mean Ω → ℝ → C(Ω,ℝ) → Prop
   | finish {Ω : Type} [TopologicalSpace Ω] (μ : Mean Ω) (reward f : C(Ω,ℝ))
@@ -44,6 +46,13 @@ inductive Play (cap : ℕ) :
       (cert : PairData ν size p r)
       (rest : ∀ i z, Play cap ρ (r i z) (f.comp (split.join z))) :
         Play cap μ (ν.E (∑ i, p i*r i)) f
+  | pairs {Ω U V I : Type} [TopologicalSpace Ω] [TopologicalSpace U]
+      [TopologicalSpace V] [Fintype I] {μ : Mean Ω} {ν : Mean U} {ρ : Mean V}
+      (split : Split μ ν ρ) (f : C(Ω,ℝ)) (p r : I → C(U,ℝ))
+      (mass : ∀ z, ∑ i, p i z = 1)
+      (cert : ∀ i j, 0 ≤ ν.E (p i*p j * |r i-r j|))
+      (rest : ∀ i z, Play cap ρ (r i z) (f.comp (split.join z))) :
+        Play cap μ (ν.E (∑ i, p i*r i)) f
 
 theorem Play.sound {cap : ℕ} (ok : Handles cap) {Ω : Type} [TopologicalSpace Ω]
     {μ : Mean Ω} {v : ℝ} {f : C(Ω,ℝ)} (tree : Play cap μ v f) : v ≤ μ.E f := by
@@ -52,6 +61,12 @@ theorem Play.sound {cap : ℕ} (ok : Handles cap) {Ω : Type} [TopologicalSpace 
   | block split f p r n hn mass cert _ ih =>
     rw [← split.tower f]
     apply ok _ p r n hn cert mass
+    intro i z
+    rw [split.slice]
+    exact ih i z
+  | pairs split f p r mass cert _ ih =>
+    rw [← split.tower f]
+    refine Werner.support _ p r (split.avg f) mass ?_ cert
     intro i z
     rw [split.slice]
     exact ih i z
@@ -66,7 +81,7 @@ theorem adaptive_local {cap : ℕ} (ok : Handles cap)
   local_of_rows P μ R fun g x => (tree g x).sound ok
 
 /-- No depth or total-site bound. The input is a derivation for each reward
-and row. It is *not* a proof that all physical POVMs have these derivations. -/
+and row. Physical realization of these derivations is an additional obligation. -/
 theorem adaptive231 (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (tree : ∀ (g : Behavior X Y A B) (x : X),
       Play 231 μ (rowScore P g x) (best R g x)) : IsLocal P :=

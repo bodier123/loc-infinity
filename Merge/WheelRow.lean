@@ -1,46 +1,31 @@
-import Merge.Damped
+import Merge.Completion
 import Merge.FullPool
 
-/-! The counterexample to pooling has an exact positive row on the same
-Bob prior. No restriction on the score list is used beyond testSpace. -/
+/-! The wheel and the angular obstruction share one positive response rule. -/
 noncomputable section
 open Finset
 open scoped ComplexOrder
 namespace Werner.Merge.Lending.Wheel
 variable {n : ℕ}
 
-def probabilities (n : ℕ) : ListFn (Seeds n) (Label n) :=
-  fun a => response (Damped.field n) ((measure n).op a)
-
-theorem probabilities_nonneg (a : Label n) (z : Seeds n) : 0 ≤ probabilities n a z :=
-  Damped.piece_nonnegative z _ _ _ (unit_tick a.2)
-
-theorem probabilities_sum (z : Seeds n) : ∑ a, probabilities n a z = 1 :=
-  response_sum _ (measure n) (fun i y => Damped.normalized (y i)) _
-
-theorem same_value (r : ListFn (Seeds n) (Label n)) (hr : r ∈ testSpace n (Label n)) :
-    value (law n) (signedRow (measure n)) r = value (law n) (probabilities n) r := by
-  change (law n).E (∑ a, signedRow (measure n) a * r a) =
-    (law n).E (∑ a, probabilities n a * r a)
-  rw [map_sum,map_sum]
-  apply sum_congr rfl
-  intro a _
-  obtain ⟨D,e⟩ : r a ∈ LinearMap.range (testMap n) := hr a (Set.mem_univ _)
-  rw [← e]
-  exact (reproduce _ D ((measure n).positive a).isHermitian).symm.trans
-    (Damped.reproduce _ D ((measure n).positive a).isHermitian)
+theorem measure_admissible (n : ℕ) (a : Label n) : Damped.Admissible ((measure n).op a) := by
+  let x := a.1
+  let y := other x
+  apply Damped.Admissible.piece _ (fun s i => if i=x s then 0 else 1) ((measure n).positive a)
+  intro i j h s
+  change piece x y (tick a.2) i j ≠ 0 at h
+  have left : i=x ∨ i=y := by
+    by_contra! bad
+    exact h (by simp [piece,off,Probe.dyad,bad.1,bad.2])
+  have right : j=x ∨ j=y := by
+    by_contra! bad
+    exact h (by simp [piece,off,Probe.dyad,bad.1,bad.2])
+  rcases left with rfl|rfl <;> rcases right with rfl|rfl <;>
+    first | exact Or.inl rfl | (dsimp; split_ifs <;> simp_all [eq_comm])
 
 theorem below_ceiling (r : ListFn (Seeds n) (Label n)) (hr : r ∈ testSpace n (Label n)) :
-    value (law n) (signedRow (measure n)) r ≤ ceiling (law n) r := by
-  rw [same_value r hr]
-  apply (law n).mono
-  apply ContinuousMap.le_def.mpr
-  intro z
-  simp only [ContinuousMap.sum_apply,ContinuousMap.mul_apply]
-  calc
-    _ ≤ ∑ a, probabilities n a z * Swap.top r z := sum_le_sum fun a _ =>
-          mul_le_mul_of_nonneg_left (le_top r a z) (probabilities_nonneg a z)
-    _ = _ := by rw [← sum_mul,probabilities_sum,one_mul]
+    value (law n) (signedRow (measure n)) r ≤ ceiling (law n) r :=
+  Damped.below_ceiling _ (measure_admissible n) r hr
 
 /-- The negative pooled sum and a simultaneous positive solution coexist
 for exactly this measurement, in the original seed space. -/
@@ -49,7 +34,8 @@ theorem separation (hn : 76 ≤ n) :
       ∃ p : ListFn (Seeds n) (Label n), (∀ a z, 0 ≤ p a z) ∧ (∀ z, ∑ a, p a z = 1) ∧
         ∀ r ∈ testSpace n (Label n), value (law n) p r =
           value (law n) (signedRow (measure n)) r :=
-  ⟨(full_iff n).mpr hn, probabilities n, probabilities_nonneg, probabilities_sum,
-    fun r hr => (same_value r hr).symm⟩
+  ⟨(full_iff n).mpr hn, Damped.probabilities (measure n),
+    fun a => (measure_admissible n a).nonneg, Damped.probabilities_sum _,
+    Damped.same_value (measure n)⟩
 
 end Werner.Merge.Lending.Wheel

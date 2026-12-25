@@ -140,23 +140,49 @@ theorem extend (μ : Mean Ω) (S : Submodule ℝ (ListFn Ω A)) (p : Form Ω A)
     (ceiling_smul μ) (ceiling_add μ) (fun x => hs x.val x.property)
   exact ⟨Joint.of_le μ L dom,fun h hh => eq ⟨h,hh⟩⟩
 
+/-- All answer lists made of matrix tests, with a common hidden law. -/
+def matrixTests {n : ℕ} (L : Op n →ₗ[ℝ] C(Ω,ℝ)) (A : Type) : Submodule ℝ (ListFn Ω A) :=
+  Submodule.pi Set.univ (fun _ => LinearMap.range L)
+
+theorem row_of_pairs {n : ℕ} (μ : Mean Ω) (p : ListFn Ω A)
+    (hp : ∀ z, ∑ i, p i z = 1) (L : Op n →ₗ[ℝ] C(Ω,ℝ))
+    (pair : ∀ i j D, 0 ≤ μ.E (p i * p j * |L D|))
+    (r : ListFn Ω A) (hr : r ∈ matrixTests L A) :
+    value μ p r ≤ ceiling μ r := by
+  refine Werner.support μ p r (Swap.top r) hp (le_top r) ?_
+  intro i j
+  obtain ⟨D,hd⟩ := (LinearMap.range L).sub_mem
+    (hr i (Set.mem_univ _)) (hr j (Set.mem_univ _))
+  rw [← hd]
+  exact pair _ _ D
+
+/-- The same passage from rows to local tables for every signed prior.
+The law and Bob's responses are fixed across every Alice question. -/
+theorem local_of_matrix_rows {n : ℕ} {X Y B : Type} [Fintype X] [Fintype Y]
+    [Fintype B] [Nonempty B] (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
+    (p : X → ListFn Ω A) (L : Op n →ₗ[ℝ] C(Ω,ℝ))
+    (born_eq : ∀ x a y b, P (x,a,y,b) = μ.E (p x a * R.p y b))
+    (test : ∀ y b, R.p y b ∈ LinearMap.range L)
+    (bound : ∀ x r, r ∈ matrixTests L A → value μ (p x) r ≤ ceiling μ r) :
+    IsLocal P := by
+  apply local_of_rows _ μ R
+  intro g x
+  rw [score_identity _ μ R p born_eq]
+  apply bound x (answerScore R g x)
+  intro a _
+  apply Submodule.sum_mem
+  intro y _
+  apply Submodule.sum_mem
+  intro b _
+  exact Submodule.smul_mem _ _ (test y b)
+
 variable {n : ℕ} (F : Frame Ω n)
 
 /-- Real parts of all matrix evaluations on the same hidden product rays. -/
-def observable : Op n →ₗ[ℝ] C(Ω,ℝ) where
-  toFun H := response (projector F.v) H
-  map_add' H K := by
-    ext z
-    simp [response,evalC,add_smul,sum_add_distrib]
-  map_smul' c H := by
-    ext z
-    simp only [response,reC_eval,evalC,Matrix.smul_apply,smul_assoc,← Finset.smul_sum,
-      ContinuousMap.smul_apply, RingHom.id_apply, Complex.real_smul,Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im,zero_mul,sub_zero, smul_eq_mul]
-    simp only [mul_smul, ← Finset.smul_sum, ContinuousMap.smul_apply, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+def observable : Op n →ₗ[ℝ] C(Ω,ℝ) := responseMap (projector F.v)
 
 def tests (F : Frame Ω n) (A : Type) : Submodule ℝ (ListFn Ω A) :=
-  Submodule.pi Set.univ (fun _ => LinearMap.range (observable F))
+  matrixTests (observable F) A
 
 def signed (M : POVM n A) : ListFn Ω A := fun a => response (kernel F.v) (M.op a)
 
@@ -174,16 +200,8 @@ theorem exact_iff (M : POVM n A) :
 theorem all_of_exact (h : ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A),
     Exact F M) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
-  apply local_of_rows _ F.μ (bobResponse F D)
-  intro g x
-  rw [score_identity _ F.μ (bobResponse F D) (fun y => signed F (M y))
-    (fun x a y b => signed_identity F _ _ ((M x).positive a).isHermitian)]
-  apply (exact_iff F (M x)).mp (h (M x)) (answerScore (bobResponse F D) g x)
-  intro a _
-  apply Submodule.sum_mem
-  intro y _
-  apply Submodule.sum_mem
-  intro b _
-  exact Submodule.smul_mem _ _ ⟨(D y).op b, rfl⟩
+  exact local_of_matrix_rows _ F.μ (bobResponse F D) (fun y => signed F (M y))
+    (observable F) (fun x a y b => signed_identity F _ _ ((M x).positive a).isHermitian)
+    (fun y b => ⟨(D y).op b, rfl⟩) fun x => (exact_iff F (M x)).mp (h (M x))
 
 end Werner.Merge

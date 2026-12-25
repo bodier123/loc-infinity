@@ -88,8 +88,9 @@ def out(a):
 b = hi(1, 7)
 g = hi(27, 181)
 g0 = lo(27, 181)
-ll = rt(lo(9, 7))
+ll = isqrt(9 * Q**2 // 7)
 l = ll + 1
+assert 7 * ll**2 <= 9 * Q**2 < 7 * l**2
 s2 = hi(1155, 1000)
 s = rth(s2)
 w = rth(Q + s2)

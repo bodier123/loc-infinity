@@ -65,11 +65,6 @@ def log_poly(y):
     return -sum((-y)**j / j for j in range(1, 17))
 
 
-def lower(pair):
-    a, b = pair
-    return min(a+b*lo, a+b*hi)
-
-
 def check_gain():
     assert 0 < lo < hi and lo*lo < 3 < hi*hi
     assert 0 < 2*t < F(1, 20) and w > 0
@@ -81,9 +76,14 @@ def check_gain():
             y = t*(a+b*endpoint)
             assert 0 < root and root**2 <= 1+y
             assert abs(w*log_poly(y) + F(1, 1600) - k) + (w*remainder if y else 0) <= err
-        assert (k.denominator == 2) == (lower(q) < 0)
+        # When the quantized phase contributes a minus sign, bound the
+        # negated weight from below. This also handles irrational weights.
+        assert k.denominator in (1, 2)
+        sign = -1 if k.denominator == 2 else 1
+        mass = min(sign*(q[0]+q[1]*endpoint) for endpoint in (lo, hi))
+        assert mass > 0
         assert 1-20*err**2 > 0
-        L += abs(lower(q)) * root * (1-20*err**2) / 3801
+        L += mass * root * (1-20*err**2) / 3801
     B = 1-F(24, 181)*t
     rho = F("1.001916")
     assert 0 < B and L**2 > rho * B

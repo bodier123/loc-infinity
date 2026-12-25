@@ -89,6 +89,54 @@ def dial():
     print("Positive at 75, negative at 76, strictly decreasing after scaling.")
 
 
+def projective():
+    # On a pair, use phases u and -conj(u). Squaring the unscaled
+    # 2-by-2 matrix with diagonal 1 gives twice that matrix.
+    partners = [(6-d) % 12 for d in range(12)]
+    assert sorted(partners) == list(range(12))
+    for d, e in enumerate(partners):
+        x, y = circle[d], circle[(3-d) % 12]
+        assert add(mul(x, x), mul(y, y)) == (4, 0)
+        assert circle[e] == scale(-1, x)
+        assert circle[(3-e) % 12] == y
+
+    # Signed cut masses q_d have mean q. For the recorded mixture
+    # q(1-q) is the mean of q_d(1-q_d) plus the variance.
+    for phase in range(12):
+        for gain in (F(-81, 80)**76, F(1), F(-81, 80)**75):
+            # q_d is the signed mass above a cut at zero on one word pair.
+            qd = [add((F(1, 2), 0), scale(gain/4, circle[(phase+d) % 12]))
+                  for d in range(12)]
+            qd = [a if sign(circle[(phase+d) % 12]) > 0 else
+                  add((1, 0), scale(-1, a)) if sign(circle[(phase+d) % 12]) < 0 else (0, 0)
+                  for d, a in enumerate(qd)]
+            q = scale(F(1, 12), tuple(map(sum, zip(*qd))))
+            rhs = (0, 0)
+            for a in qd:
+                delta = add(a, scale(-1, q))
+                part = add(a, scale(-1, mul(a, a)))
+                rhs = add(rhs, add(part, mul(delta, delta)))
+            assert add(q, scale(-1, mul(q, q))) == scale(F(1, 12), rhs)
+    print("Checked the twelve projective components and signed cut variance identity.")
+
+
+def matching():
+    # On the support of Alice's row one orientation agrees with Alice's
+    # letter at every coordinate atom. Bob's two diagonal factors are
+    # then independent of the word at each site. Multiplication gives
+    # a common additive term on the support for any number of sites.
+    for scene in [None, *product(range(8), repeat=2)]:
+        a = [1 if scene is None else 8*int(i == scene[0]) for i in range(8)]
+        b = [1 if scene is None else 8*int(i == scene[1]) for i in range(8)]
+        assert len({(b[i], b[i ^ 1]) for i in range(8) if a[i]}) == 1
+    for x, y in product(circle, repeat=2):
+        gap = add(x, scale(-1, y))
+        bx, by = (add((2, 0), t) for t in (x, y))
+        assert add(bx, scale(-1, by)) == gap
+        assert add(scale(F(1, 12), bx), scale(F(-1, 12), by)) == scale(F(1, 12), gap)
+    print("Identical measurements with unit match reward preserve basis gaps and scale recorded gaps by 1/12.")
+
+
 def independent_count():
     # Check the second moment for the separate repeated-basis example
     # in paper/pooling.tex by counting the four disjoint phase differences.
@@ -111,4 +159,6 @@ def independent_count():
 if __name__ == "__main__":
     law()
     dial()
+    projective()
+    matching()
     independent_count()

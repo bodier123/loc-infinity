@@ -81,6 +81,12 @@ structure Mean (Ω : Type) [TopologicalSpace Ω] where
   norm : E 1 = 1
 
 variable {Ω : Type} [TopologicalSpace Ω]
+/-- Evaluation at one point, used for scalar converses. -/
+def Mean.point (z : Ω) : Mean Ω where
+  E := { toFun := fun f => f z, map_add' := by intros; rfl, map_smul' := by intros; rfl }
+  mono := fun _ _ h => h z
+  norm := rfl
+
 def pos (p : C(Ω,ℝ)) := p ⊔ 0
 def neg (p : C(Ω,ℝ)) := (-p) ⊔ 0
 def SignBound (μ : Mean Ω) (a : ℝ) (p w : C(Ω,ℝ)) : Prop :=

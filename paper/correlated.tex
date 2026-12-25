@@ -56,8 +56,10 @@ Say this measurement passes pooling if for every score list,
 \[
     \mathcal P=\E\sum_{a,b}p_a p_b|r_a-r_b|\ge0.                       \tag{2}
 \]
-It is equivalent to test only effects $0\preceq D_a\preceq I$, by a common
-shift and positive scaling. The potentially negative infinite part of
+It is equivalent to test a single Bob POVM at a time. Subtract the
+average operator, add a common large scalar identity to make every
+operator positive, then normalize their sum. This scales every difference
+by one positive constant. The potentially negative infinite part of
 (2) is excluded by the inequality. Binary score lists already force the
 second moments we need.
 
@@ -242,18 +244,22 @@ will be uniform over all the representations just obtained.
 
 \newpage
 \head{4}{From thresholds to polynomial phases}
-Suppose a legal real score $r_a$ satisfies $|r_a|\le R$. Shift by $R$
-and use (7) on $[0,2R]$. By (2) and Cauchy--Schwarz,
+The following bound also applies to rows that fail (2). Assume product
+$Q$ and square-integrable $p$ with total one. Put
 \[
- G=\E\int_0^{2R} S(v)^2\,dv \le \E\int_0^{2R} S(v)\,dv
- \le \sqrt{2R G}.
+ G_k=\sup_{0\le r_a\le1}\E\int_0^1 S(v)^2\,dv,
 \]
-Thus $G\le 2R$. Integrating the derivative of $e^{\ii v}$ against the
-thresholds gives, with the norm taken over the hidden law,
+using legal scores on the support. It is finite by the second moment
+assumption and at least one by the constant score. Under (2) it is one,
+since (7) and Cauchy--Schwarz bound each integral in expectation by
+its square root. For any legal scores with $|r_a|\le R$, shift by $R$.
+Rescaling gives $\E\int_0^{2R}S(v)^2\,dv\le2R G_k$. Integrate the
+derivative of $e^{\ii v}$ against the thresholds. By Cauchy--Schwarz,
 \[
-                \left\|\sum_a p_a e^{\ii r_a}\right\|_2\le 1+2R.      \tag{8}
+ \left\|\sum_a p_a e^{\ii r_a}\right\|_2\le1+2R\sqrt{G_k}.             \tag{8}
 \]
-The shift has no effect on this norm.
+The shift leaves this norm unchanged. The argument so far works for
+any $Q$.
 
 \note{Polynomial phases.}
 Write $x_j=(e_{a_j},q_j)$, where $e_i$ is the indicator vector of label
@@ -263,9 +269,9 @@ $\xi_j$, we claim
 \[
  \left\|\sum_a p_a
   \exp\Big(\ii\sum_{j=1}^k [s_jP(x_j)+\xi_j\cdot x_j]\Big)\right\|_2
- \le C(1+k)^C \left(1+\sum_j\|\xi_j\|_1\right).                     \tag{9}
+ \le C(1+k)^C \left(1+\sum_j\|\xi_j\|_1\right)\sqrt{G_k}.          \tag{9}
 \]
-Constants depend on the fixed polynomial and one-site data. To prove
+The constant depends only on the polynomial and one-site data. To prove
 this, expand $P$ as a finite sum of powers of real affine forms, using
 polarization. For example $d!\prod_{i=1}^d y_i$ equals the alternating
 sum of the $d$th powers of all subset sums, with coefficient
@@ -334,9 +340,9 @@ and (6). Applying (9) termwise now gives
 \[
  \lambda^k
  =\left|\E\sum_a p_a\prod_j f_{a_j}(q_j)\right|
- \le C(1+k)^C\left(1+k\sum_\xi |b_\xi|\|\xi\|_1\right).
+ \le C(1+k)^C\left(1+k\sum_\xi |b_\xi|\|\xi\|_1\right)\sqrt{G_k}.
 \]
-The constants are fixed, and $\lambda>1$. This contradiction proves
+The constants are fixed, $G_k=1$ by pooling, and $\lambda>1$. This proves
 the asserted impossibility. Conversely, the product of a finite
 separable decomposition gives (1) with $K\succeq0$ at all lengths.
 Then (2) holds pointwise.
@@ -351,7 +357,49 @@ single representation passing all product bases passes our repeated
 POVM, proving the remaining assertion.\hfill$\square$
 
 \newpage
-\head{6}{Which requirement fails?}
+\head{6}{Two quantitative consequences}
+\note{Product states on Bob's side.}
+For any representation (1) with $Q$ a product on the hidden draw and
+$p$ square integrable, the calculation through (10) applies without
+assuming (2). It yields $G_k\ge\lambda^{2k}/[C'(1+k)^{C'}]$.
+Constants depend on the one-site construction, with $\lambda>1$.
+There is no independence assumption here. For allowed scores in $[0,1]$
+on the support, (7) gives
+$\sup(-\mathcal P/2)\ge G_k-\sqrt{G_k}$ by Cauchy--Schwarz and approximation
+of the supremum. The resulting growth bound is a statement about these
+score normalizations. Conditioning on a small-probability outcome in
+Section 2 need not preserve a numerical margin.
+
+\note{Arbitrary hidden states on Bob's side.}
+There is nevertheless a fixed gap for bounded scores. Fix a length $k$
+at which every representation fails for $M^{\otimes k}$. There are
+finitely many Bob POVMs and $\epsilon>0$ such that for each representation
+one of those POVMs gives $\mathcal P<-\epsilon$ with a unit reward for
+matching answers.
+
+Indeed include the finitely many deterministic POVMs which always
+report a fixed label. A law giving a value below $-1$ on one of these
+is covered. For every other law, $\E p_a^2\le\E p_a+1/2$ for all labels,
+so $\E\sum_a p_a^2\le1+|M|^k/2$, where $|M|$ is the one-site alphabet size.
+The set of laws obeying (1) and this last moment bound is compact.
+To see this, use the spanning argument in Section 2 for tightness and
+continuity of the required first moments. Lower semicontinuity of the
+second moment makes the bound closed. For each Bob POVM, the map from
+a law to $\mathcal P$ is upper semicontinuous there by (7). By the impossibility just proved
+and the score normalization on the first page, the open sets
+$\{\mathcal P<-1/j\}$ over POVMs and integers $j\ge1$ cover this compact
+set. A finite subcover supplies the finite list and a common margin.
+If the compact set is empty the deterministic tests suffice.
+
+At every length $N\ge k$ apply that same list to the first $k$ Bob sites
+and reward agreement with the first $k$ Alice answers. The marginal
+argument of Section 2 preserves the exact sum, including its margin.
+Requiring a full-word match after padding would change the normalization.
+This compactness proof gives neither an explicit $k$ nor an explicit gap.
+It also leaves the Bell question open.
+
+\newpage
+\head{7}{Which requirement fails?}
 At one site, a linear response $p_i=\tr(M_i K)$ means that
 $\sum_i u_i M_i=0$ forces $\sum_i u_i p_i=0$ at each draw. In contrast,
 an ordinary response to the POVM may be any probability vector. The
@@ -369,16 +417,15 @@ The remaining cross-basis linear relations need not hold pointwise.
 \note{A direct check on the candidate.}
 For $W=(23I-3F)/1448$ the note on the finite phase construction gives
 a full pooled failure at length 76 and a positive replacement row for
-the same measurement and every linear score. The construction in this
-note has a different quantifier. It produces a measurement that defeats
+the same measurement and every linear score. The present proof produces a measurement that defeats
 \emph{every} choice of signed representation at sufficiently large
 length. It provides no numerical cutoff for this stronger assertion.
 
 \note{Relation to independent representations.}
 When the law is a fixed independent product there is a more quantitative
 answer. The companion note on product measurements gives the exact
-exponential rate as a one-copy semidefinite optimization for finite
-support and a specific product strategy at 28,000 copies. The present
+exponential rate as a one-copy semidefinite optimization for any
+square-integrable i.i.d. law and a product test at 28,000 copies. The present
 proof dispenses with independence and with fixing the law in advance.
 It uses finite dimension to reconstruct moments from a spanning POVM
 and to condition on a finite informationally complete Bob measurement.
@@ -396,9 +443,7 @@ or computational assumption.
 The pooled expression is the one in
 \href{https://github.com/bodier123/loc-infinity/blob/a8e863e9651e3a4d0b1f39a62526702e6a4583b1/Goal.lean}{\texttt{Goal.lean}}
 of \texttt{bodier123/loc-infinity}, generalized in (1).
-The supplied \emph{LocInfinity} archive, in particular
-\emph{Werner 134}, pp.~9--11, discusses conditioning a hidden-state
-model on additional sites. Here the reweighting uses homogeneity of
+The conditioning step uses homogeneity of
 (2), and the second-moment estimate (6) handles signed matrices.
 The distinction from the ordinary problem is essential for
 \href{https://openquantumproblems.com/p/N12}{Open Quantum Problems N12}.

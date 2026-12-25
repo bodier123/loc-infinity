@@ -2,7 +2,7 @@
 
 Run with Python 3 and assertions enabled. Only the standard library is needed.
 The Haar integrals, the reduction to scalar inequalities, and the game argument
-are mathematical steps given in the note. This script verifies their constants.
+require separate proofs. This script verifies scalar constants only.
 """
 from fractions import Fraction as Q
 
@@ -52,7 +52,7 @@ assert 2*a > b and 16*a > 8*b  # monotonicity of U(z,b-z) for z>a
 assert (1-w0/7)**6/(2*(7+8*w0)) > Q(1, 15)
 factor = 15*gamma/(8*(2-b)**7)
 assert factor * (1-a+w0)**6 * 25001**2 < 1
-print("All one-ray and spectral bounds pass.")
+print("The one-ray and spectral arithmetic passes.")
 
 A = (1 + Q(1, 25000))**8/(2-b)**7
 N0 = 59_000_000
@@ -67,9 +67,9 @@ assert Q(161, 181)-Q(8, 9) == Q(1, 1629)
 print("A =", float(A))
 print("Bound on loss / t =", float(loss))
 print("Margin at N0 over 161/181 >", float(((8+t0)/9-t0*loss-Q(161,181))*Q(999,1000)))
-print("The score-operator bound passes through", N0, "pairs.")
+print("The conditional score-operator arithmetic passes through", N0, "pairs.")
 # At most one unit of total weight and the indicated aggregate menu error.
 loss_one_million = (1_000_000*A*t0/24**7)/(1-2*1_000_000*A*t0/24**7)
 assert loss_one_million < Q(14, 10**7)
 assert (8+t0)/9 - Q(14, 10**7) - Q(79, 10**6) > Q(161, 181)
-print("The sufficient condition with menus on one million sites passes.")
+print("The conditional menu arithmetic passes at one million sites.")

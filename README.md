@@ -1,48 +1,42 @@
-# Bell locality at many copies
+# Can this Werner state stay Bell local at every tensor power?
 
-Can an entangled state stay Bell local under every tensor power? This project tests the dimension-eight Werner state $W=(23I-3F)/1448$, where $F$ swaps the two laboratories. Its swap expectation $-1/181$ proves [entanglement](Merge/State.lean). A Bell strategy must account for every outcome. Each lab can measure all its copies jointly, with finitely many settings and answers.
+**Open.** For $W=(23I-3F)/1448$ on $\mathbb C^8\otimes\mathbb C^8$, where $F$ swaps the factors, the current bounds for **unrestricted** Bell experiments are **30 copies in Lean** and **1,026 copies on paper**. No Bell violation is known here. The swap expectation $-1/181$ proves [entanglement](Merge/State.lean).
 
-## Results in this branch
+Each laboratory can use any finite collection of joint POVMs on all its copies. Local means the entire table of probabilities is a mixture of deterministic local response tables. See [the Bell definition](Werner/Bell.lean), [physical measurements](Werner/Quantum.lean) and [the target](Goal.lean). Ignoring extra sites is allowed. Locality at unbounded lengths would suffice to answer yes.
 
-**Bell locality through 1,024 copies.** The [Haar proof](paper/haar.tex) constructs a local hidden state model for arbitrary finite joint POVMs on both sides. Its single-site comparison uses a [replayable integer certificate](checks/haar/verify.py). The analysis is a paper proof. Both meshes give $0.41452 < e_{1024} < 0.41453$, below the required $1/2$. Any Bell violation on identical copies of this state requires at least 1,025 copies.
+## Results for the state
 
-**Failure of the proposed all-power strategy.** The original finite phase prior already violates the full pooled inequality at 76 copies. For that very measurement a different, positive probability row reproduces the desired behavior at every length. A pooled failure and an actual Bell violation are distinct events.
-
-See the [review guide](REVIEW.md) for the proof dependencies, checks, and remaining questions.
-
-### Lean results for the finite prior
-
-| Statement | Verified range | Lean proof |
+| Status | Claim | Proof |
 | --- | --- | --- |
-| Full Bell locality for arbitrary joint POVMs | $1\le n\le15$ | [through_fifteen](Goal.lean) |
-| Full pooled inequality | $1\le n\le15$ | [row_fifteen](Merge/RowCharges.lean), [pooled_through_fifteen](Goal.lean) |
-| Pairwise sufficient condition | $1\le n\le14$ | [safe_fourteen](Merge/JointCharges.lean), [pooled_through_fourteen](Goal.lean) |
-| One pair in the three-outcome test has negative mean | Exactly $n\ge27$ | [probe_iff](Merge/PairBarrier.lean) |
-| Every convex third score gives the midpoint mean | All positive lengths | [mean_convex](Merge/ThirdScores.lean) |
-| Only the midpoint is nonnegative on every seed at every length | Both endpoints fail pointwise at each length | [uniform_iff](Merge/ThirdInterval.lean) |
-| The full sum for the word-pair measurement is negative | Exactly $n\ge76$ | [full_iff](Merge/FullPool.lean), [pooled_failure](Goal.lean) |
-| A positive row for that same measurement matches all linear scores | Every length | [below_ceiling and separation](Merge/WheelRow.lean) |
+| Lean | All measurements through 30. One positive response per Alice POVM works for every Bob test and retains at least $2/401$ of the normalized positive part of the signed row. | [Sphere](Merge/Sphere.lean), [finite proof §§13–15](paper/main.tex) |
+| Paper | All measurements through 1,026. The corresponding retention exceeds 29% through 1,024 and 17.8% through 1,026. | [Haar integral and certificate](paper/haar.tex), [integer checks](checks/haar/verify.py). Lean verifies the [schedule](Merge/HaarSchedule.lean) and [implication from the estimate](Merge/Haar.lean). |
+| Lean | Any number of copies if Alice adaptively measures fresh blocks of at most 30 sites with classical memory. | [Physical protocols](Merge/Fresh.lean), [local model](Merge/Sphere/Fresh.lean) |
+| Lean | Any number if each Alice effect is a finite sum of positive matrices, each omitting some unordered pair of letters at each site in its nonzero entries. | [Positive completions](Merge/Completion.lean), [finite proof §10](paper/main.tex) |
+| Paper | Fresh blocks through size 1,026 at any length. Separate bounds for sums of products on crossing partitions, including 9,355,792,691 sites for blocks of size at most two. | [Weighted estimates §§6–10](paper/weighted.tex) |
+| Open | All joint POVMs at every length. A first violation would have to occur at 31 or later by Lean, at 1,027 or later by the paper proof. | [`from_thirty_one_iff`, `cofinal_iff`, `violation_iff`](Goal.lean) |
 
-The first failure of the repository's pooled inequality lies between **16 and 76**, inclusive. The upper endpoint is the exact crossing of one strategy. The all-power Bell question is still open. The Haar proof uses a different prior and leaves the lower bound on pooled failure for the finite prior unchanged.
+Bob's measurements are unrestricted in each row. **Lean** denotes a kernel-checked statement including its displayed hypotheses. **Paper** denotes a mathematical proof outside the kernel, sometimes with exact finite computations. **Open** means unresolved here. Numerical controls are diagnostics only.
 
-[Goal.lean](Goal.lean) records the implications. The antecedent of the historical theorem `via_pooling` is false. The theorem `from_sixteen_iff` isolates the remaining Bell question for this proof.
+## What failed
 
-## Notes and checks
+The old route used a fixed hidden-variable law and signed responses $p_i$. It asked for the full ordered sum $\mathbb E\sum_{i,j}p_i p_j|r_i-r_j|$ to be nonnegative for every Alice POVM and every list of Bob matrix scores. This would imply locality. **Its premise is false.**
 
-* [The finite proof](paper/main.tex) includes the measurement, phase calculation, sharp third-score interval and positive replacement.
-* [Pooling with correlated hidden states](paper/correlated.tex) proves a general obstruction for arbitrary finite-dimensional entangled states, even with a different distribution at each length.
-* [Product measurements](paper/pooling.tex) gives an independent construction using an eight-outcome one-site basis and the exact exponential rate for a fixed repeated measurement with finite support.
+* **Lean.** On [the original phase law](Merge/PhaseLaw.lean), individual pairs are safe through 14 and the full sum through 15. The first permanent failures satisfy $15\le j\le27$, $16\le k\le76$, $j\le k$ ([`failure_windows`](Goal.lean)). Their exact values are **open**.
+* **Lean.** [A joint measurement](Merge/FullPool.lean) crosses at 76. At every length from there, [one common projective basis](Merge/Projective.lean) suffices with one point for an exact match. [Two outcomes](Merge/Angular.lean) suffice from 4,911,135. The same measurements admit positive local responses at **every** length.
+* **Paper.** [A repeated one-site basis](paper/pooling.tex) suffices at 28,000. More generally [the correlated-representation theorem](paper/correlated.tex) characterizes separability by all-length pooling with linear signed Alice responses and quantum Bob states. Bell strategies may depend on the whole setting.
 
-The last two notes contain mathematical proofs. The Lean audit covers the results in the table. Exact Python checks use rational arithmetic for the two counterexamples.
+Read the [referee report](AUDIT.md) for the source comparison, the repaired rounding error, exactly which premises remain, unsuccessful approaches and reproduction results.
+
+## Reproduce
+
+With [elan](https://lean-lang.org/install/), Make and Python 3.10+ with assertions enabled, run from this directory.
 
 ```sh
-lake exe cache get
-make check
-make full
-# To run only the Haar certificate, including the second mesh
-python3 -B checks/haar/verify.py
-python3 -B checks/haar/verify.py --audit
-make paper
+lake exe cache get   # optional if building mathlib from source
+make check           # Lean, theorem types, axiom audit, arithmetic and paper references
+make replay          # second kernel pass over safe project declarations
+make full            # includes both certificate meshes and numerical controls, needs NumPy and SciPy
+make paper           # five notes in build/ using pdfLaTeX or Tectonic
 ```
 
-Requires Lean 4.20.0 as pinned by the project, Make and Python 3.10+. See [working on a proof](CONTRIBUTING.md) for optional dependencies.
+[Working on a proof](CONTRIBUTING.md) · [Type checks](Audit.lean) · [Continuous integration](.github/workflows/check.yml)

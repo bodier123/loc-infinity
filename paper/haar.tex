@@ -52,7 +52,7 @@
 \raggedright
 \pdfbookmark[0]{A finite result}{theorem}
 {\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont
-Bell locality through 1,024 copies\par}
+Bell locality through 1,026 copies\par}
 {\large\color{muted}Independent Haar vectors and a finite certificate for joint measurements\par}
 \medskip
 
@@ -64,7 +64,7 @@ The negative swap expectation certifies entanglement, since
 $\tr(F(A\otimes B))=\tr(AB)\ge0$ for density matrices $A,B$.
 
 \note{Finite theorem.}
-For $1\le n\le 1024$ take independent uniform complex unit vectors
+For $1\le n\le 1026$ take independent uniform complex unit vectors
 $q_1,\ldots,q_n$ in dimension eight and write
 $Q=\bigotimes_j P_{q_j}$ with $P_q=qq^\dagger$.
 For every finite POVM $(M_i)$ on Alice's entire space there are
@@ -81,7 +81,7 @@ sides. No assumption about distillation enters the proof.
 
 \note{How to read the result.}
 A Bell violation for this state on identical copies requires at least
-1,025 copies. The theorem gives no reason to expect a violation at
+1,027 copies. The theorem gives no reason to expect a violation at
 that point. The finite phase prior in the accompanying Lean proof has
 a negative pooled example already at 76. The prior in (1) is different.
 
@@ -91,8 +91,9 @@ the perpendicular-ray comparison underlying the repository's earlier
 725-step calculation. We derive the analytic estimates here, including
 a sharp absolute moment calculation, a two-coordinate bound for the
 change of the signed mean, and a mixed third-moment bound. Two choices
-of mesh and precision are provided in \texttt{checks/haar}. The 1,024-copy
-result is separate from the Lean audit.
+of mesh and precision are provided in \texttt{checks/haar}. Lean verifies
+the schedule and its consequences given (3). The proof of (3) here
+uses analysis and integer checks outside Lean.
 
 \Sec{1}{The score that needs to be bounded}
 Set
@@ -135,7 +136,7 @@ The inequality is $(1-S)^2\ge0$. Taking expectations proves (2).
 \note{A quantitative extra.}
 With $p_i^+=\max(p_i,0)$ let $c_i=p_i^+/\sum_jp_j^+$. The row in (1)
 can be chosen to satisfy $f_i\ge [(1-2e_n)/(1-e_n)]c_i$. This fraction
-is above $0.29$ throughout. Section 19 gives the short argument. Only
+exceeds $.29$ through 1024 and $.178$ through 1026. Section 19 gives the short argument. Only
 (3) is needed in the main proof.
 
 \Sec{2}{A single-site comparison}
@@ -836,7 +837,10 @@ python3 -B checks/haar/verify.py --audit
 The first uses units $10^{-23}$, the second $10^{-28}$. Both use only
 integers and rational arithmetic to decide acceptance. The error
 recurrence uses fractions throughout. Square roots use integer square
-root with outward rounding. Higher roots include a check between
+root with outward rounding. In particular for the scale $Q$ of the
+mesh use $j=\lfloor\sqrt{\lfloor9Q^2/7\rfloor}\rfloor$ and check
+$7j^2\le9Q^2<7(j+1)^2$ for the two endpoints of $\ell$.
+Higher roots include a check between
 successive powers. In \texttt{bounds.py}, \texttt{lo}, \texttt{mul},
 \texttt{sq} round down, \texttt{hi}, \texttt{up}, \texttt{cup},
 \texttt{sqh} round up. A signed product uses the endpoint appropriate
@@ -893,11 +897,13 @@ $a$&$b$&$c$&$d$&$n$&$a$&$b$&$c$&$d$&$n$\\
 650&1960&2000000&280000&781&830&2740&300000000&0&1015\\
 650&2010&5000000&600000&827&890&3200&350000000&0&1020\\
 650&2070&10000000&0&861&895&3800&400000000&0&1024\\
+&&&&&1350&4300&440000000&0&1026\\
 \bottomrule
 \end{tabular}
 \end{center}
-In both runs $.41452<e_{1024}<.41453$. The common comparison
-in Section 2 gives (3) through this length. Section 1 then proves (1).
+The last row adds two steps.
+Both runs give $.41452<e_{1024}<.41453$ and $.45094<e_{1026}<.45095$.
+Section 2 gives (3) through 1026, so Section 1 proves (1).
 
 \note{Retaining the clipped probabilities.}
 Write $\pi=\E\sum p_i h_i$, $m=\E\max h_i$, $b=\E\sum c_i h_i$,
@@ -910,7 +916,7 @@ The absolute coefficient on the right is $(|p_i p_j|-p_i p_j)/2$.
 Thus $\pi-b\le(T-S)/4\le e_n T/2$.
 Also $m-\pi\ge S/2\ge(1-2e_n)T/2$.
 It follows that $\pi\le\alpha b+(1-\alpha)m$ with
-$\alpha=(1-2e_n)/(1-e_n)>.29$. Separation as in Section 1 now applies
+$\alpha=(1-2e_n)/(1-e_n)>.178$. Separation as in Section 1 now applies
 to rows $\alpha c+(1-\alpha)f$ with $f$ stochastic, proving the extra
 assertion. The proof gives a finite range only. It requires neither a
 local model nor a Bell violation at larger lengths.

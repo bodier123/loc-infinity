@@ -1,8 +1,8 @@
-import Merge.WordMeasure
+import Merge.Lending
 
 /-! Replace the cut-dependent off-diagonal multiplier by its average.
 The result still reproduces every linear test on the same Bob prior.
-Each two-coordinate compression is positive, even after tensoring. -/
+Positivity on partially specified matrices is proved in Completion. -/
 noncomputable section
 open Finset
 open scoped ComplexConjugate
@@ -55,65 +55,10 @@ theorem product_moments (i k j l : Word n) :
     (law n).complex (tensor (field n) i k * tensor (bob n) j l) = Wpow i j k l := by
   rw [law,Six.discrete_complex]
   simp only [tensor,ContinuousMap.mul_apply,ContinuousMap.prod_apply]
-  change (∑ z : Seeds n, (mass z:ℂ) * ((∏ s, L (z s) (i s) (k s)) *
-     ∏ s, Q (z s) (j s) (l s))) = _
-  simp only [mass,Complex.ofReal_prod,← prod_mul_distrib]
-  rw [← Fintype.prod_sum (fun s t => (weight t:ℂ) * (L t (i s) (k s) * Q t (j s) (l s)))]
-  simp only [moment_eq,Wpow]
+  exact iid_moment weight L Q moment_eq i k j l
 
 theorem reproduce (M D : Op n) (h : M.IsHermitian) :
     born M D = (law n).E (response (field n) M * response (bob n) D) :=
-  reproduce_of_moments _ (fun _ _ _ _ => herm _ _ _) product_moments M D h
-
-theorem diagonal (s : SiteSeed) (i : Letter) : L s i i = (‖L s i i‖:ℂ) := by
-  rcases s with ⟨⟨a,r⟩|⟨x,y⟩,p⟩
-  · rw [match_flat,if_pos rfl,one_mul,flat_diag _ _ _ (point_unit _)]
-    norm_num
-  · rw [match_diag,diag_K]
-    simp only [unitEntry,ite_true]; split <;> simp
-
-theorem two_entries (s : SiteSeed) (i k : Letter) :
-    ‖L s i k‖^2 ≤ ‖L s i i‖ * ‖L s k k‖ := by
-  by_cases e : i=k
-  · subst k; rw [sq]
-  rcases s with ⟨⟨a,r⟩|⟨x,y⟩,p⟩
-  · rw [match_flat,match_flat,match_flat,if_neg e,if_pos rfl,if_pos rfl,one_mul,one_mul]
-    simp only [pr,norm_mul,norm_star,Complex.norm_conj,mul_pow]
-    have h : ‖(-3/20:ℂ)‖ ^ 2 ≤ 1 := by norm_num
-    rw [← sq,← sq]
-    exact (mul_le_of_le_one_left (by positivity) h).trans_eq rfl
-  · rw [match_diag,diag_K]
-    simp only [unitEntry,e,ite_false,ite_self,norm_zero,sq,zero_mul]
-    exact mul_nonneg (norm_nonneg _) (norm_nonneg _)
-
-theorem tensor_two (z : Seeds n) (x y : Word n) :
-    ‖tensor (field n) x y z‖^2 ≤ ‖tensor (field n) x x z‖ * ‖tensor (field n) y y z‖ := by
-  simp only [tensor,ContinuousMap.prod_apply,norm_prod,← prod_pow,← prod_mul_distrib]
-  exact prod_le_prod (fun _ _ => sq_nonneg _) (fun i _ => two_entries (z i) _ _)
-
-theorem tensor_diag (z : Seeds n) (x : Word n) :
-    tensor (field n) x x z = (‖tensor (field n) x x z‖:ℂ) := by
-  simp only [tensor,ContinuousMap.prod_apply,norm_prod,Complex.ofReal_prod]
-  exact prod_congr rfl (fun i _ => diagonal (z i) _)
-
-theorem piece_nonnegative (z : Seeds n) (x y : Word n) (u : ℂ) (hu : u * conj u = 1) :
-    0 ≤ response (field n) (Wheel.piece x y u) z := by
-  have k : tensor (field n) x y z = conj (tensor (field n) y x z) := by
-    simp only [tensor,ContinuousMap.prod_apply,map_prod]
-    exact prod_congr rfl (fun i _ => (herm _ _ _).symm)
-  rw [Wheel.piece_eval _ _ _ _ _ _ _ _ (tensor_diag z x) (tensor_diag z y) rfl k]
-  have su : ‖u‖ = 1 := by
-    have a := congrArg norm hu
-    rw [norm_mul,Complex.norm_conj,norm_one] at a
-    nlinarith [norm_nonneg u]
-  have b := (abs_le.mp (Complex.abs_re_le_norm (u * tensor (field n) y x z))).1
-  rw [norm_mul,su,one_mul] at b
-  apply div_nonneg _ (by norm_num)
-  have t : ‖tensor (field n) y x z‖ ≤
-      (‖tensor (field n) x x z‖+‖tensor (field n) y y z‖)/2 := by
-    nlinarith only [tensor_two z y x,norm_nonneg (tensor (field n) x x z),
-      norm_nonneg (tensor (field n) y y z),
-      sq_nonneg (‖tensor (field n) x x z‖-‖tensor (field n) y y z‖)]
-  linarith only [t,b]
+  reproduce_of_moments (law n) (field n) (bob n) (fun _ _ _ _ => herm _ _ _) product_moments M D h
 
 end Werner.Merge.Lending.Damped

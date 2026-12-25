@@ -1,6 +1,7 @@
 import Merge.PhaseLaw
 import Merge.PhaseLimit
-import Merge.FromTwo
+import Merge.State
+import Merge.Repair
 
 /-! The same scalar rule proves Bell locality through five copies.
 All effects may act on the entire word space of their laboratory. -/
@@ -10,18 +11,7 @@ open scoped ComplexOrder
 namespace Werner.Merge.Lending
 variable {n : ℕ} {A B Y : Type} [Fintype A] [Fintype B] [Fintype Y]
 
-def testMap (n : ℕ) : Op n →ₗ[ℝ] C(Seeds n,ℝ) where
-  toFun D := response (bob n) D
-  map_add' D E := by
-    ext z
-    simp [response,evalC,add_smul,sum_add_distrib]
-  map_smul' c D := by
-    ext z
-    simp only [response,reC_eval,evalC,Matrix.smul_apply,smul_assoc,← Finset.smul_sum,
-      ContinuousMap.smul_apply,RingHom.id_apply,Complex.real_smul,Complex.mul_re,
-      Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,smul_eq_mul]
-    simp only [mul_smul,← Finset.smul_sum,ContinuousMap.smul_apply,smul_eq_mul,
-      Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+def testMap (n : ℕ) : Op n →ₗ[ℝ] C(Seeds n,ℝ) := responseMap (bob n)
 
 def answers (D : Y → POVM n B) : Bob (Seeds n) Y B where
   p y b := response (bob n) ((D y).op b)
@@ -35,23 +25,17 @@ def PairSafe (n : ℕ) : Prop :=
 theorem safe (budget : 30*n ≤ 161) : PairSafe n :=
   fun M N D hm hn => table_bound M N D hm hn budget
 
-def testSpace (n : ℕ) (A : Type) := Submodule.pi (Set.univ : Set A)
-  (fun _ => LinearMap.range (testMap n))
+def testSpace (n : ℕ) (A : Type) := matrixTests (testMap n) A
 def signedRow (M : POVM n A) : ListFn (Seeds n) A := fun i => response (alice n) (M.op i)
 
 variable [Nonempty A]
 
 theorem row_le (h : PairSafe n) (M : POVM n A)
     (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
-    value (law n) (signedRow M) r ≤ ceiling (law n) r := by
-  change (law n).E (∑ i, response (alice n) (M.op i) * r i) ≤ (law n).E (Swap.top r)
-  refine Werner.support (law n) (signedRow M) r (Swap.top r) (response_sum (alice n) M (fun _ _ => K_unit _)) (le_top r) ?_
-  intro i j
-  have a : r i ∈ LinearMap.range (testMap n) := hr i (Set.mem_univ _)
-  have b : r j ∈ LinearMap.range (testMap n) := hr j (Set.mem_univ _)
-  obtain ⟨D,hd⟩ := (LinearMap.range (testMap n)).sub_mem a b
-  rw [← hd]
-  exact (pair_eq (M.op i) (M.op j) D).symm ▸ h _ _ D (M.positive i) (M.positive j)
+    value (law n) (signedRow M) r ≤ ceiling (law n) r :=
+  row_of_pairs _ _ (response_sum _ M (fun _ _ => K_unit _)) (testMap n)
+    (fun i j D => (pair_eq (M.op i) (M.op j) D).symm ▸
+      h _ _ D (M.positive i) (M.positive j)) r hr
 
 /-- A positive joint law matching all tests at once. -/
 theorem common_row (budget : 30*n ≤ 161) (M : POVM n A) :
@@ -60,17 +44,9 @@ theorem common_row (budget : 30*n ≤ 161) (M : POVM n A) :
 
 theorem of_safe (h : PairSafe n) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
-  apply local_of_rows _ (law n) (answers D)
-  intro g x
-  rw [score_identity _ (law n) (answers D) (fun y => signedRow (M y))
-    (fun x a y b => reproduce _ _ ((M x).positive a).isHermitian)]
-  apply row_le h (M x) (answerScore (answers D) g x)
-  intro a _
-  apply Submodule.sum_mem
-  intro y _
-  apply Submodule.sum_mem
-  intro b _
-  exact Submodule.smul_mem _ _ ⟨(D y).op b, rfl⟩
+  exact local_of_matrix_rows _ (law n) (answers D) (fun y => signedRow (M y)) (testMap n)
+    (fun x a y b => reproduce _ _ ((M x).positive a).isHermitian)
+    (fun y b => ⟨(D y).op b, rfl⟩) fun x => row_le h (M x)
 
 theorem rule (budget : 30*n ≤ 161) : AllMeasurementsLocal n := of_safe (safe budget)
 

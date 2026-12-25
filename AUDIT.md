@@ -1,0 +1,180 @@
+# Referee report on the Werner-state argument
+
+**Verdict — open.** The evidence proves that $W=(23I-3F)/1448$ is entangled and that every finite Bell experiment on $W^{\otimes n}$ is local through **30 copies in Lean** and **1,026 copies on paper**. The strongest submitted bounds were 29 and 1,024 respectively. The extensions are part of this reconciliation. There is no all-copy proof or Bell-inequality violation here.
+
+**Defect requiring review.** The submitted fine Haar checker rounded an upper bound in the wrong direction. It returned success. The integer counterexample and the repair are below. The old all-copy pooling hypothesis is also false. The original repository correctly treated it as a hypothesis.
+
+## 1. What was reviewed
+
+These were all the remote branch tips at the start of the review. The two additional branches descend from the same baseline. Both histories are retained.
+
+| Snapshot | Results before reconciliation |
+| --- | --- |
+| [main · a8e863e](https://github.com/bodier123/loc-infinity/tree/a8e863e9651e3a4d0b1f39a62526702e6a4583b1) | **Lean** entanglement, Bell locality through 5, a failed pair at 27 and a third outcome covering that pair. Conditional schedules, games and reductions. |
+| [audit/pooled-and-locality · 9ff9910](https://github.com/bodier123/loc-infinity/tree/9ff991047022771da4ac326236f7bc89f43b5322) | **Lean** through 29 via a second law, pairs through 14 on the original law, affine third scores, a binary pooled failure from 4,911,135 with a positive simulation, padding, premise audits and a finite-frame obstruction. |
+| [codex/werner-pooling-and-haar · d0e9a01](https://github.com/bodier123/loc-infinity/tree/d0e9a01e119764de40ac3f0be4b39ad5d4b97ed2) | **Lean** pairs through 14, pooling through 15, exact crossing at 76 for a recorded joint measurement, positive replacement. **Paper** Haar through 1,024, product counterexample at 28,000, finite iid growth rate and correlated obstruction. |
+
+The final ZIP reproduces the audit branch and the checkpoint ZIP reproduces the Haar branch. The final archive's checksums passed, its bundle pointed to `9ff9910`, and applying its patch to the baseline yielded that same Git tree. Both nested Lean overlays passed their own verifiers against the unchanged baseline, checking 96 hashes including `Goal.lean`. The checkpoint sources matched `d0e9a01`. The text extracted from the rebuilt notes matched the separate nine-page audit PDF and all four checkpoint PDFs. The receipts and duplicate exports document the provenance of those same results.
+
+<details>
+<summary>Input fingerprints (SHA-256)</summary>
+
+| File | Digest |
+| --- | --- |
+| LocInfinity-audit.pdf | `8d94d0f8d50dc6ab9b43a7910e7a6504aca1016710cbf39fa0059cba28e6c2b7` |
+| LocInfinity-FINAL.zip | `a2bf7c8b936a863d386004385d90a71730b2b33b34804e16c6890a9e7dc9261c` |
+| loc-infinity-checkpoint-2.zip | `9ccaa788f2904d7c826758fc6ab24c24aaa6527eb1a30c96c9abd49b0ed6f2a7` |
+
+</details>
+
+The review followed the definitions, proof terms, TeX arguments and executable checks. The outside archives cited in the old reports, including the v3 NPT 550-minor calculation and the original sparse-game package, were not supplied as independent inputs. Their results do not enter the conclusions here. The external references in [the guide](paper/main.tex) provide context. In particular a theorem implying a many-copy violation from distillability cannot be reversed to deduce locality from undistillability.
+
+## 2. Exactly what is being decided
+
+**Lean.** [State](Merge/State.lean) gives density and $\operatorname{Tr}(FW)=-1/181$. Products of density matrices have nonnegative swap expectation, so the state is outside their convex hull. [Quantum](Werner/Quantum.lean) and [Bell](Werner/Bell.lean) use the Born table of complete POVMs and the convex hull of deterministic response tables. Each side receives its whole question and returns one answer. Arbitrary finite settings and outcomes are allowed, including joint measurements across copies. There is no filtering, discarded outcome or communication in this test.
+
+**Lean.** [Padding](Merge/Padding.lean) proves the downward implications by tensoring with an identity. [Goal](Goal.lean) then gives `cofinal_iff` and `violation_iff`. Any unbounded sequence of local lengths suffices. If a violation exists there is a first bad length and every subsequent length is bad.
+
+The original [definition](https://github.com/bodier123/loc-infinity/blob/a8e863e9651e3a4d0b1f39a62526702e6a4583b1/Goal.lean#L20-L77) survives. Its fixed signed response $p_i$ is linear in the effect, and $r_i$ is a linear test of Bob's hidden product projector. The logical direction is
+
+$$
+\mathrm{PairSafe}(n)\ \Longrightarrow\ \mathrm{Pooled}(n)\
+\Longrightarrow\ \text{one positive row per Alice POVM on that prior}\
+\Longrightarrow\ \mathrm{AllMeasurementsLocal}(n).
+$$
+
+For the middle implication integrate the signed mass $s$ above each score cut. The contribution of the entire ordered sum per unit gap is $2s(1-s)\le 2(1-s)$, even for signed $s$. The resulting score bound for **every** list gives a simultaneous row by [separation](Merge/Rows.lean). The [matching argument](Merge/Matching.lean) turns any score list into one Bob POVM by centering its Hermitian parts and scaling around the uniform POVM. This preserves the sign of the sum. A negative sum still gives no lower bound exceeding the classical value of a Bell game.
+
+Keep the priors separate.
+
+| Law | Alice kernel and purpose |
+| --- | --- |
+| [Lending](Merge/PhaseLaw.lean) | Flat phases with mass $160/181$ and coordinate draws with mass $21/181$. On flat draws a signed combination of two rays gives the phase test. All original `PairSafe` and `Pooled` claims refer here. |
+| [Sphere](Merge/Sphere.lean) | $(182P(-v)-P(v))/181$ on an embedded qubit, Bob using $P(v)$. A different finite proof of the same Born table. |
+| [Six](Merge/Design.lean) and [Haar](paper/haar.tex) | $(26I-27Q)/181$ on a discrete two-design or independent Haar rays. They have the same required design moments. Absolute-value estimates need more than those moments. |
+
+## 3. Where the finite proofs meet
+
+### Bounds on the original law
+
+**Lean.** Both submissions exploit the same two changes at a site. This tree uses one [joint count](Merge/JointCharges.lean), the [twelve-point proof](Merge/TwelvePool.lean) and a [shared quadratic test](Merge/Quadratic.lean). A quarter turn permutes the independent fourth-root noise, interleaving two hexagons. Charging both changes at once gives $322N_-\le23nP_+$, enough through 14. The key extra step for 15 is a refund that becomes nonnegative **after summing all outcomes of a normalized POVM** ([RowWave](Merge/RowWave.lean), [RowCharges](Merge/RowCharges.lean)). Using that refund on an isolated pair would change the proof. [The independent check](scripts/check_angular.py) retains the other branch's 66 Schur tests and checks both sets of prices directly.
+
+**Lean.** The two-word probe has three distinct thresholds. Conditioning on one cut and noise choice first produces a negative pair at 12. The [full-prior pair](Merge/PairBarrier.lean) is negative exactly from 27 for this example. The [complete three-outcome sum](Merge/AffineThird.lean) has nonnegative mean for every constant real $t$ in $r_*=(1-t)r_++t r_-$. Its mean is minimal exactly on $[0,1]$. A half-turn removes the odd part in the mean. Both extreme signs occur on positive-mass atoms, so only $t=1/2$ works pointwise at all lengths. The two pointwise intervals at each length, including the exterior case, are in [§7](paper/main.tex). This resolves the old third-score question.
+
+### Three genuine failures of pooling
+
+* **Lean · 76.** Pair each word with its low-bit mate and record twelve possible phases. [FullPool](Merge/FullPool.lean) includes all cross terms. After removing $8^{-n}(160/181)^n$, the expectation is $5/12+2\sqrt3/9-\frac{11+5\sqrt3}{72}(1623/1600)^n$. It is positive at 75 and strictly negative from 76. The threshold is exact for this family.
+* **Paper · 28,000.** [The product note §§1–3](paper/pooling.tex) uses one fixed eight-outcome projective measurement repeated independently, with scores from a product POVM. It bounds the integral of the squared threshold mass by a complex moment, with the needed lower bound certified by rational enclosures for logarithms and phases. [The checker](scripts/check_pooling.py) verifies the signed weights and a squared ratio above 1.001916. This is an explicit upper bound for this restricted task.
+* **Lean · 4,911,135.** [Angular](Merge/Angular.lean) uses only a product projector and its complement. The [seven bins](Merge/Angular/Distribution.lean) include the coordinate draws. Tilting by $x$ leaves a centered statistic of variance $19644537/4$. Exactly one zero contributes $-1$ per position, and two zeros kill the first variation. After positive rescaling the first term is at most $\sqrt{19644537 n/4}-n$. Subtracting the square term in the full binary sum preserves strict negativity. [Physical](Merge/Angular/Physical.lean) realizes the scores with a binary Bob measurement. A Haar integral from a different model could not establish this sign.
+
+**Lean · combined result.** The 76-copy example is a recorded mixture of twelve bases. [Concavity](Merge/Concavity.lean) gives an upper bound on the average of the component sums, valid even for signed masses. Hence at every $n\ge76$ one rank-one basis already fails. [Projective](Merge/Projective.lean) lets both parties use that very basis and score one point for an exact match. Bob’s extra diagonal term is constant on the support of the signed row. With the identical recorded POVM on both sides the full sum scales by $1/12$, preserving the exact crossing at 76. The exact first failure of the smaller family is **open**. For the full prior the first failing lengths $j,k$ for pairs and pooling are permanent, with $15\le j\le27$, $16\le k\le76$ and $j\le k$.
+
+**Lean · why this gives no violation.** Averaging the flat off-diagonal multiplier to $-3/20$ [preserves the required moments](Merge/Damped.lean). The associated eight-letter correlation matrix has eigenvalue $-1/20$. The seven-letter matrix has smallest eigenvalue $1/10$. [Completion](Merge/Completion.lean) identifies two letters that never meet in a nonzero entry at a site and uses the positive seven-letter Gram matrix. The omitted pair can vary with site and positive summand. The common formula still normalizes across the POVM. This includes the probe, the recorded wheel, its bases and the binary obstruction. Arbitrarily many allowed Alice settings work against unrestricted joint Bob measurements, for all lengths.
+
+### From 29 to 30
+
+**Lean.** The submitted 24-point argument checked the orbit of $(23,10,10)/27$. Its [original proof](https://github.com/bodier123/loc-infinity/tree/9ff991047022771da4ac326236f7bc89f43b5322/Merge/Sphere) builds. We keep its full triple regression and use the stronger orbit of $(45,80,156)/181$ in the live proof. [Moments](Merge/Sphere/Site.lean) give the same $W$. Independent signs and coordinate permutations give 48 points. [Reduction to planes](Merge/Sphere/Signs.lean) and [integer pivots](Merge/Sphere/Certificates.lean) yield $5U\le31T$ and $T\le2U$ for the sum $U$ of two flips of a table entry $T$.
+
+[The distance count](Merge/Sphere/Budget.lean) uses the reverse comparison at distance one. The smallest slack from the alternating coefficient is $29/11375>1/400$. [The resulting pair bound](Merge/Sphere.lean) dominates $1/400$ of the absolute integral. The [repair](Merge/Repair.lean) used for the other schedules then gives a simultaneous positive row retaining $2/401$ of the normalized positive part. In particular $27\le n\le30$ exhibits the failure of the old pair test together with actual unrestricted locality.
+
+**Lean.** [Fresh protocols](Merge/Fresh.lean) start from physical POVMs. Each choice of up to 30 unused sites may depend on earlier answers. [The proof](Merge/Sphere/Fresh.lean) contracts a joint Bob test on either subset, bounds the score of the current block first, then uses induction on the continuation. Reversing this order would multiply an inequality by signed entries. This covers any total length with classical memory. General quantum memory across blocks remains **open**.
+
+## 4. The numerical defect and the paper boundary
+
+### A reproducible rounding counterexample
+
+**Wrong in the submitted fine run.** The [original bounds file](https://github.com/bodier123/loc-infinity/blob/d0e9a01e119764de40ac3f0be4b39ad5d4b97ed2/checks/haar/bounds.py#L88-L96) takes a floor at fixed precision before taking the square root. Adding one unit afterward did not give the claimed upper endpoint for $\ell=3/\sqrt7$. The failing calculation needs no floating point.
+
+```python
+from math import isqrt
+Q = 10**28
+upper = isqrt((9*Q//7)*Q) + 1
+assert upper == 11338934190276816816435496087
+assert 7*upper**2 - 9*Q**2 == -4032414624099216219453819017
+```
+
+The negative sign puts the alleged upper endpoint **below** the true value. It is used in a denominator of the lower bound for the negative mean and in the upper tail calculation. This breaks the claimed enclosure even though that run printed positive slack. The same test passes at $10^{23}$ and at the older $10^{21},10^{27}$ scales.
+
+**Repair.** [bounds.py](checks/haar/bounds.py) uses `j = isqrt(9*Q**2//7)` and checks $7j^2\le9Q^2<7(j+1)^2$ directly. [The 725 extension](checks/extend_725.py) checks the older pinned implementation at both of its actual scales. The new Haar checker also stops on an invalid cost interpolation or a negative upper bound on a variance. With the corrected endpoints both Haar partitions pass, retaining the submitted 1,024 conclusion. The added 19th stage has $(a,b,c,d)=(1350,4300,440000000,0)$, and covers two more updates. Its incoming cap is $0.44$. The outgoing error $0.4509442961\ldots$ exceeds that cap. Reusing this row for a third update would be unjustified.
+
+### What the integer tests actually support
+
+**Paper.** The critical inequality is [haar.tex (4)](paper/haar.tex). Fixing other rays leaves two generally indefinite Hermitian contractions. The comparison needs both signs of the discrepancy and a **single** multiplier for every frozen slice at a stage. After integrating the other rays first, the perpendicular compressions of the original effects are positive. This is where the shorter-length induction applies. Optimizing a different multiplier per slice would spoil that implication.
+
+* Sections 3–8 reduce the absolute-moment minimum to constrained spectra, use the simplex section Hessian and the two negative-eigenvalue cases, and bound weighted perpendicular averages. [scalar.py](checks/haar/scalar.py) checks the resulting univariate polynomials and constants. The stationarity, concavity and operator arguments are human proofs.
+* Sections 9–14 bound the direct comparison and the cost of positive drift. For (14) use upper constants in the whole lower polynomial before testing its derivative. For (15) an enlarged $K$ weakens the bound because it multiplies $-(T-m^2/s^2)\le0$. The value $s^2=1.155$ is exact on both grids. The [triangle check](checks/haar/triangle.py) verifies all three exceptional vertices, the two moment inequalities and all 24 interpolation vertices.
+* Sections 15–18 either use the direct bound or check both affine inequalities (21) at the endpoints of the stage. All cases of a split must pass. [moments.py](checks/haar/moments.py) encloses the third-moment branch. The two meshes use different partitions and precisions but share the analytic reduction and implementation.
+* Section 19 repairs the row by retaining a fraction $(1-2e)/(1-e)$ of the normalized positive part. The limit is an endpoint of a sufficient calculation. It gives no upper bound on the state's locality range.
+
+**Lean.** [ErrorSchedule](Merge/ErrorSchedule.lean) provides one arithmetic proof for the [725](Merge/Schedule725.lean) and [Haar](Merge/HaarSchedule.lean) rows. It certifies $0.41452<e_{1024}<0.41453$ and $0.45094<e_{1026}<0.45095$. [Haar.local_of_estimates](Merge/Haar.lean) takes the physical comparison (3) as a premise. There is no formal proof of the underlying Haar integration or interval reduction here.
+
+### How the older routes fit together
+
+| Route | What Lean establishes | What supplies the physical input |
+| --- | --- | --- |
+| 231 | For nonnegative masses in range, [`Chain`](Werner/ChainAudit.lean) is equivalent to $N\le r_nP$. [The target](Werner/Targets.lean) needs `WeightedPairs`. | **Paper** [weighted.tex §§1–5](paper/weighted.tex) derives the bound with any absolute degree-two weight separately per site. Taking the other signed response times the matrix test gives the needed weight. The length-zero case is scalar. |
+| 721 and 725 | The formal schedule uses the revised 725 fees. For $1\le n\le725$, [`Replay`](Merge/ReplayAudit.lean) is equivalent to $(1-2e_n)B\le G$. The type permits singleton constant slices. | **Paper** the new Haar comparison is strictly stronger at every positive length through 725. [`Haar.to_finiteInput`](Merge/Haar.lean) proves the transfer in Lean. This route avoids reliance on a missing older analytic manuscript. |
+| Finite designs | [HeavyAtom](Merge/HeavyAtom.lean) rules out whole classes of small designs for these exact first-step estimates. | **Paper** [weighted.tex §10](paper/weighted.tex) mixes finitely many rotations of an exact two-design. Compactness and strict slack transfer the estimates uniformly over normalized tests at finitely many lengths. The resulting support size is unspecified. |
+| Crossed partitions | [Combination](Werner/Combine.lean), [grouping](Merge/Grouped.lean) and [replacement](Merge/Neighbours.lean) prove the scalar and conditional steps. | **Paper** [weighted.tex §§6–9](paper/weighted.tex) verifies their integral hypotheses. An effect may be a finite sum of products of positive matrices with different partitions. An arbitrary joint effect need not have that form. |
+
+For the last row, the original size-two reserve permits 4,200,016,404 sites. Replacing all factors touching one chosen block costs at most $1.07$ per replaced site. Replacing only the intersections could leave indefinite contractions. The uniform price gives **9,355,792,691** sites for factors of size at most two. A shared block of up to **1,026** can coexist with **2,836,701,603** more such sites by exact rational calculation. At 2.8 billion additional sites the proof retains at least $1/500$ of the clipped row. Both estimates use a common prior across settings. The paper also allows fresh blocks of size 1,026 at any total length with classical feed-forward.
+
+## 5. What the general obstructions show
+
+**Lean.** [FiniteObstruction](Merge/FiniteObstruction.lean) gives eventual binary failure of the analogous raw pooling criterion for a fixed finite, positive-weight, iid design with kernel $(26I-27Q)/181$. Adding a small identity component to the projector isolates the negative mass at zero of a nonnegative score. The binary first-variation argument then applies. `Copies` requires the full product law. The mixed-moment identity in `Frame.product` alone is weaker.
+
+**Paper.** [Pooling with product measurements §§4–8](paper/pooling.tex) identifies the exponential rate for a fixed repeated measurement. With $C(q)=\mathbb E[pp^T\mid Q=q]$, it is the mean of $\max_{U\succeq0,\, U_{ii}=1}\operatorname{Tr}(CU)$. All-length pooling for that measurement is equivalent to $\operatorname{diag}(C\mathbf1)\succeq C$ almost surely. The upper bound uses the tensor product of dominating diagonals. For the lower bound round a Gram matrix to signs. The original logarithm argument works on finite support. The shared polynomial-phase estimate in [the correlated note §4](paper/correlated.tex) extends the result to any square-integrable iid law. Approximate on a **fixed** block with the measure weighted by the square of the absolute row mass, then take the number of blocks to infinity. Approximating inside a growing signed product without that control would be unsafe.
+
+**Paper.** [Pooling with correlated hidden states](paper/correlated.tex) permits the law to change with length and allows a joint Bob density matrix. Alice still uses a trace-one Hermitian $K$ with $p_i=\operatorname{Tr}(M_iK)$, and the law must reproduce the state as $\mathbb E[K\otimes Q]$. For entangled states one recorded finite measurement repeated sufficiently often defeats every such representation. The proof uses the following points.
+
+1. A strictly separating witness gives a spanning recorded mixture of bases and bounded polynomial weights with exponentially growing signed product.
+2. Comparing a single label with all others forces a second moment bound. Conditioning on extra Bob sites preserves pooling by homogeneity. An informationally complete measurement, entropy averaging and compactness yield product hidden Bob states on any fixed retained length.
+3. Thresholds control legal linear phases. Newton identities and an absolutely summable Fourier expansion bound the witness product by a polynomial under pooling. This contradicts the exponential growth.
+4. With product Bob states the argument gives an exponential lower bound even when pooling fails. In general, at some finite length one **finite list** of Bob POVMs detects failure with a uniform negative margin, by compactness after testing deterministic answers. At longer lengths use agreement on the retained prefix. No explicit universal length or margin is obtained.
+
+The converse uses a separable decomposition. Thus this linear pooling route characterizes separability at unbounded lengths. Ordinary local responses can depend on the whole POVM and need not respect linear relations among different effects at each hidden draw. **Open.** Neither the correlated argument nor the particular finite tests settle all-length Bell locality.
+
+## 6. Dead ends and remaining premises
+
+| Status | Attempt | Why it stops |
+| --- | --- | --- |
+| Lean | [`via_pooling`](Goal.lean) | A valid implication with a refuted premise. `pooling_route_fails` disproves the premise already at 76. The old `FromSix` instead asks for actual locality at every remaining length. |
+| Lean | A negative seed, fixed-cut average or isolated pair | The quantifiers require the complete ordered expectation on the full prior. At 27 the negative pair coexists with a compensating third outcome and unrestricted locality. |
+| Lean | [Scalar flip estimates](Merge/PhaseLimit.lean) | Abstract negative tables already obey the respective comparison bounds at 6, 12, 15 and 16. The extremal table pays the higher price on opposite signs. A physical realization has additional constraints. |
+| Lean and paper | [Sphere constants alone](Merge/Sphere/Limit.lean) | A table satisfies both comparisons and even a forward constant of 6.18 at 31 yet has negative sum. An actual affine slice needs more than 6.19 by [exact arithmetic](scripts/check_sphere.py). A stronger argument must use more structure. |
+| Lean | [Nine unbiased bases](Merge/NineBases.lean) | The specified uniform 72-ray model fails `Exact` for the given measurement since $1/9-20/181=1/1629$. [Six.one_copy](Merge/OneCopy.lean) succeeds on a different prior. |
+| Lean | [Small two-designs](Merge/HeavyAtom.lean) | At an atom of mass $m$, choose its projector and complement. With $s=20/1448$, Jensen forces $(1-2e)m\,364/181^2\le2e\,s(1-8s)$. This excludes up to 5,950,000,000, 9,720,000,000 and 22,380,000,000 discrete seeds for the three first-step estimates respectively. Even `Six.frame` has an exact row while failing the scheduled premises. |
+| Lean | [Fixed reserve](Werner/ScheduleLimit.lean) | The specified rules reach exactly 231. Even the limiting reserve forces a rate above $1/3$ at 232. The 230-step [joint script](scripts/verify_werner_joint.py) is older. The separate [319 and 1,343 obstructions](Werner/Obstruction.lean) assume their own rank-one recurrences. None bounds actual locality from above. |
+| Lean | [Diagonal](Werner/Diagonal.lean) and [adaptive](Werner/Adaptive.lean) | The first restricts Alice to the computational basis. The abstract adaptive theorem needs a valid score tree. The fresh-block theorem constructs one for a specified class. |
+| Lean and open | [Exact rows](Merge/Rows.lean), [majority](Merge/Majority.lean), [current](Merge/Current.lean) | Majority supplies exact rows, with a converse under sampling. The [one-copy reduction](Merge/FromTwo.lean) and affinity estimates do not construct the required common frame, repeated evidence or `LateInput` at all lengths. |
+| Lean and open | [Amplification and sparse games](Werner/Targets.lean) | The amplification bridge and the corresponding upper cost or sparse bound remain premises. A positive linear fee fails sublinearity. A bad signed test does not supply a game advantage against joint deterministic strategies. |
+| Lean and open | [Swap route](Werner/SwapAudit.lean) | For nonnegative decreasing weights and the stated rates, `Trials` reduces to a scalar price bound, with an extra condition at zero total. Singleton data witness the converse. `ApproxGame` and `ApproxSequence` similarly reduce to scalar floors for $d>0$. A physical `SwapCover` and the required bounds remain. The 59-million-pair and million-site menu checks are [arithmetic](scripts/verify_werner_swap.py). |
+| Lean and open | [Abstract dichotomy](Dichotomy/Conclusion.lean) | Separation, composition, branching, diagonal and spectral hypotheses on the law and game are inputs. The product and average controls have restricted hypotheses. No branch of this dichotomy proves the unrestricted target here. |
+| Lean and open | [Parameter conversion](Merge/Parameters.lean) | The scalar conversion $3/23\mapsto1/181$ and interval bounds do not prove realignment or a transfer between dimensions. |
+
+## 7. Verification record
+
+**Rebuild.** Lean 4.20.0, mathlib `c211948581bde9846a99e32d97a03f0d5307c31e`. The cache endpoint returned HTTP 403, so the pinned dependencies were built from source. Each input tree had its own project build. All three original `make full` runs completed. The [replay driver](checks/Replay.lean) from the audit branch was also run on the other two builds. The original main's Tectonic download failed, so its note was compiled twice with pdfLaTeX and shell escape disabled. Both branch paper builds succeeded.
+
+| Source | Imported project modules | Theorems | Safe declarations replayed | Unsafe or partial entries excluded | Unsafe axioms among excluded | TeX references |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| main | 92 | 1,514 | 2,357 | 616 | 74 | 15 |
+| audit | 131 | 2,163 | 3,208 | 1,165 | 121 | 35 |
+| Haar | 111 | 1,838 | 2,779 | 912 | 83 | 44 |
+| Reconciled | 157 | 2,657 | 3,890 | 1,324 | 132 | 89 |
+
+[Audit.lean](Audit.lean) checks that the library files are reachable from `Goal`, tests the types of key theorems and follows the axioms of project theorems and safe definitions. Across all four trees the only transitive axioms were `propext`, `Classical.choice` and `Quot.sound`. No project axiom or admitted proof entered the results. The reference counts measure name resolution in the formal proof guide. Interpreting those statements and checking the analysis in the other notes require human review.
+
+**Replay.** The second pass ran Lean's kernel over the project's safe declarations, starting with only external imports (39 in the reconciled tree). It checked that the declarations were restored, including comparisons of constructors and recursors. Unsafe and partial entries, including compiler-generated unsafe axioms, are outside that pass. This uses the same Lean kernel as the build.
+
+**Reconciled checks.** `make full` passed, including both partitions of each of the following three calculations. The decimals are for orientation. The checkers use integer enclosures and rational recurrences for acceptance.
+
+| Calculation | Endpoints of the error recurrence |
+| --- | --- |
+| Original correction | $e_{721}\approx0.4422631265$ |
+| Revised fees | $e_{725}\approx0.4489886253$ |
+| Corrected Haar | $e_{1024}\approx0.4145283914$ and $e_{1026}\approx0.4509442961$ |
+
+The 19 Haar stages accepted 219,188 boxes at $Q=10^{23}$ and 327,474 at $Q=10^{28}$. The minimum integer slacks in the last stage were 33,574,394,363 and 5,557,697,838,888,190 in the respective units of $1/Q$. The [schedule check](scripts/check_schedules.py) compares the compiled Lean rows with the executable constants and printed tables. The [sphere check](scripts/check_sphere.py) examines all 2,024 and 17,296 triples for the two orbits, then all 496 distance budgets for the new proof.
+
+`make test` also passed with Python site packages disabled. Regeneration reproduced [Tail.lean](Werner/Tail.lean) byte for byte. The expanded one-copy control compared 1,015 joint probabilities with the Born formula, with maximum absolute error $2.5\times10^{-16}$. The other numerical controls passed as well. These are diagnostics. The five notes built twice with `make paper`, without unresolved references. See [the command list](CONTRIBUTING.md#checks) to repeat the checks.
