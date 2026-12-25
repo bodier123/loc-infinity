@@ -62,10 +62,11 @@ no converse for an undistillable state. We use neither external result
 in the locality proofs.
 
 \paragraph{Lean.}
-For $1\le n\le30$ the full state is Bell local
-(\lean{Lending.through_thirty}). Sections 13--15 give the finite
-construction. Sections 10 and 18 give all-length results with
-restrictions on Alice only.
+The full state is Bell local through 119 copies
+(\lean{Werner.Pairs.through_119}, \texttt{pairs.tex}).
+Sections 13--15 give an independent finite model through 30
+(\lean{Lending.through_thirty}). Sections 10 and 18 give all-length
+results with restrictions on Alice only.
 
 \paragraph{Paper.}
 An independent Haar comparison with integer certificates gives
@@ -873,8 +874,10 @@ phase law, ignoring copies gives permanent first failures $15\le j\le27$
 for the pair test and $16\le k\le76$ for pooling, with $j\le k$
 (\lean{Lending.failure_windows}). For actual Bell locality, any cofinal
 set of lengths suffices (\lean{Lending.cofinal_iff}). If a violation
-exists, there is a first length at least 31 by Lean and at least 1,027
-by the independent paper argument.
+exists, there is a first length at least 120 by Lean
+(\lean{Lending.violation_iff}) and at least 1,027 by the independent
+paper argument. At every length from 76 through 119 the pooling test
+fails while the state is Bell local (\lean{Lending.pooled_failure_with_locality}).
 
 \newpage
 \section{A limitation of three scheduled estimates}

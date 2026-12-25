@@ -19,6 +19,7 @@ replay: build
 
 test:
 	$(PYTHON) scripts/check_alignment.py
+	$(PYTHON) scripts/check_pairs.py
 	$(PYTHON) scripts/check_angular.py
 	$(PYTHON) scripts/check_wheel.py
 	$(PYTHON) scripts/check_pooling.py

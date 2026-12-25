@@ -1,6 +1,6 @@
 # Referee report on the Werner-state argument
 
-**Verdict — open.** The evidence proves that $W=(23I-3F)/1448$ is entangled and that every finite Bell experiment on $W^{\otimes n}$ is local through **50 copies in Lean** and **1,026 copies on paper**. The strongest submitted bounds were 29 and 1,024 respectively. The extensions are part of this reconciliation. There is no all-copy proof or Bell-inequality violation here.
+**Verdict — open.** The evidence proves that $W=(23I-3F)/1448$ is entangled and that every finite Bell experiment on $W^{\otimes n}$ is local through **119 copies in Lean** and **1,026 copies on paper**. The strongest submitted bounds were 29 and 1,024 respectively. The extensions are part of this reconciliation. There is no all-copy proof or Bell-inequality violation here.
 
 **Defect requiring review.** The submitted fine Haar checker rounded an upper bound in the wrong direction. It returned success. The integer counterexample and the repair are below. The old all-copy pooling hypothesis is also false. The original repository correctly treated it as a hypothesis.
 
@@ -178,6 +178,18 @@ The converse uses a separable decomposition. Thus this linear pooling route char
 The 19 Haar stages accepted 219,188 boxes at $Q=10^{23}$ and 327,474 at $Q=10^{28}$. The minimum integer slacks in the last stage were 33,574,394,363 and 5,557,697,838,888,190 in the respective units of $1/Q$. The [schedule check](scripts/check_schedules.py) compares the compiled Lean rows with the executable constants and printed tables. The [sphere check](scripts/check_sphere.py) examines all 2,024 and 17,296 triples for the two orbits, then all 496 distance budgets for the new proof.
 
 `make test` also passed with Python site packages disabled. Regeneration reproduced [Tail.lean](Werner/Tail.lean) byte for byte. The expanded one-copy control compared 1,015 joint probabilities with the Born formula, with maximum absolute error $2.5\times10^{-16}$. The other numerical controls passed as well. These are diagnostics. The five notes built twice with `make paper`, without unresolved references. See [the command list](CONTRIBUTING.md#checks) to repeat the checks.
+
+## Paired comparison
+
+**Lean.** [The new proof](paper/pairs.tex) uses the critical one-site model from [Alignment](#alignment) and a separable two-site operator. [Compression](Merge/Ancilla.lean) works with arbitrary local spectator vectors, including zero vectors. Each vector may be entangled across every unused site in its lab. [The twirl](Merge/Pairs/Twirl.lean) uses the same Haar unitary in both labs. The joint operator is still a mixture of products across the labs. This is what allows the [induction over subsets](Merge/Pairs/Propagation.lean) without assuming that Bell locality is closed under tensor products.
+
+For every Bell score and every valid deterministic ceiling, [the gap theorem](Merge/Pairs/Locality.lean) compares the shortfalls for the **same joint measurements** on the actual state and the separable reference $R=(8I-F)/504$. The factor is $g_n/(55\cdot1448^n)>3/400$ for $n\le119$. The proof allows zero reference gap. Combining this with the high-order estimate in [Masked](Merge/Masked.lean) gives signed perturbations around the actual experiment under the same $1\le m$ and $n\le50m$ hypotheses. The estimate concerns a Bell score, so it does not increase the fresh-block size.
+
+[The theorem statements](Audit.lean) check both QuantumLib locality and the original entrywise Born rule with arbitrary positive semidefinite effects summing to the identity. A single normalized distribution over pairs of complete response tables precedes all settings and outcomes. [Goal](Goal.lean) combines locality with failure of the full pooled sum at every length from 76 to 119.
+
+**Lean, limits of the methods.** [The scalar proof](Werner/SubsetLimit.lean) keeps the first three signed orders together, giving at least $1/500$ of the reference gap in the rescaled sum at 104. At 105 the values $1,229/200,-1,24/25,0,\ldots$ by subset size pass both block tests and give $-11959/23847320$. The new two-site comparison would require $63b_0+81b_2\ge0$, whereas this array gives $-18$. The obstruction therefore applies only to the scalar tests. The [integer recurrence](Merge/Pairs/Arithmetic.lean) first turns negative at 120. [Independent exact checks](scripts/check_pairs.py) expand the powers modulo $x^2+63$ and check the matrix coefficients and the scalar array.
+
+**Open.** A negative lower bound at 120 cannot show a Bell violation. The separate paper proof covers 120 through 1,026. Extending unconditional locality to unbounded lengths would settle the question.
 
 ## Alignment
 

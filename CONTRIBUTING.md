@@ -1,6 +1,6 @@
 # Working on the all-copy question
 
-Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target is `localPowers wernerState`. Its Lean reduction `from_fifty_one_iff` starts at 51. The [paper proof](paper/haar.tex) covers the next 976 lengths. Any cofinal set of lengths suffices by `cofinal_iff`.
+Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target is `localPowers wernerState`. Its Lean reduction `from_120_iff` starts at 120. The [paper proof](paper/haar.tex) covers the next 907 lengths. Any cofinal set of lengths suffices by `cofinal_iff`.
 
 ## Questions worth pursuing
 
@@ -15,7 +15,7 @@ Use one branch per claim. Give the exact statement, its hypotheses and the step 
 
 * Label results **Lean**, **paper** or **open**. State whether the claim concerns the state, a particular law, or a conditional estimate. Report numerical tests separately.
 * Put proofs beside their dependencies. Import them through the library roots so that `Goal` reaches them. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms off main.
-* For a change in scope add an explicit type check in [Audit.lean](Audit.lean). In [the formal proof guide](paper/main.tex), use e.g. `\lean{Lending.through_thirty}` for names relative to `Werner.Merge`. Reference resolution only checks names.
+* For a change in scope add an explicit type check in [Audit.lean](Audit.lean). In [the formal proof guide](paper/main.tex) and [the paired comparison](paper/pairs.tex), use e.g. `\lean{Lending.through_thirty}` for names relative to `Werner.Merge`. Reference resolution only checks names.
 * For a computational bound give exact inputs, directed-rounding arguments and a reproducible checker. Test limiting cases. Keep the pinned original checker and its hash intact when extending a schedule. Commit TeX sources only, leaving generated files under `build/`.
 
 ## Checks
@@ -30,6 +30,6 @@ Use Lean 4.33.0 and the revisions in [lake-manifest.json](lake-manifest.json). R
 | `make replay` | Kernel replay over direct external imports, with excluded unsafe and partial declarations counted |
 | `make meshes` | Both partitions of the 721, 725 and 1,026 calculations |
 | `make full` | `check`, `meshes` and remaining legacy and numerical checks including NumPy and SciPy controls |
-| `make paper` | All six notes using pdfLaTeX or Tectonic, with reference checks |
+| `make paper` | All notes using pdfLaTeX or Tectonic, with reference checks |
 
 CI runs `make check`, `make replay` and `make meshes`. Run `make full` and `make paper` locally for the complete review. Passing the two meshes checks the same analytic reduction twice. The human proof obligations are described in [AUDIT.md](AUDIT.md).

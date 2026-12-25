@@ -5,8 +5,9 @@ public import Merge
 @[expose] public section
 /-!
 **Lean.** The candidate W is entangled. Arbitrary finite joint POVMs are
-Bell local through 50 copies by the alignment argument. The independent
-sphere construction gives a stronger response through 30. On the original
+Bell local through 119 copies by the paired comparison. Alignment also
+controls simultaneous changes to the high orders at every length. The
+independent sphere construction gives a stronger response through 30. On the original
 phase prior the separate-pair condition fails by 27 and the full pooled
 condition by 76. Both failures concern proof methods.
 
@@ -183,34 +184,40 @@ theorem cofinal_iff : localPowers wernerState ↔
 theorem through_thirty (hn : n ≤ 30) : AllMeasurementsLocal n :=
   Sphere.of_pairs hn
 
-theorem pair_failure_with_locality (lo : 27 ≤ n) (hi : n ≤ 30) :
+theorem pair_failure_with_locality (lo : 27 ≤ n) (hi : n ≤ 119) :
     ¬ PairSafe n ∧ AllMeasurementsLocal n :=
-  ⟨Probe.pair_failure lo,through_thirty hi⟩
+  ⟨Probe.pair_failure lo, Pairs.through_119 hi⟩
+
+/-- Failure of the *full* pooled condition coexists with unconditional
+locality for arbitrary joint POVMs on every length in this interval. -/
+theorem pooled_failure_with_locality (lo : 76 ≤ n) (hi : n ≤ 119) :
+    ¬ Pooled n ∧ AllMeasurementsLocal n :=
+  ⟨pooled_failure lo, Pairs.through_119 hi⟩
 
 /-- Only a reduction. It imposes neither PairSafe nor Pooled. -/
-theorem from_fifty_one_iff : localPowers wernerState ↔
-    ∀ n, 51 ≤ n → AllMeasurementsLocal n := by
+theorem from_120_iff : localPowers wernerState ↔
+    ∀ n, 120 ≤ n → AllMeasurementsLocal n := by
   rw [powers_iff]
   constructor
   · exact fun h n hn => h n (by omega)
   · intro h n _
-    by_cases e : n ≤ 50
-    · exact Alignment.through_fifty e
+    by_cases e : n ≤ 119
+    · exact Pairs.through_119 e
     · exact h n (by omega)
 
 /-- If a violation exists, it has a permanent first length. The
 unconditional Lean lower bound here is independent of the 1,026-copy estimate. -/
 theorem violation_iff : ¬ localPowers wernerState ↔
-    ∃ k, 51 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := by
+    ∃ k, 120 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := by
   constructor
   · intro h
-    rw [from_fifty_one_iff] at h
+    rw [from_120_iff] at h
     push Not at h
     obtain ⟨n,_,bad⟩ := h
-    obtain ⟨k,p,_,r⟩ := threshold_exists (l:=50) (u:=n) (P:=AllMeasurementsLocal)
-      local_down (Alignment.through_fifty le_rfl) bad
+    obtain ⟨k,p,_,r⟩ := threshold_exists (l:=119) (u:=n) (P:=AllMeasurementsLocal)
+      local_down (Pairs.through_119 le_rfl) bad
     exact ⟨k,p,r⟩
   · rintro ⟨k,p,r⟩ h
-    exact lt_irrefl k ((r k).mp (from_fifty_one_iff.mp h k p))
+    exact lt_irrefl k ((r k).mp (from_120_iff.mp h k p))
 
 end Werner.Merge.Lending

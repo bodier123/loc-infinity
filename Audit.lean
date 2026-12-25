@@ -19,7 +19,8 @@ run_cmd do
 -- Check all theorems, including generated ones, and safe definitions.
 run_cmd do
   let env ← getEnv
-  let mut roots : Array Name := #[]
+  -- Generated declarations may be shared by multiple modules.
+  let mut roots : NameSet := ∅
   let mut thms : Nat := 0
   let libs := [`Werner, `Dichotomy, `Merge, `Goal]
   for mod in env.header.moduleNames, data in env.header.moduleData do
@@ -29,10 +30,10 @@ run_cmd do
         match info with
         | .axiomInfo a => unless a.isUnsafe do throwError "Project axiom {name}"
         | .thmInfo _ =>
-          thms := thms + 1
-          roots := roots.push name
+          unless roots.contains name do thms := thms + 1
+          roots := roots.insert name
         | .defnInfo _ | .opaqueInfo _ =>
-          unless info.isUnsafe do roots := roots.push name
+          unless info.isUnsafe do roots := roots.insert name
         | _ => pure ()
   let mut used : NameSet := ∅
   for n in roots do
@@ -45,14 +46,15 @@ run_cmd do
 -- In the paper use full Werner names or names relative to Werner.Merge.
 run_cmd do
   let env ← getEnv
-  let paper ← IO.FS.readFile "paper/main.tex"
-  let refs := (paper.splitOn "\\lean{").drop 1
-  if refs.isEmpty then throwError "No Lean references in paper/main.tex"
-  for ref in refs do
-    let raw := ref.takeWhile (· != '}')
-    let name := (if raw.startsWith "Werner." then raw else "Werner.Merge." ++ raw).toName
-    unless env.contains name do throwError "Unknown declaration in paper/main.tex: {name}"
-  logInfo m!"Checked {refs.length} references in the paper"
+  for path in ["paper/main.tex", "paper/pairs.tex"] do
+    let paper ← IO.FS.readFile path
+    let refs := (paper.splitOn "\\lean{").drop 1
+    if refs.isEmpty then throwError "No Lean references in {path}"
+    for ref in refs do
+      let raw := ref.takeWhile (· != '}')
+      let name := (if raw.startsWith "Werner." then raw else "Werner.Merge." ++ raw).toName
+      unless env.contains name do throwError "Unknown declaration in {path}: {name}"
+    logInfo m!"Checked {refs.length} references in {path}"
 
 -- Check types as well as names. Extra hypotheses would break these examples.
 open Werner Werner.Merge
@@ -134,15 +136,18 @@ example (n : ℕ) (hn : 0 < n) (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1) :
 
 -- Keep the statements about the state separate from statements about a prior.
 example (n : ℕ) (hn : n ≤ 30) : AllMeasurementsLocal n := through_thirty hn
-example : ¬ PairSafe 27 ∧ AllMeasurementsLocal 27 :=
-  pair_failure_with_locality le_rfl (by decide)
-example : localPowers wernerState ↔ ∀ n, 51 ≤ n → AllMeasurementsLocal n :=
-  from_fifty_one_iff
+example (n : ℕ) (lo : 27 ≤ n) (hi : n ≤ 119) : ¬ PairSafe n ∧ AllMeasurementsLocal n :=
+  pair_failure_with_locality lo hi
+example (n : ℕ) (lo : 76 ≤ n) (hi : n ≤ 119) : ¬ Pooled n ∧ AllMeasurementsLocal n :=
+  pooled_failure_with_locality lo hi
+example (n : ℕ) (hn : n ≤ 119) : AllMeasurementsLocal n := Pairs.through_119 hn
+example : localPowers wernerState ↔ ∀ n, 120 ≤ n → AllMeasurementsLocal n :=
+  from_120_iff
 example : localPowers wernerState ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
   cofinal_iff
 
 example : ¬ localPowers wernerState ↔
-    ∃ k, 51 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := violation_iff
+    ∃ k, 120 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := violation_iff
 
 section
 local instance : TopologicalSpace Sphere.Seed := ⊥
@@ -219,6 +224,51 @@ example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)) :
     QIT.Bell.IsLocal (measured (onWords wernerState n) M D) :=
   Alignment.local_fifty hn M D
+
+-- No alignment, sector, analytic or pooling hypothesis is allowed here.
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
+    {n : ℕ} (hn : n ≤ 119)
+    (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)) :
+    QIT.Bell.IsLocal (measured (onWords wernerState n) M D) :=
+  Pairs.local_119 hn M D
+
+open Classical Finset in
+open scoped ComplexOrder in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (hn : n ≤ 119)
+    (M : X → A → Op n) (D : Y → B → Op n)
+    (hm : ∀ x a, (M x a).PosSemidef) (hd : ∀ y b, (D y b).PosSemidef)
+    (sm : ∀ x, ∑ a, M x a = 1) (sd : ∀ y, ∑ b, D y b = 1) :
+    ∃ p : ((X → A) × (Y → B)) → ℝ, (∀ t, 0 ≤ p t) ∧ (∑ t, p t = 1) ∧
+      ∀ x a y b, born (M x a) (D y b) =
+        ∑ t, p t * if a = t.1 x then (if b = t.2 y then 1 else 0) else 0 :=
+  Pairs.raw_119 hn M D hm hd sm sd
+
+example : (∀ i : Fin 120, 0 < Pairs.g i.val) ∧ Pairs.g 120 < 0 := Pairs.signs
+example {n : ℕ} (hn : n ≤ 119) : (3/400:ℝ) < (Pairs.g n:ℝ) / (55 * 1448^n) :=
+  Pairs.margin hn
+
+open Werner.Alignment Finset in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (hn : n ≤ 119) (m : ℕ) (hm : 1 ≤ m) (hk : n ≤ 50*m)
+    (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
+    InLocalHull (experiment M D + ((Pairs.g n:ℝ) / (55 * 1448^n)) •
+      ∑ S ∈ univ.powerset with m ≤ S.card,
+        ξ S • readout M D (patch S (candidate - family 0) (family 0))) :=
+  Pairs.perturb M D hn m hm hk ξ hξ
+
+open Werner.Alignment Finset in
+example {ι : Type} [DecidableEq ι] {b : Finset ι → ℝ}
+    (s : Finset ι) (hs : s.card = 104) (h : Tests b) :
+    b ∅ / 500 ≤ ∑ t ∈ s.powerset, (-1/161:ℝ)^t.card * b t :=
+  Fixed.fixed_gap s hs h
+
+open Werner.Alignment Finset in
+example : ∃ b : Finset (Fin 105) → ℝ, Tests b ∧ b ∅ = 1 ∧
+    (∑ t ∈ (univ : Finset (Fin 105)).powerset, (-1/161:ℝ)^t.card * b t) < 0 :=
+  Obstruction.obstruction_105
 
 open Werner.Alignment in
 example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
