@@ -22,6 +22,7 @@ public import Merge.Haar
 public import Merge.Neighbours
 public import Merge.Twirl
 public import Merge.HaarComparison
+public import Merge.Pairs.Locality
 public import Merge.Ancilla
 public import Merge.RayAverage
 public import Merge.Shift

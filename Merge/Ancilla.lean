@@ -107,14 +107,13 @@ theorem liftBlock_eq_attach (S : Finset (Fin n)) (R : PairOp (S → Letter)) :
     (fun k hk => ⟨⟨k,(mem_sdiff.mp hk).2⟩,mem_univ _,rfl⟩)
     (fun _ _ => rfl)
 
-theorem absorb (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+/-- Isometric compression for arbitrary, possibly entangled, local spectator vectors.
+Both local vectors can be unnormalized. -/
+theorem attach_slack (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
     (f : Behavior X Y A B) (u : ℝ) (S : Finset (Fin n)) (R : PairOp (S → Letter))
     (h : ∀ (M' : X → POVM A (S → Letter)) (D' : Y → POVM B (S → Letter)),
-      0 ≤ slack M' D' f u R) : 0 ≤ slack M D f u (liftBlock S R) := by
-  rw [liftBlock_eq_attach]
-  let L := (slack M D f u).comp (attach S R)
-  apply surround_nonneg L
-  intro x y
+      0 ≤ slack M' D' f u R) (x y : Rest S → ℂ) :
+    0 ≤ ((slack M D f u).comp (attach S R)) (ray x ⊗ₖ ray y) := by
   by_cases hx : x = 0
   · simp [hx,ray]
   by_cases hy : y = 0
@@ -135,6 +134,15 @@ theorem absorb (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
   rw [readout_compress M D V W hv hw,Matrix.trace_mul_comm,← Matrix.mul_assoc,
     product_isometry V W hv hw,Matrix.one_mul]
   exact h _ _
+
+theorem absorb (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (f : Behavior X Y A B) (u : ℝ) (S : Finset (Fin n)) (R : PairOp (S → Letter))
+    (h : ∀ (M' : X → POVM A (S → Letter)) (D' : Y → POVM B (S → Letter)),
+      0 ≤ slack M' D' f u R) : 0 ≤ slack M D f u (liftBlock S R) := by
+  rw [liftBlock_eq_attach]
+  let L := (slack M D f u).comp (attach S R)
+  apply surround_nonneg L
+  exact attach_slack M D f u S R h
 
 /-- In pair coordinates the transposition operator is the two-copy swap. -/
 def exchange (ι : Type) [DecidableEq ι] : PairOp ι :=
