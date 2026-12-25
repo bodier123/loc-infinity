@@ -1,5 +1,8 @@
-import Merge.Sphere.Moments
+module
 
+public import Merge.Sphere.Moments
+
+@[expose] public section
 /-! Uniform independent sampling of a layout and a Bloch index exactly
 reproduces a single copy of the target matrix. -/
 

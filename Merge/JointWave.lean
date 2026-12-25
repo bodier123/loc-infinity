@@ -1,6 +1,9 @@
-import Merge.JointCost
-import Merge.PhasePool
+module
 
+public import Merge.JointCost
+public import Merge.PhasePool
+
+@[expose] public section
 /-! Simultaneous comparison on the actual phase table.
 The same nonnegative x and y occur in both terms on the left. -/
 noncomputable section

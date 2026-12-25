@@ -1,6 +1,9 @@
-import Merge.Sphere.Compare
-import Mathlib.Analysis.Complex.Basic
+module
 
+public import Merge.Sphere.Compare
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 /-! A qubit with Bloch coordinates p. Each amplitude is repeated on
 three basis vectors, so its squared modulus includes a factor of 1/3. -/
 

@@ -1,6 +1,9 @@
-import Merge.CutSum
-import Mathlib.Data.Fintype.BigOperators
+module
 
+public import Merge.CutSum
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 /-! Signed rows may be mixed as long as each one has total mass one.
 The ordered pooling sum is concave in these rows. The proof uses the
 same finite cut inequality as the normalized fifteen-copy estimate. -/

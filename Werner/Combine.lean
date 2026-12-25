@@ -1,5 +1,8 @@
-import Werner.Partitions
+module
 
+public import Werner.Partitions
+
+@[expose] public section
 /-!
 Two forms of sign control. A one-sided estimate can have different
 costs on the two factors. An opposite-sign estimate already concerns

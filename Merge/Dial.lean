@@ -1,5 +1,8 @@
-import Merge.ProbeTotals
+module
 
+public import Merge.ProbeTotals
+
+@[expose] public section
 /-! A complete dial of twelve phases. Each flat word supplies an
 unknown rotation of this dial. Summing all labels removes the rotation. -/
 noncomputable section

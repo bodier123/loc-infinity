@@ -1,6 +1,9 @@
-import Merge.Rows
-import Dichotomy.Matrix
+module
 
+public import Merge.Rows
+public import Dichotomy.Matrix
+
+@[expose] public section
 /-! The support test in Rows can be reduced to genuine effects with an
 interior binary gap. The normalizing constant is chosen after fixing the
 one-block list and before choosing the number of repetitions. -/
@@ -15,7 +18,8 @@ theorem one_obs : observable F 1 = 1 := by
   let D : WordPOVM n Unit := POVM.ofMatrices (fun _ => 1) (fun _ => .one) (by simp)
   ext z
   have e := response_sum _ D F.unit z
-  simpa only [Fintype.sum_unique] using e
+  change response (projector F.v) 1 z = 1
+  simpa only [Fintype.sum_unique,D,POVM.effects_ofMatrices] using e
 
 theorem adj_response (v : Rays Ω n) (D : Op n) : responseMap (projector v) Dᴴ = responseMap (projector v) D := by
   ext z
@@ -108,7 +112,7 @@ theorem interior_separator (M : WordPOVM n A) (bad : ¬ Exact F M) :
     ∃ h : ListFn Ω A, IsEffectList F h ∧ 0 < ceiling F.μ h ∧
       value F.μ (signed F M) h < 1 ∧ ceiling F.μ h < value F.μ (signed F M) h := by
   rw [exact_iff] at bad
-  push_neg at bad
+  push Not at bad
   obtain ⟨f,hf,gap⟩ := bad
   obtain ⟨H,herm,rep⟩ := hermitian_list F hf
   let p := value F.μ (signed F M) f
@@ -126,7 +130,7 @@ theorem interior_separator (M : WordPOVM n A) (bad : ¬ Exact F M) :
     linarith [abs_nonneg p, abs_nonneg q]
   let c := 1/(2*K)
   have hc : 0 < c := by unfold c; positivity
-  have cK : c*K = 1/2 := by unfold c; field_simp; ring
+  have cK : c*K = 1/2 := by unfold c; field_simp
   clear_value c
   refine ⟨(1/2:ℝ) • (1 : ListFn Ω A) + c • f, ?_, ?_⟩
   · refine ⟨fun i => (1/2:ℝ) • (1 : Op n) + c • H i, ?_, ?_⟩

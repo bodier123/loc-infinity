@@ -1,5 +1,8 @@
-import Werner.Bell
+module
 
+public import Werner.Bell
+
+@[expose] public section
 /-!
 Fresh adaptive blocks. This is a score-level composition theorem.
 Every split must disintegrate the *same* root prior. A branch's signed

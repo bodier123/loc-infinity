@@ -1,4 +1,8 @@
-import Dichotomy.Interval
+module
+
+public import Dichotomy.Interval
+
+@[expose] public section
 /-! A direct central limit calculation at zero by replacement with reflected increments. -/
 noncomputable section
 open Filter Topology Real

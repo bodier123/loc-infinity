@@ -1,29 +1,33 @@
-import Werner.Adaptive
-import Werner.Amplification
-import Werner.Quantum
-import Werner.Reserve
-import Werner.Diagonal
-import Werner.GameCost
-import Werner.ConstantCap
-import Werner.Partitions
-import Werner.Tail
-import Werner.Integration
-import Werner.OneSite
-import Werner.Obstruction
-import Werner.Targets
-import Werner.Assembly
-import Werner.ScheduleLimit
-import Werner.SwapMenu
-import Werner.SwapStop
-import Werner.SwapBounds
-import Werner.SwapUniform
-import Werner.SwapRay
-import Werner.SwapObstruction
-import Werner.SwapLimit
-import Werner.SwapHoeffding
-import Werner.SwapCutoff
-import Werner.ChainAudit
-import Werner.Combine
-import Werner.SwapAudit
-import Werner.Alignment
-import Werner.AlignmentQuantum
+module
+
+public import Werner.Adaptive
+public import Werner.Amplification
+public import Werner.Quantum
+public import Werner.Reserve
+public import Werner.Diagonal
+public import Werner.GameCost
+public import Werner.ConstantCap
+public import Werner.Partitions
+public import Werner.Tail
+public import Werner.Integration
+public import Werner.OneSite
+public import Werner.Obstruction
+public import Werner.Targets
+public import Werner.Assembly
+public import Werner.ScheduleLimit
+public import Werner.SwapMenu
+public import Werner.SwapStop
+public import Werner.SwapBounds
+public import Werner.SwapUniform
+public import Werner.SwapRay
+public import Werner.SwapObstruction
+public import Werner.SwapLimit
+public import Werner.SwapHoeffding
+public import Werner.SwapCutoff
+public import Werner.ChainAudit
+public import Werner.Combine
+public import Werner.SwapAudit
+public import Werner.Alignment
+public import Werner.AlignmentQuantum
+
+@[expose] public section

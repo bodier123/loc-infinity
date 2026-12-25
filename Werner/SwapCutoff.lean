@@ -1,5 +1,8 @@
-import Werner.SwapLimit
+module
 
+public import Werner.SwapLimit
+
+@[expose] public section
 /-! Long terms may have unbounded support. Keep the short terms together
 and pay the total mass of the rest. The numerical implications below
 only require trial certificates for the retained terms. -/

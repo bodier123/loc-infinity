@@ -1,6 +1,9 @@
-import Merge.Converse
-import Merge.State
+module
 
+public import Merge.Converse
+public import Merge.State
+
+@[expose] public section
 /-! The decision can be fixed once for all measurements. Bring both
 scores equally close to 1/2 and mix every effect with a scalar coin.
 Every positive reciprocal pair of odds with win factor greater than

@@ -1,5 +1,8 @@
-import Werner.SwapBounds
+module
 
+public import Werner.SwapBounds
+
+@[expose] public section
 /-! Explicit support price at every scale. The row's question probability
 has been absorbed in `mass`. For overlap, the weights in Trials are the
 sorted site oscillation bounds, rather than the original term weights. -/
@@ -26,8 +29,7 @@ theorem scale_margin {d : ℝ} (hd : 1000000 ≤ d) :
   have hp : 0 < d := by linarith
   have hl : 1000000^2 ≤ d^2 := by nlinarith
   field_simp
-  rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-  nlinarith only [mul_le_mul_of_nonneg_right hl (show 0 ≤ d^3 by positivity),show 0 < d^3 by positivity]
+  nlinarith only [hl]
 
 variable {Ω X Y A B : Type} [TopologicalSpace Ω] [Fintype X] [Fintype Y]
   [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]

@@ -1,9 +1,12 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
 
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 /-!
 For a signed one-site weight w, let p = w |x| be a probability. Take the
 coefficient of t in the product of x + t y over all sites. On a word with
@@ -38,7 +41,7 @@ private theorem split_word (w x y : S → ℝ) (z : Fin n → S) :
       field_simp [h i]
     simp only [e, atom, if_neg (h _), zero_mul, sum_const_zero, add_zero,
       tilt, prod_mul_distrib, abs_mul, abs_prod, mul_assoc]
-  · push_neg at h
+  · push Not at h
     obtain ⟨i, hi⟩ := h
     have hp : tilt w x (z i) = 0 := by simp [tilt, hi]
     rw [prod_eq_zero (f := fun k => tilt w x (z k)) (mem_univ i) hp, zero_mul, zero_add, variation,

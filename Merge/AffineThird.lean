@@ -1,6 +1,9 @@
-import Merge.ThirdOutcome
-import Merge.Completion
+module
 
+public import Merge.ThirdOutcome
+public import Merge.Completion
+
+@[expose] public section
 /-! All affine choices of the third score in the three-outcome probe.
 The expectation is constant on the entire segment. Pointwise validity
 is stricter, with a sharp criterion proved below. -/

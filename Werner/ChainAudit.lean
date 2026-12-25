@@ -1,5 +1,8 @@
-import Werner.Transfer
+module
 
+public import Werner.Transfer
+
+@[expose] public section
 /-! At the scheduled lengths, the abstract comparison chain on
 nonnegative masses has exactly the strength of its final scalar bound.
 The converse below uses freely chosen intermediate masses. It gives

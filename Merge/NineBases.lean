@@ -1,4 +1,8 @@
-import Merge.Rows
+module
+
+public import Merge.Rows
+
+@[expose] public section
 /-! Why the uniform 72-ray proposal cannot itself solve the common-row
 condition. We assume the equal weights and the defining unbiased
 overlaps with one of the nine bases. No classification is used. -/

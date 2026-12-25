@@ -1,4 +1,8 @@
-import Dichotomy.Critical
+module
+
+public import Dichotomy.Critical
+
+@[expose] public section
 /-! Haar averaging witnesses. The two Haar moment estimates appear as
 explicit inputs, so no integration theorem is hidden in the axiom report. -/
 noncomputable section

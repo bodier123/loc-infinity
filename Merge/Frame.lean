@@ -1,4 +1,8 @@
-import Merge.Moments
+module
+
+public import Merge.Moments
+
+@[expose] public section
 /-! Explicit frames with finite, setting-independent priors. -/
 noncomputable section
 open Finset

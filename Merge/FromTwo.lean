@@ -1,7 +1,10 @@
-import Merge.Current
-import Merge.OneCopy
-import Merge.Samples
+module
 
+public import Merge.Current
+public import Merge.OneCopy
+public import Merge.Samples
+
+@[expose] public section
 /-! The one-copy construction closes the first block of the merged
 program. The finite-frame obstruction below needs no supplied frame. -/
 noncomputable section

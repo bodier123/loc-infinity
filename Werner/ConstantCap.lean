@@ -1,5 +1,8 @@
-import Werner.Amplification
+module
 
+public import Werner.Amplification
+
+@[expose] public section
 /-! No *uniformity in the fixed cap* is needed. A separate asymptotic
 estimate for each fixed block works by choosing that block before repeating. -/
 noncomputable section

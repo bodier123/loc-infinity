@@ -1,5 +1,8 @@
-import Merge.Union
+module
 
+public import Merge.Union
+
+@[expose] public section
 /-! Converse. If there are ordinary samples realizing product moments,
 one exact dual row yields a positive signed-test certificate with weight
 one. This needs no inverse theorem for measures. Optimize one binary list

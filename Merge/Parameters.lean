@@ -1,4 +1,8 @@
-import Merge.State
+module
+
+public import Merge.State
+
+@[expose] public section
 /-! Scalar reconciliation with NPT Werner states and collective Bell
 tests, pp. 1 and 10. This does not prove the analytic realignment or
 dimension-transfer theorems. -/

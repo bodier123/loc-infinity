@@ -1,7 +1,10 @@
-import Merge.HaarSchedule
-import Merge.ReplayAudit
-import Merge.Current
+module
 
+public import Merge.HaarSchedule
+public import Merge.ReplayAudit
+public import Merge.Current
+
+@[expose] public section
 /-! The schedule is a theorem. The estimate for the physical Haar frame is
 an input here. Its proof, including the integer certificates, is in paper/haar.tex. -/
 

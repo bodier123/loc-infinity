@@ -1,5 +1,8 @@
-import Merge.OneCopy
+module
 
+public import Merge.OneCopy
+
+@[expose] public section
 /-! A local estimate on a phase circle.  Products of two affine tests
 have no alternating component on the regular hexagon. -/
 noncomputable section
@@ -82,7 +85,7 @@ theorem cover {ι : Type} [Fintype ι] [DecidableEq ι] (x g : ι → ℝ) (a : 
   by_cases e : ∀ i, a ≤ x i
   · rw [mul_sum]
     exact sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (e i) (abs_nonneg _)
-  push_neg at e
+  push Not at e
   obtain ⟨i,hi⟩ := e
   let s := (univ : Finset ι).erase i
   have hg : |g i| ≤ ∑ j ∈ s, |g j| := by

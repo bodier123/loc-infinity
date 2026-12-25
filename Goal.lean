@@ -1,5 +1,8 @@
-import Merge
+module
 
+public import Merge
+
+@[expose] public section
 /-!
 **Lean.** The candidate W is entangled. Arbitrary finite joint POVMs are
 Bell local through 30 copies by the sphere construction. On the original
@@ -201,7 +204,7 @@ theorem violation_iff : ¬ localPowers candidate ↔
   constructor
   · intro h
     rw [from_thirty_one_iff] at h
-    push_neg at h
+    push Not at h
     obtain ⟨n,_,bad⟩ := h
     obtain ⟨k,p,_,r⟩ := threshold_exists (l:=30) (u:=n) (P:=AllMeasurementsLocal)
       local_down (through_thirty le_rfl) bad

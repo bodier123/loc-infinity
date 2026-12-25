@@ -1,9 +1,12 @@
-import Merge.Quadratic
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.LinearCombination
+module
 
+public import Merge.Quadratic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 /-! Exact finite certificates for the 12-point estimate. Use coordinates
 (2 cos θ, 2 sin θ). The six possible chord lengths and the tangent give
 seven quadratic forms. Sylvester's criterion is proved by completing squares. -/

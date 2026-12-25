@@ -1,9 +1,12 @@
-import Merge.HaarSchedule
-import Werner.Combine
-import Merge.ReplayAudit
-import Merge.NineBases
-import Merge.OneCopy
+module
 
+public import Merge.HaarSchedule
+public import Werner.Combine
+public import Merge.ReplayAudit
+public import Merge.NineBases
+public import Merge.OneCopy
+
+@[expose] public section
 /-! Support restrictions for three one-copy estimates. The same binary
 test handles all three. Using the complementary outcome and the tangent
 to a(1-a) improves the cost of the original atom test. -/

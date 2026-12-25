@@ -1,10 +1,13 @@
-import Werner.Bell
-import QuantumLib.LeanQIT.Entanglement.Separable
-import QuantumLib.LeanQIT.Util.TensorPower
+module
 
+public import QuantumLib.LeanQIT.Nonlocality.Bell
+public import QuantumLib.LeanQIT.Entanglement.Separable
+public import QuantumLib.LeanQIT.Util.TensorPower
+
+@[expose] public section
 /-! Bridges for the old matrix interface. The finite mixture index lives in Type. -/
 noncomputable section
-open Finset
+open Finset Classical
 open scoped ComplexOrder Kronecker NNReal
 namespace Werner
 
@@ -84,13 +87,22 @@ def jointMeasurement (M : POVM A ι) (D : POVM B κ) : POVM (A × B) (ι × κ) 
     (fun o => (M.pos o.1).kronecker (D.pos o.2)) (by
       rw [Fintype.sum_prod_type, ← Matrix.one_kronecker_one]
       ext ⟨i,j⟩ ⟨k,l⟩ : 1
-      simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Matrix.kronecker_apply,
-        ← mul_sum, ← sum_mul, ← Matrix.sum_apply, M.sum_eq_one, D.sum_eq_one])
+      simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, ← mul_sum, ← sum_mul]
+      rw [← Matrix.sum_apply,← Matrix.sum_apply,M.sum_eq_one,D.sum_eq_one])
 
 def measured (ρ : MState (ι × κ)) (M : X → POVM A ι) (D : Y → POVM B κ) :
     QIT.Bell.Behavior X Y A B where
   prob a b x y := (jointMeasurement (M x) (D y)).prob ρ (a,b)
-  prob_mem_stdSimplex x y := ⟨fun _ => zero_le _, (jointMeasurement (M x) (D y)).sum_prob ρ⟩
+  prob_mem_stdSimplex x y := ⟨fun _ => zero_le, (jointMeasurement (M x) (D y)).sum_prob ρ⟩
+
+theorem measured_quantum (ρ : MState (ι × κ)) (M : X → POVM A ι) (D : Y → POVM B κ) :
+    QIT.Bell.IsQuantum (measured ρ M D) := by
+  refine ⟨{ HA := ι, HB := κ, rho := ρ, alice := M, bob := D,
+            joint := fun x y => jointMeasurement (M x) (D y), joint_effects := ?_ }, ?_⟩
+  · intro x y o
+    rfl
+  · intro a b x y
+    rfl
 
 theorem measured_entry (ρ : MState (ι × κ)) (M : X → POVM A ι) (D : Y → POVM B κ)
     (a : A) (b : B) (x : X) (y : Y) :
@@ -107,12 +119,12 @@ def onWords (ρ : MState (ι × κ)) (n : ℕ) : MState ((Fin n → ι) × (Fin 
 theorem onWords_apply (ρ : MState (ι × κ)) (n : ℕ) (i k : Fin n → ι) (j l : Fin n → κ) :
     (onWords ρ n).m (i,j) (k,l) = ∏ s, ρ.m (i s,j s) (k s,l s) := by
   induction n with
-  | zero => simp [onWords, MState.reindex_matrix, Matrix.one_apply, QIT.tensorPowerEquiv,
+  | zero => simp [onWords, MState.reindex_matrix, QIT.tensorPowerEquiv,
       QIT.tensorPowerProdEquiv,Subsingleton.elim i k,Subsingleton.elim j l]
   | succ n ih =>
     rw [Fin.prod_univ_succ, ← ih (fun s => i s.succ) (fun s => k s.succ) (fun s => j s.succ) (fun s => l s.succ)]
     simp only [onWords, MState.reindex_matrix, MState.tensorPowerBipartite_matrix,
-      MState.tensorPower_succ_matrix, Matrix.submatrix_apply, Matrix.kronecker_apply]
+      MState.tensorPower_succ_matrix, Matrix.submatrix_apply]
     rfl
 
 end Werner

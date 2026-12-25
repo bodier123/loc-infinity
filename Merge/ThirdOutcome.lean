@@ -1,5 +1,8 @@
-import Merge.PairBarrier
+module
 
+public import Merge.PairBarrier
+
+@[expose] public section
 /-! The two other pairs cover the failed pair for this particular
 score list, pointwise and at all positive lengths. -/
 noncomputable section

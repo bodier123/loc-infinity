@@ -1,6 +1,9 @@
-import Merge.Damped
-import Mathlib.Data.Fintype.Pigeonhole
+module
 
+public import Merge.Damped
+public import Mathlib.Data.Fintype.Pigeonhole
+
+@[expose] public section
 /-!
 An all-length class of local experiments. At a site we may identify any two
 letters whose off-diagonal entries are never tested. Each positive summand

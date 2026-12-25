@@ -1,5 +1,8 @@
-import Merge.PhaseBase
+module
 
+public import Merge.PhaseBase
+
+@[expose] public section
 /-! Exact entrywise verification of the new signed representation. -/
 noncomputable section
 open Finset

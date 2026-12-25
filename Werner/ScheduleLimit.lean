@@ -1,6 +1,9 @@
-import Werner.Recurrence
-import Mathlib.Algebra.Order.Ring.Pow
+module
 
+public import Werner.Recurrence
+public import Mathlib.Algebra.Order.Ring.Pow
+
+@[expose] public section
 /-!
 An exact optimization result about the scalar recurrence, with the fixed
 constants tau, delta and fee of this project. No upper bound on Bell locality

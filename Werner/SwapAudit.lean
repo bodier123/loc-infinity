@@ -1,5 +1,8 @@
-import Werner.SwapLimit
+module
 
+public import Werner.SwapLimit
+
+@[expose] public section
 /-!
 What do the abstract stopping and approximation hypotheses require?
 Constant data on a singleton attain the scalar bounds. In particular

@@ -1,6 +1,9 @@
-import Werner.Bell
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
 
+public import Werner.Bell
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 /-!
 Asymptotic bookkeeping, with every physical and repetition hypothesis visible.
 The unbounded-cap theorem needs only arbitrarily late large caps if a block

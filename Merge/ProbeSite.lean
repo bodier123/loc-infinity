@@ -1,5 +1,8 @@
-import Merge.TwelfthRoots
+module
 
+public import Merge.TwelfthRoots
+
+@[expose] public section
 /-! The two coordinates of the probe and their moments under the
 entire prior, including the extra diagonal atoms. -/
 noncomputable section

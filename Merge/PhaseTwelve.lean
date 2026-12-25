@@ -1,5 +1,8 @@
-import Merge.FixedCut
+module
 
+public import Merge.FixedCut
+
+@[expose] public section
 /-! With the cut and all coordinate phases fixed, this physical probe
 has strictly negative phase sum from twelve copies on. -/
 noncomputable section

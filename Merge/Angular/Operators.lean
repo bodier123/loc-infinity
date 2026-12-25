@@ -1,5 +1,8 @@
-import Merge.Angular.Distribution
+module
 
+public import Merge.Angular.Distribution
+
+@[expose] public section
 /-!
 Realize the two scalar functions in the matrix model. Alice uses an
 orthogonal projector and its complement. Bob's score matrix is a sum of

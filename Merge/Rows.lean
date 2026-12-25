@@ -1,7 +1,10 @@
-import Werner.SwapMenu
-import Werner.Quantum
-import Werner.Diagonal
+module
 
+public import Werner.SwapMenu
+public import Werner.Quantum
+public import Werner.Diagonal
+
+@[expose] public section
 /-! Support inequalities on the operator tests yield a single positive
 functional on all continuous lists. The functional is the joint law of the
 hidden input and the answer, in dual form. No Borel density is postulated. -/

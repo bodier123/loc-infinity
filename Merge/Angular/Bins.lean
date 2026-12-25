@@ -1,9 +1,12 @@
-import Merge.Angular.Variation
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic.FinCases
+module
 
+public import Merge.Angular.Variation
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 /-!
 Seven real values suffice for the chosen test. The weight at zero is
 negative. Multiplication by x and rescaling produce a true probability.

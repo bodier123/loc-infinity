@@ -1,7 +1,10 @@
-import Werner.Targets
-import Werner.Physical
-import Dichotomy.Matrix
+module
 
+public import Werner.Targets
+public import Werner.Physical
+public import Dichotomy.Matrix
+
+@[expose] public section
 /-! The eight-dimensional instance of the conjecture, on the actual matrix
 in Werner.Quantum. Separability means convex combinations of products of
 local density matrices. All tensor powers use the same word order as born. -/
@@ -34,7 +37,7 @@ def candidate : State := fun i j => W i.1 i.2 j.1 j.2
 
 theorem candidate_eq : candidate = family (1/181) := by
   ext ⟨i,j⟩ ⟨k,l⟩ : 1
-  simp only [candidate, W, unitEntry, family, sub_apply, smul_apply, Complex.real_smul,
+  simp only [candidate, W, unitEntry, family, Matrix.sub_apply, Matrix.smul_apply, Complex.real_smul,
     Matrix.one_apply, flipOp, Prod.swap_prod_mk, Prod.mk.injEq, Complex.ofReal_div,
     Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_one]
   split_ifs <;> first | solve | ring1 | exfalso; tauto
@@ -66,7 +69,7 @@ theorem family_pos {t : ℝ} (h : 0 ≤ t) (ht : t ≤ 1) : (family t).PosSemide
     Matrix.mul_sub,Matrix.mul_one,flip_square] at q
   convert p.add q using 1
   ext i j : 1
-  simp only [family,sub_apply,smul_apply,add_apply,Complex.real_smul,
+  simp only [family,Matrix.sub_apply,Matrix.smul_apply,Matrix.add_apply,Complex.real_smul,
     Complex.ofReal_div, Complex.ofReal_sub,Complex.ofReal_mul,Complex.ofReal_ofNat,
     Complex.ofReal_add,Complex.ofReal_one]
   ring
@@ -121,20 +124,30 @@ def wernerState : MState Pair :=
   MState.ofMatrix candidate (by rw [candidate_eq]; exact family_pos (by norm_num) (by norm_num))
     (by rw [candidate_eq]; exact family_trace _)
 
+theorem wernerState_matrix : wernerState.m = candidate := by
+  rw [wernerState,MState.matrix_ofMatrix]
+
 theorem witness : wernerState.m = candidate ∧ swapMean candidate = -1/181 ∧
     ¬ QIT.IsSeparable.{0,0,0} wernerState :=
-  ⟨rfl, by rw [candidate_eq, swap_family]; ring,
-    entangled_family (t:=1/181) (by norm_num) candidate_eq⟩
+  ⟨wernerState_matrix, by rw [candidate_eq, swap_family]; ring,
+    entangled_family (t:=1/181) (by norm_num) (wernerState_matrix.trans candidate_eq)⟩
 
 theorem refute_of_powers (h : AllPowers) : ¬ LocEqSep8 := by
   intro eq
-  exact witness.2.2 ((eq wernerState).mp (powers_iff.mpr h))
+  apply witness.2.2
+  apply (eq wernerState).mp
+  rw [wernerState_matrix]
+  exact powers_iff.mpr h
 
 theorem refute_of_parameter {t : ℝ} (ht : 0 < t) (hu : t ≤ 1)
     (loc : localPowers (family t)) : ¬ LocEqSep8 := by
   intro eq
   let ρ := MState.ofMatrix (family t) (family_pos ht.le hu) (family_trace _)
-  exact entangled_family ht (ρ:=ρ) rfl ((eq ρ).mp loc)
+  have hm : ρ.m = family t := MState.matrix_ofMatrix _ _ _
+  apply entangled_family ht hm
+  apply (eq ρ).mp
+  rw [hm]
+  exact loc
 
 variable {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B] {n : ℕ}
 
@@ -154,7 +167,8 @@ theorem paired_eq_prob (ρ : MState Pair) (M : X → WordPOVM n A) (D : Y → Wo
 theorem experiment_eq (M : X → WordPOVM n A) (D : Y → WordPOVM n B) :
     experiment M D = (measured (onWords wernerState n) M D).realTable := by
   funext ⟨a,b,x,y⟩
-  exact paired_eq_prob wernerState M D a b x y
+  rw [← paired_eq_prob,wernerState_matrix]
+  rfl
 
 /-- The old entrywise all-powers target in the native state and Bell APIs. -/
 theorem localPowers_iff (ρ : MState Pair) :

@@ -1,5 +1,8 @@
-import Merge.Rows
+module
 
+public import Merge.Rows
+
+@[expose] public section
 /-! The whole-row inequality of Correcting Werner probabilities, pp. 2–3.
 The absolute comparison is required only AFTER summing ordered pairs.
 Clipping and its error are handled pointwise with signed entries and ties. -/
@@ -138,7 +141,6 @@ theorem repair (μ : Mean Ω) (p h : ListFn Ω A) (hp : ∀ z, ∑ i, p i z = 1)
   unfold retained
   have hd : 0 < 1-e := by linarith
   field_simp
-  rw [le_div_iff₀ hd]
   linarith only [d,f]
 
 theorem repair_joint (μ : Mean Ω) (S : Submodule ℝ (ListFn Ω A)) (p : ListFn Ω A)

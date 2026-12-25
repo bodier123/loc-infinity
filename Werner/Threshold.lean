@@ -1,8 +1,11 @@
-import Werner.Recurrence
-import Mathlib.Topology.ContinuousMap.Lattice
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Topology.Instances.Real.Lemmas
+module
 
+public import Werner.Recurrence
+public import Mathlib.Topology.ContinuousMap.Lattice
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Topology.Instances.Real.Lemmas
+
+@[expose] public section
 /-!
 A finite version of the layer-cake calculation, valid for signed response
 vectors. Ties and negative coefficients are allowed. The minimum kernel

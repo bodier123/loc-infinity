@@ -1,5 +1,8 @@
-import Merge.Sphere.Mesh
+module
 
+public import Merge.Sphere.Mesh
+
+@[expose] public section
 /-! A sign change followed by a coordinate permutation moves any vertex to 0
 in the index set and preserves all dot products. -/
 

@@ -1,5 +1,8 @@
-import Merge.TwelveWave
+module
 
+public import Merge.TwelveWave
+
+@[expose] public section
 /-! The quarter turn is a permutation of the original seed law. In a
 flat scene rotate just the coordinate phases on one side of the cut.
 This interleaves the two hexagons without changing the measurement. -/

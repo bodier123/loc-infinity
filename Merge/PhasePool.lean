@@ -1,5 +1,8 @@
-import Merge.PhaseSlice
+module
 
+public import Merge.PhaseSlice
+
+@[expose] public section
 /-! Pass from a conditional six-phase inequality to the complete
 nonnegative table indexed by the two masks. -/
 noncomputable section

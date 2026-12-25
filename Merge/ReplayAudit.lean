@@ -1,5 +1,8 @@
-import Merge.Finite
+module
 
+public import Merge.Finite
+
+@[expose] public section
 /-! Exact strength of Replay at positive lengths within the schedule.
 Slice stores equalities of means and a pointwise inequality. Nothing
 in its type requires a physical origin for those means. Singleton

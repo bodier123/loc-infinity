@@ -1,5 +1,8 @@
-import Dichotomy.Diagnostic
+module
 
+public import Dichotomy.Diagnostic
+
+@[expose] public section
 /-! Hellinger affinity for a binary separator. The same odds will be used
 for actual repeated binary tests and for the fixed-matrix score. -/
 noncomputable section

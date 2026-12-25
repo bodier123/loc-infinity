@@ -1,8 +1,11 @@
-import Merge.PhaseLaw
-import Merge.PhaseLimit
-import Merge.State
-import Merge.Repair
+module
 
+public import Merge.PhaseLaw
+public import Merge.PhaseLimit
+public import Merge.State
+public import Merge.Repair
+
+@[expose] public section
 /-! The same scalar rule proves Bell locality through five copies.
 All effects may act on the entire word space of their laboratory. -/
 noncomputable section
@@ -60,7 +63,7 @@ theorem necessary (bad : ¬ AllMeasurementsLocal n) :
     6 ≤ n ∧ ∃ M N D : Op n, M.PosSemidef ∧ N.PosSemidef ∧ total M N D < 0 := by
   have b : ¬ PairSafe n := fun h => bad (of_safe h)
   unfold PairSafe at b
-  push_neg at b
+  push Not at b
   exact ⟨by by_contra! e; exact bad (through_five (by omega)),b⟩
 
 end Werner.Merge.Lending

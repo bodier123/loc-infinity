@@ -1,6 +1,9 @@
-import Merge.TwelveChord
-import Merge.JointWave
+module
 
+public import Merge.TwelveChord
+public import Merge.JointWave
+
+@[expose] public section
 /-! The second reduction to knots, followed by a two-dimensional
 identity. We use the same argument for a pair and for the normalized row. -/
 noncomputable section

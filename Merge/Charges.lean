@@ -1,10 +1,13 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
 
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 /-! Parity accounting. Each negatively signed term is covered by at least
 one single-bit deletion. A positive term can be used at most 2n times. -/
 noncomputable section
@@ -77,7 +80,7 @@ theorem parity_bound (T : Mask n → Mask n → ℝ) (pos : ∀ f g, 0 ≤ T f g
       apply le_trans _ (single_le_sum cp (mem_univ i))
       apply le_add_of_nonneg_of_le (mul_nonneg (by norm_num) (nn _ _))
       exact one_charge (pos f g) (pos _ _) (right f g i hi) (by rw [factor_toggle hi]; ring)
-    push_neg at h k
+    push Not at h k
     have v : 0 ≤ V f g := by
       apply mul_nonneg _ (pos _ _)
       apply mul_nonneg <;> apply prod_nonneg

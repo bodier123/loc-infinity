@@ -1,8 +1,11 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
 
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 /-! A simultaneous bound for the two possible changes at one site.
 The three axes are recorded together. Their deviations sum to zero
 and their squared norms are at most 3/2 after normalizing the waves. -/

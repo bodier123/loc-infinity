@@ -1,5 +1,8 @@
-import Merge.PhaseSlice
+module
 
+public import Merge.PhaseSlice
+
+@[expose] public section
 /-! Two identities used by the phase, damped and sphere priors.
 No assumption of positivity is made about the one-site Alice kernel. -/
 noncomputable section

@@ -1,6 +1,9 @@
-import Merge.Angular.Bins
-import Merge.ProbeTotals
+module
 
+public import Merge.Angular.Bins
+public import Merge.ProbeTotals
+
+@[expose] public section
 /-!
 The seven bins are the full signed marginal, not a conditioning on flat sites.
 Averaging over one quarter phase leaves a four-term sum. The sixth roots

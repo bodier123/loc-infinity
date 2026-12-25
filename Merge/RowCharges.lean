@@ -1,6 +1,9 @@
-import Merge.RowWave
-import Merge.JointCharges
+module
 
+public import Merge.RowWave
+public import Merge.JointCharges
+
+@[expose] public section
 /-! Equal masks allow the normalized estimate of RowWave. For unequal
 parents there are at least two mismatches in either child, so a half
 charge to the parent is enough. -/

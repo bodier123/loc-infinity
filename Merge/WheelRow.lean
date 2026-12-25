@@ -1,6 +1,9 @@
-import Merge.Completion
-import Merge.FullPool
+module
 
+public import Merge.Completion
+public import Merge.FullPool
+
+@[expose] public section
 /-! The wheel and the angular obstruction share one positive response rule. -/
 noncomputable section
 open Finset

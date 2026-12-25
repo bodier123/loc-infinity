@@ -1,5 +1,8 @@
-import Werner.Quantum
+module
 
+public import Werner.Quantum
+
+@[expose] public section
 /-! A complete physical example, with no comparison or frame hypothesis.
 Alice can use an arbitrary joint classical postprocessing of a fixed product
 basis. Bob's POVMs can entangle every site. -/

@@ -1,6 +1,9 @@
-import Merge.PhaseLimit
-import Merge.Sphere.Budget
+module
 
+public import Merge.PhaseLimit
+public import Merge.Sphere.Budget
+
+@[expose] public section
 /-! The two scalar comparisons suffice through 30. At every larger length
 they admit an abstract negative table, even with the forward constant
 strengthened to 6.18. -/

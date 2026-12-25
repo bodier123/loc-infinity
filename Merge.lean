@@ -1,21 +1,25 @@
-import Werner
-import Dichotomy
-import Merge.Current
-import Merge.Tables
-import Merge.FromTwo
-import Merge.NineBases
-import Merge.Parameters
-import Merge.Lending
-import Merge.PairBarrier
-import Merge.ThirdOutcome
-import Merge.RowCharges
-import Merge.Projective
-import Merge.Angular.Physical
-import Merge.FiniteObstruction
-import Merge.Padding
-import Merge.AffineThird
-import Merge.Sphere.Fresh
-import Merge.Sphere.Limit
-import Merge.Haar
-import Merge.Neighbours
-import Merge.Twirl
+module
+
+public import Werner
+public import Dichotomy
+public import Merge.Current
+public import Merge.Tables
+public import Merge.FromTwo
+public import Merge.NineBases
+public import Merge.Parameters
+public import Merge.Lending
+public import Merge.PairBarrier
+public import Merge.ThirdOutcome
+public import Merge.RowCharges
+public import Merge.Projective
+public import Merge.Angular.Physical
+public import Merge.FiniteObstruction
+public import Merge.Padding
+public import Merge.AffineThird
+public import Merge.Sphere.Fresh
+public import Merge.Sphere.Limit
+public import Merge.Haar
+public import Merge.Neighbours
+public import Merge.Twirl
+
+@[expose] public section

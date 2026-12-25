@@ -1,8 +1,11 @@
-import Merge.Sphere.Pivots
-import Merge.Sphere.Signs
-import Merge.Sphere.Certificates
-import Mathlib.Algebra.BigOperators.Fin
+module
 
+public import Merge.Sphere.Pivots
+public import Merge.Sphere.Signs
+public import Merge.Sphere.Certificates
+public import Mathlib.Algebra.BigOperators.Fin
+
+@[expose] public section
 /-! Transfer the kernel reductions on integers to weighted sums on real
 vectors. The factors of 181 keep all computations integral. -/
 

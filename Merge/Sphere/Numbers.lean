@@ -1,6 +1,9 @@
-import Mathlib.Algebra.Ring.Int.Defs
-import Mathlib.Data.Int.Basic
+module
 
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Data.Int.Basic
+
+@[expose] public section
 /-! Integer arithmetic for the 48 directions in a two-dimensional complex
 subspace. All values used for the tests are unnormalized. The common
 coordinate denominator is 181. The determinant vanishes on a plane through

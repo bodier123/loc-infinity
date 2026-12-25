@@ -1,5 +1,8 @@
-import Merge.Dial
+module
 
+public import Merge.Dial
+
+@[expose] public section
 /-! Pair each word with the word obtained by flipping the low bit at
 every position. We keep both orders of each pair and all twelve phases.
 The factor 1/24 pays for both conventions and normalizes the POVM. -/

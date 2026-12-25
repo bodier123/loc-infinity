@@ -1,7 +1,10 @@
-import Merge.Sphere.Planes
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic.FieldSimp
+module
 
+public import Merge.Sphere.Planes
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 /-! Nonnegative affine real functions on the unit sphere have slopes in
 the unit ball after normalization. Apply the plane calculation. -/
 

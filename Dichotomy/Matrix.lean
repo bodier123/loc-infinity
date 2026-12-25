@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 /-! Concrete complex matrix inequalities for the fixed scalar bank. -/
 noncomputable section
 open Matrix Finset

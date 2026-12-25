@@ -1,5 +1,9 @@
-import Dichotomy.Matrix
-import Dichotomy.Law
+module
+
+public import Dichotomy.Matrix
+public import Dichotomy.Law
+
+@[expose] public section
 /-! The pure Bell endpoint. The original central budget buys identity,
 so the limit is one. A half budget restores the half limit in this case. -/
 noncomputable section

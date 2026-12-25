@@ -1,4 +1,8 @@
-import Merge.Orbit
+module
+
+public import Merge.Orbit
+
+@[expose] public section
 /-! A nonnegative response is obtained by changing only the three
 pair midpoints for each outcome. The half-differences stay fixed. -/
 noncomputable section

@@ -1,7 +1,10 @@
-import Merge.Majority
-import Merge.Finite
-import Merge.State
+module
 
+public import Merge.Majority
+public import Merge.Finite
+public import Merge.State
+
+@[expose] public section
 /-! Public proof endpoints. All open inputs are propositions or explicit
 arguments. There is no declaration asserting that those inputs are true. -/
 noncomputable section
@@ -59,7 +62,7 @@ theorem necessary_at_failure {m : ℕ} (bad : ¬ AllMeasurementsLocal m)
           Evidence F.μ (value F.μ (signed F M) h) h (1/2) 2 n credit → credit ≤ 3*r^n := by
   have fail : ¬ ∀ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : WordPOVM m A),
       Exact F M := fun ok => bad (all_of_exact F (fun M => ok _ _ _ M))
-  push_neg at fail
+  push Not at fail
   obtain ⟨A,fa,na,M,h⟩ := fail
   exact ⟨A,fa,na,M,h,fun hm r => h (ray_exact F M hm r),majority_obstruction F M h⟩
 

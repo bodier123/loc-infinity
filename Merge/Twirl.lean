@@ -1,6 +1,9 @@
-import Merge.State
-import QuantumLib.LeanQIT.Symmetry.UnitaryTwirl
+module
 
+public import Merge.State
+public import QuantumLib.LeanQIT.Symmetry.UnitaryTwirl
+
+@[expose] public section
 /-! Recover the two reference operators from the normalized Haar integral in
 QuantumLib. The same unitary acts on both factors, without conjugating Bob. -/
 noncomputable section
@@ -14,6 +17,7 @@ variable {α : Type} [Fintype α] [DecidableEq α] [Nontrivial α]
 def pairRay (i j : α) : CMatrix (TensorPower α 2) :=
   Matrix.single (twoCopyTensorWord i j) (twoCopyTensorWord i j) 1
 
+omit [Fintype α] [Nontrivial α] in
 theorem flip_entry (i j k l : α) :
     tensorPowerSwapMatrixTwo (twoCopyTensorWord i j) (twoCopyTensorWord k l) =
       if j = k ∧ i = l then 1 else 0 := by
@@ -36,7 +40,7 @@ theorem same_ray (i : α) :
   rw [smul_smul]
   congr 1
   simp [div_eq_mul_inv]
-  <;> ring
+  ring
 
 theorem orthogonal_rays {i j : α} (h : i ≠ j) :
     unitaryTwirl 2 (pairRay i j) =
@@ -48,10 +52,9 @@ theorem orthogonal_rays {i j : α} (h : i ≠ j) :
     symmetricProjectionMatrix_two_trace, antisymmetricProjectionMatrix_two_trace]
   unfold pairRay
   rw [Matrix.trace_mul_single,Matrix.trace_mul_single]
-  congr 2 <;>
-    simp [symmetricProjectionMatrix_two_eq_half_one_add_swap,
-      antisymmetricProjectionMatrix_two_eq_half_one_sub_swap,flip_entry,h,div_eq_mul_inv]
-    <;> ring
+  rw [symmetricProjectionMatrix_two_eq_half_one_add_swap,
+    antisymmetricProjectionMatrix_two_eq_half_one_sub_swap]
+  congr 2 <;> simp [permEquiv_twoCopySwapPerm_twoCopyTensorWord,h,div_eq_mul_inv]
 
 /-- Orthogonal rays give exactly the separable reference at t = 0. -/
 theorem twirl_reference {i j : Letter} (h : i ≠ j) :

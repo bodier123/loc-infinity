@@ -1,5 +1,8 @@
-import Std
+module
 
+public import Std
+
+@[expose] public section
 /-!
 Integer reflection for pp. 13 and 17. The five rows encode
 (p, e, p-δ+e) with a common denominator. The analytic file checks this

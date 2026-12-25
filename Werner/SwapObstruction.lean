@@ -1,5 +1,8 @@
-import Werner.SwapMenu
+module
 
+public import Werner.SwapMenu
+
+@[expose] public section
 /-! The exact support requirement in the old page 5 proposal fails.
 A signed character detects the high-order component. The pairing proof
 works for any finite carrier and any finite number of lower-order terms. -/

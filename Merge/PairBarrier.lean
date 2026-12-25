@@ -1,5 +1,8 @@
-import Merge.ProbeTotals
+module
 
+public import Merge.ProbeTotals
+
+@[expose] public section
 /-! An obstruction in the full prior. It defeats the sufficient
 pairwise criterion for this representation. It is not a Bell violation. -/
 noncomputable section

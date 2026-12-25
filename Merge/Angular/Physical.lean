@@ -1,6 +1,9 @@
-import Merge.Angular
-import Merge.Matching
+module
 
+public import Merge.Angular
+public import Merge.Matching
+
+@[expose] public section
 /-! Both lists in the obstruction can be obtained from actual binary
 measurements. Bob uses a positive rescaling and a common shift. This is
 still a test of the signed criterion, without a Bell-inequality claim. -/

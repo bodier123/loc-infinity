@@ -1,5 +1,8 @@
-import Dichotomy.Half
+module
 
+public import Dichotomy.Half
+
+@[expose] public section
 /-!
 A test formulation of the score. Variables in the supremum are an entire
 joint row and a common positive operator of trace at most one. The cash

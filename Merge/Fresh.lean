@@ -1,7 +1,10 @@
-import Werner.Quantum
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Logic.Equiv.Fin.Basic
+module
 
+public import Werner.Quantum
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Logic.Equiv.Fin.Basic
+
+@[expose] public section
 /-!
 A finite protocol on unused copies. Each node chooses any subset, makes
 an arbitrary joint POVM there, discards it, and chooses the continuation
@@ -47,15 +50,7 @@ variable {A I : Type} [Fintype A] [Fintype I]
 
 def branch (M : WordPOVM k I) (D : I → WordPOVM m A) : WordPOVM n A :=
   POVM.ofMatrices (fun a => ∑ i, effect e (M.effects i) ((D i).effects a))
-    (fun a => by
-      classical
-      suffices ∀ s : Finset I, (∑ i ∈ s, effect e (M.effects i) ((D i).effects a)).PosSemidef from this _
-      intro s
-      induction s using Finset.induction_on with
-      | empty => rw [sum_empty]; exact .zero
-      | @insert i s hi ih =>
-        rw [sum_insert hi]
-        exact (positive e (M.pos i) ((D i).pos a)).add ih)
+    (fun a => Matrix.posSemidef_sum _ fun i _ => positive e (M.pos i) ((D i).pos a))
     (by
       ext u v : 1
       rw [sum_comm]

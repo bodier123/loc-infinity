@@ -1,8 +1,11 @@
-import Merge.Survival
-import Merge.Normalize
-import Werner.SwapLimit
-import Werner.SwapCutoff
+module
 
+public import Merge.Survival
+public import Merge.Normalize
+public import Werner.SwapLimit
+public import Werner.SwapCutoff
+
+@[expose] public section
 /-! All three routes refer to the very same one-block scores p and q.
 The prefix bound is used on a repeated verifier at the candidate value
 1/181. No limit of swap games is required on this route. -/

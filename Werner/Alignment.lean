@@ -1,7 +1,11 @@
-import Werner.Bell
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Data.Nat.Choose.Bounds
+module
+
+public import Werner.Bell
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Data.Nat.Choose.Bounds
+
+@[expose] public section
 /-!
 A single score and a single pair of menus. This file checks the downstream
 implications in Alignment.tex. The operator constructions, amplification,
@@ -89,7 +93,7 @@ theorem compression_moment {r t : ℝ}
     ((9*(1+t)-(r+1)*(1+8*t))/(9*r*(1+t)-(r+1)*(1+8*t))) *
      (r*(1+t)*(r/8) - (1+8*t)*(r*(r+1)/72)) =
      (1+t)*(r/8) - (1+8*t)*(r*(r+1)/72) := by
-  field_simp
+  rw [div_mul_eq_mul_div, div_eq_iff hd]
   ring
 
 section Unrestricted
@@ -237,7 +241,6 @@ private theorem leading (m : ℕ) (hm : 2 ≤ m) :
     have pm : 0 < (m:ℝ) := by exact_mod_cast (show 0 < m by omega)
     have id : ((m:ℝ)+1)*(7/20) = (m*(7/20:ℝ))*(1+1/m) := by
       field_simp
-      ring
     rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one, pow_succ, id, mul_pow, ← id]
     have a := mul_le_mul ih (growth m hm) (by positivity) (by positivity)
     apply le_trans (mul_le_mul_of_nonneg_right a (by positivity))
@@ -403,7 +406,11 @@ private theorem tilt (n : ℕ) (hn : 0 < n) :
   let a : ℝ := 1+3*(5/724)
   have pa : 1 < a := by unfold a; norm_num
   have pq := fraction_pow (a^n) (one_lt_pow₀ pa hn.ne')
-  have r : a^800 < (3:ℝ)^15 := by unfold a; norm_num
+  have r : a^800 < (3:ℝ)^15 := by
+    have s : a^50 ≤ 279/100 := by unfold a; norm_num
+    rw [show 800 = 50 * 16 from rfl, pow_mul]
+    exact lt_of_le_of_lt (pow_le_pow_left₀ (by have := zero_lt_one.trans pa; positivity) s 16)
+      (by norm_num)
   have v := pow_le_pow_left₀ (pow_nonneg (show 0 ≤ a by linarith) 800) r.le n
   rw [← pow_mul, ← pow_mul, Nat.mul_comm 800 n, Nat.mul_comm 15 n] at v
   have goal : (a^n)^16 ≤ Real.exp ((n:ℝ)/50 * Real.log 3)^15 := by

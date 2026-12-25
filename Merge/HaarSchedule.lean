@@ -1,5 +1,8 @@
-import Merge.Schedule725
+module
 
+public import Merge.Schedule725
+
+@[expose] public section
 /-!
 Exact scalar part of the independent Haar comparison. The rows are also
 exported by scripts/check_schedules.py for comparison with the two meshes.

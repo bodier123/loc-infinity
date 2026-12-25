@@ -1,8 +1,11 @@
-import Merge.Angular.Exposed
-import Merge.Angular.Products
-import Merge.HeavyAtom
-import Merge.Normalize
+module
 
+public import Merge.Angular.Exposed
+public import Merge.Angular.Products
+public import Merge.HeavyAtom
+public import Merge.Normalize
+
+@[expose] public section
 /-!
 The older frame construction uses K = (26 I − 27 Q)/181. With any
 fixed finite law of positive weights and independent copies, its analogue

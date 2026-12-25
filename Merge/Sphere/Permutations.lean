@@ -1,5 +1,8 @@
-import Merge.Sphere.Rays
+module
 
+public import Merge.Sphere.Rays
+
+@[expose] public section
 /-! Twirling the two indices over all permutations has one diagonal
 orbit and one orbit of ordered unequal pairs. -/
 

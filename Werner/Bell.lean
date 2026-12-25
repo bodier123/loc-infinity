@@ -1,8 +1,11 @@
-import Werner.Transfer
-import QuantumLib.LeanQIT.Nonlocality.Bell
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.Convex.Topology
+module
 
+public import Werner.Transfer
+public import QuantumLib.LeanQIT.Nonlocality.Bell
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.Topology
+
+@[expose] public section
 /-!
 Finite Bell locality as membership in the convex hull of full deterministic
 tables. No table law is fixed in advance. Separation uses arbitrary real
@@ -32,13 +35,17 @@ theorem deterministic_apply (f : Table X Y A B) (x : X) (a : A) (y : Y) (b : B)
     [DecidableEq A] [DecidableEq B] :
     deterministic f (a,b,x,y) = if a = f.1 x then (if b = f.2 y then 1 else 0) else 0 := by
   simp only [deterministic, QIT.Bell.Behavior.realTable, QIT.Bell.deterministicBehavior]
-  split_ifs <;> simp_all <;> grind
+  split_ifs <;> simp_all
 
-theorem local_iff [DecidableEq A] [DecidableEq B] (p : QIT.Bell.Behavior X Y A B) :
+theorem local_iff [dA : DecidableEq A] [dB : DecidableEq B] (p : QIT.Bell.Behavior X Y A B) :
     InLocalHull p.realTable ↔ QIT.Bell.IsLocal p := by
   rw [QIT.Bell.isLocal_iff_mem_convexHull]
   unfold InLocalHull
-  congr 2 <;> exact Subsingleton.elim _ _
+  have eq (d e : DecidableEq A) (f g : DecidableEq B) :
+      @QIT.Bell.deterministicTables X Y A B _ _ _ _ d f =
+      @QIT.Bell.deterministicTables X Y A B _ _ _ _ e g := by
+    rw [Subsingleton.elim d e, Subsingleton.elim f g]
+  exact iff_of_eq (congrArg (fun S => p.realTable ∈ convexHull ℝ S) (eq _ _ _ _))
 
 def rowScore (P g : Behavior X Y A B) (x : X) :=
   ∑ a, ∑ y, ∑ b, P (a,b,x,y) * g (a,b,x,y)
@@ -80,7 +87,7 @@ theorem local_of_tests (P : Behavior X Y A B)
   change P ∈ convexHull ℝ (Set.range (deterministic (X:=X) (Y:=Y) (A:=A) (B:=B)))
   by_contra hn
   obtain ⟨L,u,hL,hP⟩ := geometric_hahn_banach_closed_point
-    (convex_convexHull ℝ _) ((Set.finite_range _).isCompact_convexHull.isClosed) hn
+    (convex_convexHull ℝ _) (((Set.finite_range _).isCompact_convexHull ℝ).isClosed) hn
   obtain ⟨g,hg⟩ := score_linear L
   rw [hg] at hP
   apply (not_le.mpr hP)

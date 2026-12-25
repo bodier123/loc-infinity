@@ -1,9 +1,12 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
 
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 /-! Positivity of a signed sum of distances can be checked at its
 knots and at infinity. This reduces the dodecagon estimate twice. -/
 noncomputable section
@@ -41,14 +44,14 @@ theorem knots {ι : Type} [Fintype ι] [Nonempty ι] (c x : ι → ℝ)
       simp only [eq,sum_add_distrib,← mul_sum]
       exact add_nonneg (mul_nonneg (sub_nonneg.mpr v) (at_knots j))
         (mul_nonneg (sub_nonneg.mpr u) (at_knots k))
-    · push_neg at r
+    · push Not at r
       obtain ⟨j,_,u⟩ := exists_max_image univ x univ_nonempty
       have e (i) : c i * |x i-t| = c i * |x i-x j| + c i*(t-x j) := by
         rw [abs_of_nonpos (sub_nonpos.mpr (r i).le),
           abs_of_nonpos (sub_nonpos.mpr (u i (mem_univ _)))]; ring
       simp only [e,sum_add_distrib,← sum_mul]
       exact add_nonneg (at_knots _) (mul_nonneg at_infinity (sub_nonneg.mpr (r _).le))
-  · push_neg at l
+  · push Not at l
     obtain ⟨j,_,u⟩ := exists_min_image univ x univ_nonempty
     have e (i) : c i * |x i-t| = c i * |x i-x j| + c i*(x j-t) := by
       rw [abs_of_nonneg (sub_nonneg.mpr (l i).le),

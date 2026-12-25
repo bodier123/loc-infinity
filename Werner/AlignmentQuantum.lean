@@ -1,7 +1,11 @@
-import Werner.Alignment
-import Werner.SubsetTensor
-import Merge.State
+module
 
+public import Werner.Alignment
+public import Werner.SeparableLocal
+public import Werner.SubsetTensor
+public import Merge.State
+
+@[expose] public section
 /-! The signed operators of §§2–3. A single experiment is used throughout.
 The comparison hypotheses below concern actual normalized quantum states,
 independently of the score. They include the inactive reference registers. -/
@@ -13,23 +17,6 @@ open Werner.Merge
 
 variable {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
   {n : ℕ}
-
-/-- Extend QuantumLib's probabilities linearly to signed inputs. -/
-def readout (M : X → WordPOVM n A) (D : Y → WordPOVM n B) :
-    PairOp (Word n) →ₗ[ℝ] Behavior X Y A B where
-  toFun T := fun ⟨a,b,x,y⟩ => (((M x).effects a ⊗ₖ (D y).effects b) * T).trace.re
-  map_add' _ _ := by
-    funext ⟨a,b,x,y⟩
-    simp [Matrix.mul_add, Matrix.trace_add]
-  map_smul' c T := by
-    funext ⟨a,b,x,y⟩
-    simp [Matrix.mul_smul, Matrix.trace_smul, Complex.real_smul]
-
-theorem readout_state (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
-    (ρ : MState (Word n × Word n)) :
-    readout M D ρ.m = (measured ρ M D).realTable := by
-  funext ⟨a,b,x,y⟩
-  exact (measured_entry ρ M D a b x y).symm
 
 def scoreMap (f : Behavior X Y A B) : Behavior X Y A B →ₗ[ℝ] ℝ where
   toFun P := score P f
@@ -64,7 +51,6 @@ theorem white_eq : white = (1/8 : ℝ) • scaledFlip + (7/8 : ℝ) • family 0
   unfold white scaledFlip family
   rw [smul_sub,smul_smul,smul_smul,smul_smul]
   norm_num
-  abel
 
 theorem difference_eq :
     candidate - family 0 = (-9/1448 : ℝ) • scaledFlip + (1/1448 : ℝ) • family 0 := by
@@ -144,8 +130,9 @@ theorem masked_measurement (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
     rw [mix_eq]
     exact neg_le_iff_add_nonneg'.mpr (lo S)
   · intro S hs h hp hu'
-    rw [mix_eq,← smul_eq_mul,← smul_eq_mul,← map_smul,← map_smul,← map_sub]
-    exact (step S hs h hp hu').slack_nonneg hu
+    have H : 0 ≤ L (stepBlock S h) := (step S hs h hp hu').slack_nonneg hu
+    rw [mix_eq]
+    simpa only [stepBlock,map_sub,map_smul,smul_eq_mul] using H
   · change u * (patch (∅ : Finset (Fin n)) scaledFlip (family 0)).trace.re - _ = _
     simp [trace_patch, family_trace, scoreMap]
   · intro S _ hS

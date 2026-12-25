@@ -1,5 +1,8 @@
-import Merge.Lending
+module
 
+public import Merge.Lending
+
+@[expose] public section
 /-! Tensoring the two labs' effects and Bob's tests with an identity
 ignores the first site. The pooled and pairwise expressions and the
 observed behavior are unchanged. -/

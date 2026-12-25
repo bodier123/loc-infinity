@@ -1,5 +1,8 @@
-import Merge.WordPhases
+module
 
+public import Merge.WordPhases
+
+@[expose] public section
 /-! Exact full sum. No pair or seed is discarded. This calculation uses
 one joint POVM with 12 · 8^n outcomes and one allowed score per outcome. -/
 noncomputable section

@@ -1,5 +1,8 @@
-import Merge.Lending
+module
 
+public import Merge.Lending
+
+@[expose] public section
 /-! A genuine three-outcome measurement for testing the cost of
 conditioning on a single cut and fixed coordinate phases. -/
 noncomputable section

@@ -1,10 +1,13 @@
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Tactic.Ring
+module
 
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 /-! Non-identical signed factors in word coordinates. Tensor powers of states
 are handled by QuantumLib. This expansion also works for traceless inputs. -/
 noncomputable section

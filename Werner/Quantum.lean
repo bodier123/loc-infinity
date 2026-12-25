@@ -1,8 +1,11 @@
-import Werner.Bell
-import QuantumLib.LeanQIT.Core.Measurement
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
 
+public import Werner.Bell
+public import QuantumLib.LeanQIT.Core.Measurement
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+
+@[expose] public section
 /-! Complex-valued matrices, POVMs and a normalized shared ray law.
 Only the single-site two-design moments and a product identity are inputs.
 The signed representation of W^n follows by a calculation, not an axiom. -/

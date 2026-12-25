@@ -1,6 +1,9 @@
-import Werner.SwapMenu
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
 
+public import Werner.SwapMenu
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+
+@[expose] public section
 /-!
 A first-failure argument with a signed density. The bounds at time k are
 only for its projection onto that prefix. The density itself may have huge
@@ -27,7 +30,7 @@ theorem abel {n : ℕ} {w f : ℕ → ℝ}
       rw [hstep]
       apply le_trans _ (mul_le_mul_of_nonpos_right (desc k) (h (k+1) hk))
       rw [hs,mul_add]
-      exact add_le_add_right (ih (by omega)) _
+      exact add_le_add_left (ih (by omega)) _
   exact (strong n le_rfl).trans (mul_nonpos_of_nonneg_of_nonpos (hw n) (h n le_rfl))
 
 /-- Score bound on any path that survives both tests. q,h are the target
@@ -185,7 +188,7 @@ theorem Stage.exit_bound (s : Stage μ r q u v k α b T)
   rw [s.tower]
   have hx := step.trans (add_le_add
     (mul_le_mul_of_nonneg_left s.sq (inv_nonneg.mpr hl.le))
-    (mul_le_mul_of_nonneg_left (add_le_add_left s.tail v₀) hl.le))
+    (mul_le_mul_of_nonneg_left (add_le_add_right s.tail v₀) hl.le))
   have h1 : l⁻¹*Real.exp (α*T) = Real.exp (-ξ*T) := by
     unfold l; rw [← Real.exp_neg,← Real.exp_add]; congr 1; ring
   have h2 : l*v₀ ≤ Real.exp (-ξ*T) := by

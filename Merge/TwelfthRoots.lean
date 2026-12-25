@@ -1,5 +1,8 @@
-import Merge.PhaseTwelve
+module
 
+public import Merge.PhaseTwelve
+
+@[expose] public section
 /-! On twelfth roots, two scalar functions have degree-four formulas
 after averaging over a quarter turn. -/
 noncomputable section

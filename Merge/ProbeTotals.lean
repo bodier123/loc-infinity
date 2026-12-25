@@ -1,5 +1,8 @@
-import Merge.ProbeWord
+module
 
+public import Merge.ProbeWord
+
+@[expose] public section
 /-! Product averages and a measure-preserving quarter turn in a
 single input coordinate. -/
 noncomputable section

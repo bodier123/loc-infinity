@@ -1,6 +1,9 @@
-import Merge.Normalize
-import Merge.Lending
+module
 
+public import Merge.Normalize
+public import Merge.Lending
+
+@[expose] public section
 /-!
 Every list of allowed scores has the same pair differences as the
 probabilities of a single Bob POVM up to a common positive factor.

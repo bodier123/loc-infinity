@@ -1,5 +1,8 @@
-import Merge.Sphere.Factor
+module
 
+public import Merge.Sphere.Factor
+
+@[expose] public section
 /-!
 Unconditional locality at arbitrary total length for adaptive measurements
 on fresh blocks of at most thirty sites. The sphere prior is the same

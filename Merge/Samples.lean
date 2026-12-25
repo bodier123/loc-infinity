@@ -1,5 +1,9 @@
-import Merge.Frame
-import Merge.Converse
+module
+
+public import Merge.Frame
+public import Merge.Converse
+
+@[expose] public section
 /-! Realize product moments as probability measures. The same argument
 works for every finite weighted prior, with its discrete measurable space. -/
 noncomputable section

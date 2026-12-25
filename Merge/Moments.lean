@@ -1,4 +1,8 @@
-import Merge.Design
+module
+
+public import Merge.Design
+
+@[expose] public section
 /-! Coordinate phase averaging kills all unmatched moments. The resulting
 finite prior is common to all measurements. -/
 noncomputable section
@@ -24,7 +28,6 @@ theorem shape_mean (f : Shape → ℝ) :
   have nn : (Fintype.card Noise:ℝ) ≠ 0 := by positivity
   push_cast
   field_simp
-  ring
 
 theorem atom_sum : ∑ z, atom z = 1 := by
   simpa only [mul_one,weight_sum] using shape_mean (fun _ => 1)

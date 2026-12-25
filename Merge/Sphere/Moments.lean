@@ -1,5 +1,8 @@
-import Merge.Sphere.Permutations
+module
 
+public import Merge.Sphere.Permutations
+
+@[expose] public section
 /-! Before permutation, the two traces are one and the mixed trace
 is −1/181. The same-coordinate contribution depends only on z². -/
 

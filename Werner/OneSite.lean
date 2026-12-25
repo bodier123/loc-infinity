@@ -1,6 +1,9 @@
-import Werner.Integration
-import Werner.Tail
+module
 
+public import Werner.Integration
+public import Werner.Tail
+
+@[expose] public section
 /-!
 Normalized positive-mean case of the one-site comparison. This module
 connects the cap polynomial and the integrated reserve to Comparison.

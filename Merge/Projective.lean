@@ -1,7 +1,10 @@
-import Merge.WheelRow
-import Merge.Concavity
-import Merge.Matching
+module
 
+public import Merge.WheelRow
+public import Merge.Concavity
+public import Merge.Matching
+
+@[expose] public section
 /-!
 The redundant measurement on words and phases is a recorded uniform
 mixture of twelve projective measurements. At least one component has a
@@ -157,7 +160,7 @@ private def compatible (z : Seeds n) (x : Word n) : Prop :=
 private theorem absent (z : Seeds n) (x : Word n) (h : ¬compatible z x) (y : Word n) :
     tensor (alice n) x y z = 0 := by
   unfold compatible at h
-  push_neg at h
+  push Not at h
   obtain ⟨j,hj⟩ := h
   rw [tensor,ContinuousMap.prod_apply]
   apply prod_eq_zero (mem_univ j)

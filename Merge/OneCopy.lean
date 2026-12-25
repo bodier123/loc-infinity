@@ -1,4 +1,8 @@
-import Merge.Balance
+module
+
+public import Merge.Balance
+
+@[expose] public section
 /-! All finite POVMs on both sides at one copy. The response below
 uses one prior for all settings and one probability row per Alice POVM. -/
 noncomputable section

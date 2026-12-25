@@ -1,5 +1,8 @@
-import Merge.Charges
+module
 
+public import Merge.Charges
+
+@[expose] public section
 /-!
 What can follow from scalar comparisons alone? A common two-valued
 table shows the limitations of the single-flip, joint and row estimates.

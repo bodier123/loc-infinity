@@ -1,4 +1,8 @@
-import Dichotomy.Rate
+module
+
+public import Dichotomy.Rate
+
+@[expose] public section
 /-! The dichotomy at zero, and the uniform rate below exponent 1/2. -/
 noncomputable section
 open Real Filter Topology

@@ -1,5 +1,8 @@
-import Merge.Angular.Operators
+module
 
+public import Merge.Angular.Operators
+
+@[expose] public section
 /-! Independent one-site measurements can be coarse-grained to the event
 that every site answered true. These lemmas use an arbitrary finite seed
 type, so they also apply to the older Frame construction. -/
@@ -49,13 +52,6 @@ private theorem word_sum (M : WordPOVM 1 Bool) (n : ℕ) :
     rw [if_neg t]
     exact prod_eq_zero (mem_univ k) (if_neg h)
 
-private theorem psd_sum {ι : Type} (s : Finset ι) (f : ι → Op n) (h : ∀ i, (f i).PosSemidef) :
-    (∑ i ∈ s, f i).PosSemidef := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [sum_empty]; exact PosSemidef.zero
-  | @insert i s hi ih => rw [sum_insert hi]; exact (h i).add ih
-
 def allYes (M : WordPOVM 1 Bool) (n : ℕ) : WordPOVM n Bool :=
   POVM.ofMatrices (fun b => if b then wordOp (n:=n) (fun _ => M.effects true) else 1 - wordOp (n:=n) (fun _ => M.effects true))
     (by
@@ -67,7 +63,7 @@ def allYes (M : WordPOVM 1 Bool) (n : ℕ) : WordPOVM n Bool :=
           (sum_erase_add _ _ (mem_univ f)).trans (word_sum M n)
         change (1 - Q f).PosSemidef
         rw [← eq_sub_of_add_eq e]
-        exact psd_sum _ Q fun g => word_pos _ fun k => M.pos (g k)
+        exact Matrix.posSemidef_sum _ fun g _ => word_pos _ fun k => M.pos (g k)
       · exact word_pos _ fun _ => M.pos true)
     (by simp [Fintype.sum_bool])
 
