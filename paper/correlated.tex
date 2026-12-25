@@ -1,0 +1,405 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.92in,headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,microtype,booktabs,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\renewcommand{\sfdefault}{phv}
+\renewcommand{\ttdefault}{pcr}
+\usepackage[pdfborder={0 0 0},pdftitle={Pooling with correlated hidden states},pdfauthor={Research note}]{hyperref}
+\definecolor{ink}{HTML}{18334C}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{muted}{HTML}{526779}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\M}{\mathcal M}
+\newcommand{\note}[1]{\par\medskip{\sffamily\bfseries\color{accent}#1}\quad}
+\newcommand{\head}[2]{\noindent{\sffamily\bfseries\color{accent}#1}\hspace{0.65em}{\sffamily\bfseries\color{ink}\Large #2}\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}LOC-INFINITY\quad /\quad BELL LOCALITY}
+\fancyhead[R]{\small\sffamily\color{muted}RESEARCH NOTE}
+\fancyfoot[L]{\small\sffamily\color{muted}Correlated representations and the pooling inequality}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\raggedbottom
+\begin{document}
+\raggedright
+{\sffamily\bfseries\color{ink}\fontsize{24}{27}\selectfont
+Pooling with correlated hidden states\par}
+{\large\color{muted}A separability criterion and the role of linear responses\par}
+\medskip
+
+Let $\rho$ be a density matrix on finite-dimensional $A\otimes B$. Group
+tensor factors by laboratory. At length $N$ allow any distribution on pairs
+$(K,Q)$ with
+\[
+ K=K^*\text{ on } A^{\otimes N},\qquad Q\succeq0\text{ on }B^{\otimes N},
+ \qquad \tr K=\tr Q=1,\qquad
+ \E[K\otimes Q]=\rho^{\otimes N}.                                      \tag{1}
+\]
+Assume integrability. The distribution may change with $N$ and may use
+entangled states within Bob's laboratory. The matrices in a pair can be
+correlated in any way. Given a finite POVM $(M_a)$ on Alice, write
+$p_a=\tr M_a K$. A score is $r_a=\tr D_a Q$ for Hermitian $D_a$.
+Say this measurement passes pooling if for every score list,
+\[
+    \mathcal P=\E\sum_{a,b}p_a p_b|r_a-r_b|\ge0.                       \tag{2}
+\]
+It is equivalent to test only effects $0\preceq D_a\preceq I$, by a common
+shift and positive scaling. The potentially negative infinite part of
+(2) is excluded by the inequality. Binary score lists already force the
+second moments we need.
+
+\note{Theorem.}
+A state is separable if and only if for unbounded lengths there exist
+representations (1) passing (2) for every measurement.
+In fact, if $\rho$ is entangled, there is a \emph{single finite one-site
+POVM} $M$ such that for every sufficiently large $N$ no representation
+(1) passes (2) even for $M^{\otimes N}$. This holds even if the choice of
+representation may depend on that POVM. With a common representation for
+all tests, it suffices to require pooling for products of projective bases.
+
+\note{Why this is different from Bell locality.}
+The linear formula for $p$ respects every linear relation among the
+effects, separately at every hidden draw. The proof exploits this for a
+redundant measurement. A local strategy can choose arbitrary probabilities
+depending on the whole measurement. Even the requirement of linearity for
+Bob alone would define a more specialized task than the ordinary Bell
+problem. Thus this is a theorem about a sufficient condition. No Bell
+inequality is inferred.
+
+\note{Proof plan.}
+An entanglement witness produces bounded functions of an answer and a
+local density matrix with an expected signed product growing exponentially.
+Conditioning on extra Bob sites lets us work with product hidden states at
+each fixed length. Thresholds and Fourier expansions give a polynomial
+upper bound for the very same product. We give each step below.
+
+\newpage
+\head{1}{A measurement chosen from a witness}
+Suppose $\rho$ is entangled. By strict separation from the compact convex
+set of separable states, choose a Hermitian $W$ strictly positive on unit
+product vectors with $\tr(W\rho)<0$. A scalar shift gives strictness on
+both sides. Define $H(q)$ on Alice by
+\[
+ \tr(R H(q))=\tr[(R\otimes q)W].
+\]
+It is linear and uniformly positive definite on Bob's compact set of
+density matrices $q$.
+
+\note{A finite cone.}
+There is a POVM $M_i$ and there are real polynomials $g_i(q)>0$ in the real
+matrix coordinates such that, for a sufficiently small $\delta>0$,
+\[
+               H(q)+\delta I=\sum_i g_i(q)M_i .                     \tag{3}
+\]
+Here is a construction. Fix a real basis $F_1,\ldots,F_s$ of the Hermitian
+matrices. At any $q_0$ choose $\epsilon>0$ so $H(q_0)\pm\epsilon F_j$
+are positive definite. If $H(q)-H(q_0)=\sum x_j F_j$, the coefficients
+$1/(2s)\pm x_j/(2\epsilon)$ on these $2s$ matrices are positive nearby
+and give $H(q)$ exactly. A finite cover and a continuous partition of
+unity give continuous nonnegative coefficients on a finite list of
+positive matrices spanning the Hermitian space.
+
+Spectrally decompose each listed matrix and include its entire eigenbasis.
+Use a uniform mixture of these bases as a POVM, keeping the basis index
+in each outcome. Absorb the eigenvalues and the mixture weight into the
+coefficients. Adding $\delta$ to every coefficient gives a uniform positive
+margin, with $\tr[(W+\delta I)\rho]<0$ still. Approximate the coefficients
+uniformly by polynomials. To restore exact equality apply a fixed linear
+right inverse of $(b_i)\mapsto\sum_i b_i M_i$ to the residual and add the
+result. This is a polynomial correction. The right inverse is bounded in
+finite dimension, so sufficiently close approximation preserves strict
+positivity. This proves (3).
+
+Choose $\gamma>0$ small. The polynomials $f_i=1-\gamma g_i$ are strictly
+between zero and one and
+\[
+ \sum_i f_i(q) M_i=I-\gamma(H(q)+\delta I),\quad
+ T=I-\gamma(W+\delta I),\qquad \lambda=\tr(T\rho)>1.                 \tag{4}
+\]
+If (1) holds at length $k$ with $Q=q_1\otimes\cdots\otimes q_k$, use
+$M^{\otimes k}$ with answers $a=(a_1,\ldots,a_k)$. Tensor (4) and
+contract with the actual $K$ to obtain
+\[
+ \E\sum_a p_a\prod_{j=1}^k f_{a_j}(q_j)
+  =\E\tr[(K\otimes Q)T^{\otimes k}]=\lambda^k.                      \tag{5}
+\]
+Only the stated product form of $Q$ is used. No independence in the
+distribution and no product form of $K$ is needed.
+
+\newpage
+\head{2}{Conditioning keeps the full inequality}
+Suppose for contradiction that (1) and (2) hold for $M^{\otimes N}$
+along an unbounded sequence of lengths. Fix $k$. We first construct a
+representation at length $k$ with product $Q$, still passing (2) for the
+same repeated measurement.
+
+\note{Marginals and an observation.}
+Permute the sites jointly in any order. Keep $k$ sites, put the identity
+on all other Alice sites, and use the same scores across the ignored
+labels. The row then uses the partial trace $K'$ on the retained sites.
+The sum in (2) groups exactly under this operation.
+
+Measure any other Bob sites with a POVM $B_y$. Write $w_y$ for the Born
+probability under $Q$, and $Q'_y$ for the conditional state of the retained
+Bob sites. Weight the hidden law by $w_y$ and normalize, ignoring outcomes
+of zero probability. The product identity for $\rho^{\otimes N}$ gives
+\[
+                         \E_y[K'\otimes Q'_y]=\rho^{\otimes k}.
+\]
+Here $\E_y$ is expectation under the reweighted law. Indeed, the partial
+trace on the unused Alice sites leaves $\rho_B$ on their partners,
+and testing them with $B_y$ gives just the normalizing probability.
+For the new scores $r_a=\tr D_a Q'_y$, the old tests $D_a\otimes B_y$
+with identities on unused sites give $w_y r_a$. All absolute differences
+scale by $w_y$, so (2) is preserved, even for each $y$ separately.
+Mixing these laws, choices of sites and orders preserves both assertions.
+
+\note{Second moments and compactness.}
+For a single answer $a$, a constant score one there and zero elsewhere
+gives $2\E[p_a(1-p_a)]\ge0$. Therefore
+\[
+ \sum_a \E p_a^2\le1 .                                               \tag{6}
+\]
+This also follows when the original variables were only integrable,
+since $x(1-x)\le1/4$. The $M_i$ span the Hermitian space. Their products
+span at each fixed $k$, so a fixed linear left inverse reconstructs $K'$
+from its row. This bounds its second moment by a finite constant depending
+on $k$. The laws are tight, and first moments involving the bounded Bob
+state pass to weak subsequential limits by uniform integrability.
+
+Pooling also passes to the limit. For any fixed scores, shift them into
+$[0,R]$. Let $S(v)=\sum_{a:r_a\ge v}p_a$. The identity
+\[
+ \tfrac12\sum_{a,b}p_a p_b|r_a-r_b|
+       =\sum_a p_a r_a-\int_0^R S(v)^2\,dv                             \tag{7}
+\]
+follows by integrating the two threshold indicators for each pair.
+The last integral equals $\sum_{a,b}p_a p_b\min(r_a,r_b)$, a continuous
+nonnegative function. Its expectation is lower semicontinuous under weak
+convergence. The first term passes by the first-moment bound, as required.
+
+\newpage
+\head{3}{Obtaining product states on Bob's sites}
+Fix a finite informationally complete POVM on a Bob site, with $m$ outcomes.
+For instance, mix a computational basis measurement with bases containing
+the real and imaginary two-coordinate superpositions for each pair of
+coordinates. The outcome probabilities determine every matrix entry.
+
+Given a hidden $Q$ on $N$ sites, consider the classical word obtained by
+applying this POVM on every site. Expose its coordinates in a uniformly
+random order $\pi$ and denote the answers in that order by $X_1,\ldots,X_N$.
+Use natural logarithms and let
+\[
+ h_j=H(X_{j+1}\mid X_1,\ldots,X_j,\pi,Q),\qquad 0\le j<N.
+\]
+These numbers include averaging over the indicated conditioning variables.
+They are nonincreasing. Dropping the last observed coordinate can only
+increase conditional entropy, and the two next unobserved positions are
+interchangeable in the average over orders. The statement works without
+any symmetry assumption on the hidden states.
+
+Choose $j$ uniformly in $\{0,\ldots,N-k\}$. Condition on the first $j$
+outcomes and retain the next $k$ sites, exactly as in Section 2. Write
+$Q'$ for their conditional state and $q_i$ for its marginals. Let $P$
+be the conditional outcome distribution for those $k$ sites and $P_i$
+its marginals. The entropy chain rule gives, at fixed $j$,
+\[
+ \E D_{\rm KL}(P\|P_1\otimes\cdots\otimes P_k)
+     =\sum_{l=0}^{k-1}(h_j-h_{j+l}).
+\]
+Summing over $j$ telescopes. Since $0\le h_j\le\log m$, averaging over
+$j$ bounds this by $k(k-1)\log m/[2(N-k+1)]$.
+Pinsker's inequality and Cauchy--Schwarz give
+$\E\|P-\bigotimes P_i\|_1\to0$.
+
+The tensor of $k$ copies of the measurement remains informationally
+complete. At fixed $k$ its linear left inverse has finite norm from the
+classical $\ell^1$ norm to trace norm. Hence
+\[
+                 \E\|Q'-q_1\otimes\cdots\otimes q_k\|_1\to0 .
+\]
+Take a weak subsequential limit as in Section 2. The norm in this display
+is a bounded continuous function of $Q'$, so the limit has product Bob
+states almost surely. The limit still obeys (1) and (2) at length $k$.
+This works for every $k$, with possibly unrelated limits. In particular
+(5) is valid for each such representation.
+
+We next bound the left side of (5) by a polynomial in $k$. The estimates
+will be uniform over all the representations just obtained.
+
+\newpage
+\head{4}{From thresholds to polynomial phases}
+Suppose a legal real score $r_a$ satisfies $|r_a|\le R$. Shift by $R$
+and use (7) on $[0,2R]$. By (2) and Cauchy--Schwarz,
+\[
+ G=\E\int_0^{2R} S(v)^2\,dv \le \E\int_0^{2R} S(v)\,dv
+ \le \sqrt{2R G}.
+\]
+Thus $G\le 2R$. Integrating the derivative of $e^{\ii v}$ against the
+thresholds gives, with the norm taken over the hidden law,
+\[
+                \left\|\sum_a p_a e^{\ii r_a}\right\|_2\le 1+2R.      \tag{8}
+\]
+The shift has no effect on this norm.
+
+\note{Polynomial phases.}
+Write $x_j=(e_{a_j},q_j)$, where $e_i$ is the indicator vector of label
+$i$ and $q_j$ is in real matrix coordinates. Let $P$ be a fixed real
+polynomial in $x$. For choices $s_j\in\{0,1,-1\}$ and frequency vectors
+$\xi_j$, we claim
+\[
+ \left\|\sum_a p_a
+  \exp\Big(\ii\sum_{j=1}^k [s_jP(x_j)+\xi_j\cdot x_j]\Big)\right\|_2
+ \le C(1+k)^C \left(1+\sum_j\|\xi_j\|_1\right).                     \tag{9}
+\]
+Constants depend on the fixed polynomial and one-site data. To prove
+this, expand $P$ as a finite sum of powers of real affine forms, using
+polarization. For example $d!\prod_{i=1}^d y_i$ equals the alternating
+sum of the $d$th powers of all subset sums, with coefficient
+$(-1)^{d-|S|}$ at $S$. Rescale the forms into $[-1,1]$ on the compact
+one-site domain.
+
+For one form $b$ and each of the two groups of positions $s_j=\pm1$,
+Newton's identities express the sum of $b(x_j)^d$ in terms of elementary
+symmetric functions of orders at most $d$. Use zero for orders greater
+than the group size. Each elementary symmetric function is a legal score
+on the product $Q$. Given the word $a$, every monomial uses each $q_j$
+at most once, with a constant on a site represented by the identity.
+Normalize order $l$ by $k^l$. Collect all these scores into
+$Y_a\in[-1,1]^b$ of fixed dimension $b$. We have
+$\sum_j s_jP(x_j)=P_k(Y_a)$ with degrees bounded independently of $k$
+and coefficients bounded by a fixed polynomial in $k$, uniformly over
+the two groups.
+
+On $[-2,2]^b$ multiply $e^{\ii P_k}$ by a fixed smooth cutoff equal
+to one on the unit box and supported in the interior, and extend
+periodically. Its Fourier coefficients satisfy
+$\sum_m(1+\|m\|_1)|c_m|\le C(1+k)^C$.
+Indeed all derivatives of any fixed order grow at most polynomially.
+Integrate by parts $b+3$ times along a largest frequency coordinate.
+Each phase $(\pi/2)m\cdot Y_a+\sum_j\xi_j\cdot x_j$ is a legal linear
+score on $Q$ of size at most $C'(\|m\|_1+\sum_j\|\xi_j\|_1)$.
+Apply (8) termwise and the triangle inequality to obtain (9).
+
+\newpage
+\head{5}{Recovering the exact bounded product}
+One cannot simply approximate each $f_i$ to fixed uniform error inside
+the signed product. The absolute mass of the row could grow exponentially.
+The following exact expansion controls the sum of the absolute weights.
+
+Write $F(e_i,q)=f_i(q)$, using the polynomial
+$F(s,q)=\sum_i s_i f_i(q)$. Let $X$ be the compact set of allowed
+$(e_i,q)$. Choose $c$ with $\sup_X|F|<c<1$. On a neighborhood of $X$
+with compact closure, $|F/c|$ stays bounded strictly below one.
+Approximate $\arccos(F/c)$ there by a real polynomial $P$ to arbitrary
+accuracy in a fixed finite number of derivatives. The power series
+of $\arccos$ at zero gives such polynomials directly.
+
+Fix a smooth cutoff supported in that neighborhood and equal to one on
+$X$. Multiply the residual $F-c\cos P$ by the cutoff and extend periodically
+on a sufficiently large box. Its Fourier series has coefficients
+$b_\xi$ satisfying
+\[
+ \sum_\xi |b_\xi| < 1-c,\qquad
+ \sum_\xi |b_\xi|\|\xi\|_1<\infty .
+\]
+Indeed choose the derivative accuracy above through order $\dim(x)+3$
+and apply the same integration-by-parts bound as in Section 4. In
+particular we have the exact identity on $X$
+\[
+     F(x)=\tfrac c2 e^{\ii P(x)}+\tfrac c2 e^{-\ii P(x)}
+              +\sum_\xi b_\xi e^{\ii\xi\cdot x}.                       \tag{10}
+\]
+All coefficients here are independent of the label. Including its
+indicator in $x$ is what gives this feature.
+
+Expand the product of $k$ copies of (10). The absolute coefficients
+sum to at most one. Their sum weighted by $\sum_j\|\xi_j\|_1$ is at most
+$k\sum_\xi |b_\xi|\|\xi\|_1$, with zero frequency for either polynomial
+term. For fixed $k$ all interchanges are justified by absolute summability
+and (6). Applying (9) termwise now gives
+\[
+ \lambda^k
+ =\left|\E\sum_a p_a\prod_j f_{a_j}(q_j)\right|
+ \le C(1+k)^C\left(1+k\sum_\xi |b_\xi|\|\xi\|_1\right).
+\]
+The constants are fixed, and $\lambda>1$. This contradiction proves
+the asserted impossibility. Conversely, the product of a finite
+separable decomposition gives (1) with $K\succeq0$ at all lengths.
+Then (2) holds pointwise.
+
+\note{Projective tests.}
+The chosen POVM is a recorded mixture of bases. For fixed hidden
+matrices the threshold function for that mixture is the same mixture
+of the individual threshold functions. By convexity of the square,
+(7) for the mixture is at least the average of (7) for the component
+measurements. This applies to the products of bases as well. Thus a
+single representation passing all product bases passes our repeated
+POVM, proving the remaining assertion.\hfill$\square$
+
+\newpage
+\head{6}{Which requirement fails?}
+At one site, a linear response $p_i=\tr(M_i K)$ means that
+$\sum_i u_i M_i=0$ forces $\sum_i u_i p_i=0$ at each draw. In contrast,
+an ordinary response to the POVM may be any probability vector. The
+separating calculation in (5) needs the former property.
+
+For a simple example consider a recorded mixture of two bases, each
+used half the time. In operator terms the effects in each group sum
+to $I/2$. The linear rule must give each group exactly half the mass
+on each draw. An ordinary response to that single, larger measurement
+can choose a group deterministically, provided the observed statistics
+are correct on average. Even when the bases are treated as separate
+questions, Alice may choose a different response function for each.
+The remaining cross-basis linear relations need not hold pointwise.
+
+\note{A direct check on the candidate.}
+For $W=(23I-3F)/1448$ the note on the finite phase construction gives
+a full pooled failure at length 76 and a positive replacement row for
+the same measurement and every linear score. The construction in this
+note has a different quantifier. It produces a measurement that defeats
+\emph{every} choice of signed representation at sufficiently large
+length. It provides no numerical cutoff for this stronger assertion.
+
+\note{Relation to independent representations.}
+When the law is a fixed independent product there is a more quantitative
+answer. The companion note on product measurements gives the exact
+exponential rate as a one-copy semidefinite optimization for finite
+support and a specific product strategy at 28,000 copies. The present
+proof dispenses with independence and with fixing the law in advance.
+It uses finite dimension to reconstruct moments from a spanning POVM
+and to condition on a finite informationally complete Bob measurement.
+
+\note{Verification scope.}
+This note gives a mathematical proof. The accompanying Lean project
+checks the explicit finite-prior bounds and positive replacement in
+the separate finite construction. The general theorem here uses
+standard finite-dimensional convex separation, compactness of tight
+laws, the entropy chain rule, Pinsker's inequality, polynomial
+approximation and elementary Fourier estimates. It has no numerical
+or computational assumption.
+
+\raggedright\note{Definitions.}
+The pooled expression is the one in
+\href{https://github.com/bodier123/loc-infinity/blob/a8e863e9651e3a4d0b1f39a62526702e6a4583b1/Goal.lean}{\texttt{Goal.lean}}
+of \texttt{bodier123/loc-infinity}, generalized in (1).
+The supplied \emph{LocInfinity} archive, in particular
+\emph{Werner 134}, pp.~9--11, discusses conditioning a hidden-state
+model on additional sites. Here the reweighting uses homogeneity of
+(2), and the second-moment estimate (6) handles signed matrices.
+The distinction from the ordinary problem is essential for
+\href{https://openquantumproblems.com/p/N12}{Open Quantum Problems N12}.
+\end{document}

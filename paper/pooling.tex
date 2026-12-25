@@ -1,0 +1,493 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.92in,headheight=15pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,microtype,booktabs,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\renewcommand{\sfdefault}{phv}
+\renewcommand{\ttdefault}{pcr}
+\usepackage[pdfborder={0 0 0},pdftitle={Pooling with product measurements},pdfauthor={Research note}]{hyperref}
+\definecolor{ink}{HTML}{18334C}
+\definecolor{accent}{HTML}{00695F}
+\definecolor{muted}{HTML}{526779}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\M}{\mathcal M}
+\newcommand{\note}[1]{\par\medskip{\sffamily\bfseries\color{accent}#1}\quad}
+\newcommand{\head}[2]{\noindent{\sffamily\bfseries\color{accent}#1}\hspace{0.65em}{\sffamily\bfseries\color{ink}\Large #2}\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}LOC-INFINITY\quad /\quad BELL LOCALITY}
+\fancyhead[R]{\small\sffamily\color{muted}RESEARCH NOTE}
+\fancyfoot[L]{\small\sffamily\color{muted}Independent copies and signed responses}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\raggedbottom
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont Pooling with product measurements\par}
+{\large\color{muted}A finite counterexample and an exact rate for a repeated measurement\par}
+\medskip
+\textbf{Result.} The full inequality \texttt{Lending.Pooled} in \texttt{Goal.lean} fails at
+$28{,}000$ copies, and hence at every larger length. A product of one fixed
+projective measurement suffices. All scores can be realized by positive
+product operators, after a common scaling even by effects. The companion finite proof uses a different, joint measurement to win at 76.
+
+\textbf{Scope.} The state under study is $W=(23I-3F)/1448$ on $\C^8\otimes\C^8$,
+where $F$ swaps the factors. The trace $\tr(FW)=-1/181$ certifies entanglement.
+The Bell question asks whether, at every length, all finite experiments using
+joint local POVMs on $W^{\otimes n}$ have probabilities of the form
+\[
+ P(a,b\mid x,y)=\sum_\lambda q_\lambda
+     \one\{a=f_\lambda(x)\}\one\{b=g_\lambda(y)\}.
+\]
+Each player sees their entire local question. All outcomes count. The
+pooled inequality is a sufficient condition for such a model. Its failure
+leaves the Bell question open. In fact, with just one Alice setting any
+quantum experiment has a local model. Sample Alice's answer in advance and
+for each Bob setting sample from his conditional law given that answer.
+
+\note{The game being refuted.}
+Draw a hidden seed with a trace-one Hermitian matrix $K$ for Alice and a density
+matrix $Q$ for Bob. The repository gives $\E[K\otimes Q]=W$. On $n$ independent
+draws write $K_{[n]}=\bigotimes_j K_j$ and similarly for $Q$. Choose a complete
+POVM $(M_a)$ and real matrix scores
+\[
+ p_a=\tr(M_a K_{[n]}),\qquad
+ r_a=\operatorname{Re}\tr(D_a Q_{[n]}),\qquad \sum_a p_a=1 .
+\]
+The $p_a$ can be negative. The goal in \texttt{Pooled} is to exclude a negative value of
+\[
+ \mathcal P=\E\sum_{a,b}p_a p_b |r_a-r_b|.\tag{1}
+\]
+Both indices run over Alice's entire answer set. At each seed the integrand
+is at most $2(\max_a r_a-\sum_a p_a r_a)$. Thus a positive result in (1)
+controls a Bell score. A large negative value need not give any such advantage.
+
+\note{Strategy.}
+Order the answers by their scores. The signed mass above a threshold can
+leave $[0,1]$. A square of that mass appears with a minus sign in (1).
+A complex power of a positive score detects large squares. Under product
+play this power factors, so one strict gain compounds at every copy.
+The complex power occurs only in the proof. The actual scores stay real and linear.
+
+\newpage
+\head{1}{A certificate from one copy}
+Fix a seed and real coefficients $p_a$ summing to one. Suppose
+$0<l\le r_a\le u$ and set $S(v)=\sum_{a:r_a\ge v}p_a$ for $0\le v\le u$.
+The integral of the product of two threshold indicators is the smaller
+of the two scores. Therefore
+\[
+ \frac12\sum_{a,b}p_a p_b|r_a-r_b|
+ = \sum_a p_a r_a-\int_0^u S(v)^2\,dv .\tag{2}
+\]
+This accounts for all ties and all pairs, including every outcome a measurement
+uses to complete the identity.
+
+Let $s=1/2+\ii\tau$ for $\tau\in\R$, with $v^s=\exp(s\log v)$ on positive reals.
+Integration of the derivative of $v^s$ gives
+\[
+ \sum_a p_a r_a^s=l^s+ s\int_l^u v^{s-1}S(v)\,dv .
+\]
+Apply Cauchy--Schwarz in $\C\oplus L^2([l,u])$ to the scalar factor
+$\sqrt l$ and the function $S$. The other vector has squared norm
+$1+|s|^2\log(u/l)$. Since $S=1$ below $l$, this yields
+\[
+ \left|\sum_a p_a r_a^s\right|^2
+ \le \big(1+|s|^2\log(u/l)\big)\int_0^u S(v)^2\,dv .\tag{3}
+\]
+In particular the penalty is linear in the log of the score range.
+
+\note{The repetition bound.}
+Use one POVM $(M_i)$ with signed row $p_i$ and scores $h_i\in[l,u]$ on
+one draw. Define
+\[
+ B=\E\sum_i p_i h_i, \quad
+ L=\E\sum_i p_i h_i^s,\quad
+ J=\E\left|\sum_i p_i h_i^s\right|^2\ge |L|^2 .
+\]
+On $n$ copies return all $n$ answers, using $M_{\mathbf i}=\bigotimes_j M_{i_j}$.
+Give the word the single score $r_{\mathbf i}=\prod_j h_{i_j}(Q_j)$.
+Products of real tests are allowed because one may take each single-site
+operator Hermitian and tensor them. The signed row factors as well.
+Use (3) with endpoints $l^n,u^n$, take expectations, and apply independence
+to both terms of (2). This proves
+\[
+ \boxed{\displaystyle
+ \frac{\mathcal P_n}{2}\le B^n-\frac{J^n}{1+n|s|^2\log(u/l)}
+ \le B^n-\frac{|L|^{2n}}{1+n|s|^2\log(u/l)} .}\tag{4}
+\]
+If $B>0$ and $|L|^2>B$, the right side is eventually negative.
+The same conclusion applies to $J>B$. The explicit certificate below
+uses only $L$ and $B$. This lets us average over the hidden variables
+before taking the square. No independence between two answers at the
+same seed is assumed.
+
+\newpage
+\head{2}{A measurement and seven signed weights}
+Pair consecutive coordinates $(j,k)=(0,1),(2,3),(4,5),(6,7)$.
+Put $\xi=e^{\ii\pi/3}$. For each of the four pairs and $b=\pm1$ take
+\[
+ v_{j,b}=\tfrac1{\sqrt2}(e_j+b\xi e_k),\qquad M_{j,b}=v_{j,b}v_{j,b}^*,\qquad
+ X_{j,b}=16b\operatorname{Re}(\bar\xi Q_{kj}).
+\]
+The eight vectors are orthonormal. Give the outcome the score
+$h_{j,b}=1+t X_{j,b}$ for $0<t<1/8$. In a matrix unit notation this is
+the test on $Q$ with operator
+$D_{j,b}=I+8tb(\bar\xi E_{jk}+\xi E_{kj})$. Its eigenvalues lie in
+$[1-8t,1+8t]$. Dividing every $n$-site operator by $(1+8t)^n$ makes it
+an effect and preserves the sign in (1). The following calculation uses
+the unscaled scores.
+
+\note{The prior in \texttt{Merge/PhaseBase.lean}.}
+With probability $21/181$ take $K,Q$ to be two distinct coordinate
+projectors, uniformly ordered. All $X$ are zero and the row totals one.
+Otherwise choose a nonzero binary three-vector $c$ uniformly. Let
+$d_j=c\cdot j\pmod 2$, let $u_j$ be independent uniform fourth roots,
+and let $z$ be a uniform sixth root independent of the other draws.
+Set $v_j(z)=(1+\ii)u_j z^{d_j}/4$, $Q=v(z)v(z)^*$ and
+$K=(161v(-z)v(-z)^*-Q)/160$. Then
+\[
+ X_{j,b}=2b\operatorname{Re}(\bar\xi u_k\bar u_j z^{d_k-d_j}),
+ \qquad
+ p_{j,b}=\frac{1+\gamma X_{j,b}/2}{8},
+ \qquad
+ \gamma=\begin{cases}1&d_j=d_k,\\-81/80&d_j\ne d_k.\end{cases}
+\]
+For each pair, three cuts out of seven leave the digits together.
+There $X$ is uniform on $\{-\sqrt3,-1,1,\sqrt3\}$. The other four cuts
+give a uniform twelfth root before taking twice the real part.
+The two endpoints then have multiplicity one and the other five values
+have multiplicity two. These are marginal counts, which suffice by linearity.
+
+Write $w_x=\E\sum_{i:X_i=x}p_i$ where $i=(j,b)$. Including both parts of
+the prior gives the following complete signed law.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$x$ & $-2$&$-\sqrt3$&$-1$&$0$&$1$&$\sqrt3$&$2$\\
+\midrule
+$3801w_x$ & $322$&$680-18\sqrt3$&$662$&$761$&$698$&$680+18\sqrt3$&$-2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The row sums to one and $\sum_x x w_x=-24/181$.
+Only $x=2$ has negative mass. A label there has $p_i=-1/640$.
+All other labels have $p_i\ge0$, including on the coordinate atoms.
+Consequently
+\[
+ B=1-24t/181,\qquad L=\sum_x w_x (1+t x)^s,\qquad [l,u]=[1-2t,1+2t].
+\]
+\newpage
+\head{3}{An explicit negative full sum}
+Choose the following exact rationals, written as terminating decimals,
+\[
+ t=0.02169668111440126,\quad w=1141748391.8556542,
+ \quad s=1/2+2\pi\ii w,\quad n=28000.
+\]
+The frequency $w$ is an auxiliary parameter in (3). The reason for
+this choice is that $w\log(1+tx)$ lies near integers at the six
+nonnegative weights and a half-integer at the negative weight.
+A common phase rotation by $2\pi/1600$ reduces the error.
+
+Let $y=1+t x$. The table supplies bounds
+$|w\log y+1/1600-k|\le e/10^6$ and $\sqrt y\ge r/10^8$.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$x$&$k$&$e$&$r$\\
+\midrule
+$-2$&$-50651394$&49&97806269\\
+$-\sqrt3$&$-43733619$&274&98103019\\
+$-1$&$-25044839$&192&98909216\\
+$0$&$0$&625&100000000\\
+$1$&$24507239$&1186&101079012\\
+$\sqrt3$&$42120059$&467&101861658\\
+$2$&$48499473+1/2$&25805&102146628\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproduction, enclose $\sqrt3$ between $1.73205080756887729352$
+and the next number at the same decimal place. Square the endpoints to
+verify them. At the resulting endpoints for $u=tx$ evaluate
+$-\sum_{j=1}^{16}(-u)^j/j$. The error in $\log(1+u)$ is at most
+$20^{-17}(20/19)$ since $|u|<1/20$, and is zero for $u=0$.
+Use monotonicity of the log between endpoints. The square-root bounds
+follow by squaring positive rationals.
+
+Since $\cos(2\pi v)\ge 1-20v^2$, the real part of the rotated sum gives
+\[
+ |L|\ge \sum_x |w_x|\frac{r_x}{10^8}
+       \left(1-20\left(\frac{e_x}{10^6}\right)^2\right)
+       >\sqrt{1.001916\,B}.
+\]
+For the last inequality one squares the sum of the lower bounds.
+Finally,
+\[
+ 1+n|s|^2\log(u/l)
+ \le 1+28000(1/4+40w^2)\frac{4t}{1-2t}
+ < (121/100)^{280} < 1.001916^{28000},
+\]
+where $u/l=(1+2t)/(1-2t)$. The last comparison uses $1.001916^{100}>1.21$.
+Equation (4) now gives $\mathcal P_n<0$ strictly. Tensoring each of the
+full effects and each score operator with an identity leaves (1) unchanged.
+The script \texttt{python3 scripts/check\_pooling.py} checks the counts and
+rational inequalities. It does not rely on floating-point comparisons.
+
+\newpage
+\head{4}{The exact growth rate for a fixed measurement}
+Here is a general solution of the repeated pooling game. First assume a finite
+seed law with trace-one Hermitian $K$ and density matrices $Q$. Keep one
+measurement fixed, repeat it independently and allow all word scores linear
+on $Q_{[n]}$. Allow $K$ to have additional randomness at fixed $Q$. Write
+\[
+ C(q)=\E[p p^{\mathsf T}\mid Q=q],\qquad m(q)=C(q)\one=\E[p\mid Q=q].
+\]
+For any positive semidefinite real matrix $C$ set
+\[
+ d(C)=\max_{U\succeq0,\ U_{ii}=1}\tr(CU)
+      =\min_{\diag(y)\succeq C}\sum_i y_i,\qquad \eta=\E d(C(Q)).
+\]
+This is the usual semidefinite optimization over Gram matrices of unit
+vectors. Both sides attain their optima by strict feasibility (use an identity
+matrix and a sufficiently large scalar diagonal). Since $\one\one^{\mathsf T}$
+is feasible and $\one^{\mathsf T}C(q)\one=1$, always $\eta\ge1$.
+
+\note{Theorem.}
+Let $G_n$ be the supremum of $\E\int_0^1 S(v)^2\,dv$ over allowed scores
+in $[0,1]$ on the support of the law. Let $V_n$ be the supremum of
+$-\mathcal P_n/2$ over the same scores. Then
+\[
+ \lim_{n\to\infty} G_n^{1/n}=\lim_{n\to\infty}(1+V_n)^{1/n}=\eta .\tag{5}
+\]
+The full sum is nonnegative for all scores at all lengths for this repeated
+measurement if and only if
+\[
+                 \diag(m(q))\succeq C(q)\quad\text{at every supported }q.\tag{6}
+\]
+This theorem concerns one fixed product measurement. The measurement
+need not be optimal among arbitrary collective POVMs.
+
+\note{Upper bound.}
+The functional $d$ is multiplicative. Tensor feasible Gram matrices for
+one direction. In the other direction tensor optimal dominating diagonals,
+which are positive semidefinite. Given a word of visible matrices, the
+conditional second moment is $C_{[n]}=\bigotimes_j C(q_j)$ by independence.
+For any threshold its indicator vector $b$ satisfies
+$b^{\mathsf T}C_{[n]} b\le d(C_{[n]})$, by the dominating diagonal.
+Thus $G_n\le\eta^n$. The constant score one gives $G_n\ge1$.
+Equation (2) and Cauchy--Schwarz imply
+\[
+ G_n-\sqrt{G_n}\le V_n\le G_n+\sqrt{G_n}.
+\]
+Indeed $\E\sum p_a r_a=\E\int_0^1 S(v)\,dv$. Taking the supremum in
+the lower bound is justified by approximating $G_n$.
+
+\newpage
+\head{5}{Making the best signs accessible}
+\note{Sign rounding.}
+For any such $C$, a vector of signs $b$ satisfies
+$b^{\mathsf T} C b\ge(2/\pi)d(C)$ for a suitable choice of $b$.
+Take unit vectors realizing an optimal $U$, and use the signs of their
+projections on a common standard Gaussian vector. Rotational symmetry
+in each two-dimensional plane gives the expected product of signs as
+$2\arcsin(U_{ij})/\pi$. The series for $\arcsin x-x$ has nonnegative
+coefficients and converges at both endpoints. Each entrywise integer
+power of $U$ is positive semidefinite by tensoring its Gram vectors.
+Taking the trace against $C\succeq0$ proves the assertion by averaging.
+
+\note{Coding the signs.}
+Fix a block of $k$ draws. Choose a good sign vector $b(q)$ at each
+distinct visible product $q=Q_{[k]}$. This determines all its factors
+by partial traces. Thus, writing $a$ for block answers,
+\[
+ \E\left|\sum_a p_a b_a(q)\right|^2 \ge (2/\pi)\eta^k.\tag{7}
+\]
+These signs need not be linear functions of $q$. Instead choose positive
+linear scores $h_a(q)\in(1-\epsilon,1)$ such that the \emph{logarithms}
+of all their values are linearly independent over $\mathbb Q$.
+To see existence, first choose real linear forms $x_a(q)$ whose values
+over all $(a,q)$ are distinct and strictly negative. A constant negative
+form is available from trace, and each forbidden equality is a proper
+hyperplane in the coefficient space. Set $h_a=1+\delta x_a$ for small
+$\delta>0$. Any nontrivial integer combination of $\log(1+\delta x_a(q))$
+is a nonzero analytic function. Otherwise its first $N$ derivatives at
+zero give a Vandermonde system on the $N$ distinct nonzero numbers.
+Avoiding countably many zero sets suffices.
+
+By the continuous form of Kronecker's approximation theorem,
+$h_a(q)^{\ii\tau}$ can approximate every sign in (7) simultaneously.
+Indeed time averages of every nonconstant torus character on this line
+vanish by rational independence. Uniform trigonometric approximation then
+gives the Haar average for continuous functions, so the line meets every
+open box. Taking $\epsilon$ small and then choosing $\tau$, we may make
+$J$ in (4) as close as desired to the left side of (7).
+
+\note{Taking the rate.}
+Use these scores on $m$ independent blocks. Equation (3) gives
+$G_{km}\ge J^m/(1+m|s|^2\log(1/(1-\epsilon)))$.
+Keep $k,\epsilon,\tau$ fixed as $m\to\infty$.
+Padding any unused sites gives the same limiting lower bound at intervening
+lengths. Consequently $\liminf G_n^{1/n}\ge ((2/\pi)\eta^k)^{1/k}$.
+Now let $k$ grow. This proves (5).
+
+\newpage
+\head{6}{What positivity would force}
+Equality $d(C(q))=1$ holds precisely under (6). Indeed if an optimal
+diagonal has trace one, its difference with $C(q)$ is positive semidefinite
+and has zero quadratic form on $\one$. It therefore kills $\one$, forcing
+the diagonal to equal $\diag(m(q))$. The converse follows from its trace.
+Thus if (6) fails on an atom, (5) gives a negative pooled sum at some length.
+
+If (6) holds, it tensors. For each threshold vector $b$ at fixed visible word
+we have $b_i^2=b_i$, and therefore
+\[
+ \E[S(v)^2\mid Q_1,\ldots,Q_n]
+ \le b^{\mathsf T}\diag(m_{[n]}) b=\E[S(v)\mid Q_1,\ldots,Q_n].
+\]
+Integrating proves (1) is nonnegative. A common shift and positive scaling
+reduce arbitrary real scores on finite support to $[0,1]$. This proves the
+equivalence in Section 4.
+
+\note{Consequence for any finite independent representation.}
+If (1) holds at all powers for every measurement, apply (6) to the
+two-outcome POVM $P,I-P$ for each rank-one projector $P$. The diagonal
+entries give $\E[p_P\mid Q=q]\ge\E[p_P^2\mid Q=q]\ge0$.
+Hence $\overline K(q)=\E[K\mid Q=q]$ is positive semidefinite of trace one.
+The represented state $\E[K\otimes Q]=\E[\overline K(Q)\otimes Q]$
+is separable. Conversely every separable state admits a finite product
+decomposition with positive $K$, so it has an independent representation
+passing (1) pointwise at all lengths. This is an equivalence about a
+particular proof method. A Bell-local model can depend on the measurement
+menu and the number of copies.
+
+\note{Exact answer for the basis in Section 2.}
+For this measurement the signs of the $p_i$ are functions of $Q$ alone.
+Thus the sign vector realizes the upper bound
+$d(C(q))\le \E[(\sum_i|p_i|)^2\mid Q=q]$ coming from $|U_{ij}|\le1$.
+Write $H$ for the number of labels with $X=2$. Then $\sum |p_i|=1+H/320$.
+
+At a split cut put $z=\exp(\ii\pi h/3)$. A pair is eligible for an $X=2$
+label precisely if $h(d_k-d_j)\equiv1\pmod 3$. Among the four split cuts,
+one has four equal orientations and the other three have two of each.
+If there are $j$ eligible pairs, $H$ has the binomial law with $j$ trials
+of probability $1/2$ because their fourth roots are independent.
+Unconditionally $j=4$ with probability $160/3801$ and $j=2$ with
+probability $960/3801$, with $j=0$ otherwise. Hence
+\[
+ \E H=1280/3801,\qquad \E H^2=2240/3801,\qquad
+ \boxed{\eta=1+\frac{2567}{1216320}} .
+\]
+This is the exact asymptotic base in (5), independently of the finite
+choice of frequency.
+
+\newpage
+\head{7}{Continuous hidden distributions}
+The finite-support assumption can be dropped from the obstruction. Here
+is a proof that avoids encoding a separate phase for each atom. Assume
+$K$ is square integrable, $Q$ is a density matrix in finite dimension,
+$\tr K=1$ and the pairs $(K,Q)$ are independent and identically distributed
+across sites. Fix one finite POVM. Then pooling at every length for its
+repetitions still implies (6) almost surely.
+
+\note{Linear scores.}
+Suppose (1) is nonnegative for all allowed scores. For a real score list
+$r$ with $|r_a|\le R$, shift by $R$ and integrate thresholds over $[0,2R]$.
+By (2), $\E\int S^2\le\E\int S\le(2R\E\int S^2)^{1/2}$.
+Thus $\E\int S^2\le 2R$. Integrating the derivative of $\exp(\ii v)$ and
+using Cauchy--Schwarz gives
+\[
+ \left\|\sum_a p_a\exp(\ii r_a)\right\|_{L^2}\le 1+2R.\tag{8}
+\]
+This bound holds for every length, with $a$ then denoting the entire word.
+
+\note{Polynomial phases.}
+For each local label $i$, let $g_i(q)$ be a real polynomial in the real
+coordinates of $q$. By polarization it is a finite sum of powers of real
+linear forms, including constants via trace. For instance the product of
+$d$ numbers is $1/d!$ times the alternating sum of the $d$th powers of
+their subset sums. Combine all labels' lists, using zero on other labels,
+and rescale so each linear form $x_i(q)$ is in $[-1,1]$.
+
+For each such list and exponent $d$, the power sum of $x_{a_j}(Q_j)$ over
+all positions $j$ is, by Newton's identities, a fixed polynomial in the
+first $d$ elementary symmetric functions of these numbers. Each elementary
+symmetric function is a legal linear test of $Q_{[n]}$, since every site
+occurs at most once per monomial. Normalize the function of order $r$ by
+$n^r$. Collect these scores into $Y_a\in[-1,1]^D$, with $D$ independent of $n$.
+Then $\sum_j g_{a_j}(Q_j)=P_n(Y_a)$ for polynomials $P_n$ of bounded degree
+whose coefficients grow at most polynomially in $n$.
+
+On $[-2,2]^D$ multiply $\exp(\ii P_n)$ by a smooth cutoff equal to one on
+$[-1,1]^D$ and supported in the interior. Extend periodically. Its Fourier
+coefficients $c_k$ satisfy
+$\sum_k(1+\|k\|_1)|c_k|\le\operatorname{poly}(n)$.
+Indeed all derivatives of each fixed order grow at most polynomially,
+and $D+3$ integrations by parts along the largest frequency coordinate
+give the summable bound. Applying (8) to the linear phases
+$(\pi/2)k\cdot Y_a$ and summing the series by the triangle inequality yields
+\[
+ \left\|\sum_i p_i\exp(\ii g_i(Q))\right\|_2^n
+ =\left\|\sum_a p_a\exp(\ii P_n(Y_a))\right\|_2
+ \le \operatorname{poly}(n).
+\]
+
+\newpage
+\head{8}{The boundary of the obstruction}
+Take $n$th roots of the last bound. For a real vector $v$, a real polynomial
+$f$ and any real $t$, choose $g_i=t v_i f$. Then
+\[
+ \E\left|\sum_i p_i\exp(\ii t v_i f(Q))\right|^2\le1.
+\]
+Equality holds at $t=0$. Its second derivative there is nonpositive.
+Differentiation is valid since $f$ is bounded on the compact set of density
+matrices and $K$ is square integrable. Consequently
+\[
+ \E\big[f(Q)^2 v^{\mathsf T}\big(\diag(m(Q))-C(Q)\big)v\big]\ge0 .
+\]
+Approximate square roots of nonnegative continuous tests uniformly by
+polynomials. By regularity of finite Borel measures on this compact set,
+the quadratic form is nonnegative almost surely. Intersect over rational
+vectors and use continuity in $v$ to get (6). In particular, intersecting
+over a countable dense set of rank-one projector tests gives the same
+separability consequence as for finite support. The barycenter belongs to
+the separable set by compactness in finite dimension.
+
+\note{What has been solved.}
+The proposed all-length condition in the repository is false. Even allowing
+a different fixed independent distribution of signed matrices cannot make
+this condition hold at every length for an entangled state. For a fixed
+repeated measurement and a finite seed law, (5) gives an exact value on
+the exponential scale, and (6) decides whether any repetition wins.
+
+\note{What remains open.}
+Neither (6) nor a fixed independent signed representation is required by the
+ordinary Bell rules. Only the final conditional probability table must be
+in the convex hull of deterministic local tables, and a different decomposition
+may be used for each experiment. Nothing here infers a Bell violation for
+$W$, nor does it supply a local model for arbitrary collective measurements
+at all lengths.
+
+\raggedright\note{Sources and verification.}
+The definitions come from
+\href{https://github.com/bodier123/loc-infinity/tree/a8e863e9651e3a4d0b1f39a62526702e6a4583b1}{\texttt{bodier123/loc-infinity}, revision \texttt{a8e863e}},
+in particular \texttt{Goal.lean}, \texttt{Merge/PhaseBase.lean},
+\texttt{Merge/PhaseLaw.lean} and \texttt{Werner/Threshold.lean}. The
+distinction between the Bell question and a common linear response also
+appears in the supplied \emph{LocInfinity} research archive.
+For the unrestricted problem see
+\href{https://openquantumproblems.com/p/N12}{Open Quantum Problems, N12}.
+The separate note on correlated hidden states removes the independence assumption. The proof above is mathematical. The exact arithmetic script verifies the
+finite calculations in Sections 2 and 3. Its checks can be repeated without
+the Lean toolchain.
+\end{document}
