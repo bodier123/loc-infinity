@@ -352,3 +352,16 @@ example {X Y A B C : Type} [Fintype C] [DecidableEq C] [Fintype X] [Fintype Y] [
     (pos : ∀ j ∈ range (n+1), 0 ≤ orderScore M D f j) :
     score (experiment M D) f - baseline M D f ≤ (47/362)^m * (u - baseline M D f) :=
   fixed_sector_gain M D f c r inj hM u hu m low pos
+
+-- Removing the order cutoff would make the common-law guarantee false.
+open Werner.Alignment Werner.Alignment.MaskLimit in
+example {n : ℕ} (hn : 74 ≤ n) :
+    ¬ ∃ p q : Table Unit Unit (Word n) (Word n) → ℝ,
+      decode p = (1, base n) ∧ decode q = (1, allOrders n 1) ∧
+      ∀ t, p t / 2 ≤ q t := no_shared hn
+
+open Werner.Alignment.MaskLimit in
+example {n : ℕ} (hn : 74 ≤ n) : ¬ InLocalHull (allOrders n 2) := doubled hn
+
+open Werner.Alignment.MaskLimit in
+example {n : ℕ} (hn : 126 ≤ n) : ¬ InLocalHull (allOrders n 1) := unit_signs hn

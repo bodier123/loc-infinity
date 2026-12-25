@@ -236,11 +236,19 @@ and entrywise on full sheets
       \tfrac12 p\le p_\xi\le\tfrac32 p,\qquad
       P[p_\xi]=P_0+\sum_S\xi_S d_S .                                     \tag{6}
 \]
-Here $P[p]$ means the marginals of a sheet law. The same $p$ works
-regardless of the signs. Its reweighting depends on the signs, never on
-which questions were asked. Even $2\xi$ gives a nonnegative law.
-Including the lower orders in (6) remains open.
+Here $P[p]$ denotes the marginals. The same $p$ works for all signs.
+Even $2\xi$ gives a nonnegative law.
 
+\sub{Why the cutoff matters.}
+Include all nonempty $S$ and take $\xi_S=-(-1)^{|S|}$.
+Measure in the standard basis in each lab. Both report the all-zero word
+with probability $72^{-N}$ at the reference. The one-site change on this
+event is $-1/181$ times its reference value. Thus the signed marginal
+divided by $72^{-N}$ is $1-\sum_{j=1}^N\binom Nj181^{-j}=2-(182/181)^N$.
+It drops below $1/2$ at $N=74$, contradicting (6) after summing over
+sheets for this event. It becomes negative at $126$, or already at $74$
+with doubled signs. This concerns the signed array. The Born table of
+$W$ uses all positive signs.
 
 \newpage
 \heading{4. How fast can an aligned score cross?}
@@ -890,6 +898,10 @@ reference law chosen before the signs. \lean{decode_iff} spells
 out normalization and the marginals. \lean{endpoint_local} and
 \lean{local_fifty} state the critical and 50-copy conclusions with
 \texttt{QIT.Bell.IsLocal}.
+
+The all-order counterexample uses \lean{MaskLimit.allOrders_entry},
+\lean{MaskLimit.no_shared}, \lean{MaskLimit.doubled} and
+\lean{MaskLimit.unit_signs}.
 
 \lean{activeGain_eq} proves the sampling formula for $A_k$.
 \lean{step_of_alignment} proves the strict increment bound in (7)

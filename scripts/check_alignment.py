@@ -167,6 +167,25 @@ def check_word_statistic():
     assert Q(3,8)-Q(1,2) < 0
 
 
+def check_all_order_obstruction():
+    # Both labs report zero on every site in the coordinate basis.
+    # Sum the signed entries as rationals before comparing to the closed form.
+    base = Q(8 - 1, 504)
+    state = Q(23 - 3, 1448)
+    delta = state - base
+    assert delta / base == -Q(1, 181)
+    for n in (50, 73, 74, 119, 125, 126):
+        terms = [comb(n, j) * delta**j * base**(n-j) for j in range(n+1)]
+        assert sum(terms) == state**n > 0
+        shift = sum((-1)**(j+1) * terms[j] for j in range(1, n+1))
+        unit = (base**n + shift) / base**n
+        doubled = (base**n + 2*shift) / base**n
+        assert unit == 2 - Q(182, 181)**n
+        assert (unit < Q(1, 2)) == (n >= 74)
+        assert (doubled < 0) == (n >= 74)
+        assert (unit < 0) == (n >= 126)
+
+
 def check_all_string_replies():
     # Exhaust all local functions from two-bit questions to two-bit answers.
     # Correlation across coordinates invalidates naive multiplication.
@@ -187,6 +206,6 @@ if __name__ == "__main__":
         raise SystemExit("Run without -O so the assertions are enabled.")
     for test in (check_inputs, check_tails, check_steps, check_sectors, check_shared_law,
                  check_renormalization, check_profiles, check_word_statistic,
-                 check_all_string_replies):
+                 check_all_order_obstruction, check_all_string_replies):
         test()
         print("PASS", test.__name__)
