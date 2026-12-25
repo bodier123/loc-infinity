@@ -93,3 +93,36 @@ open Werner.Merge
 #check Coupling.target
 #check Coupling.with_prefix
 #print axioms Coupling.with_prefix
+
+-- Version two. The concrete frame and the one-copy claims.
+#print axioms Six.frames_exist
+#print axioms Six.frame_sampling
+#print axioms Six.words_sampling
+#print axioms Six.row_value
+#print axioms Six.one_exact
+#print axioms Six.one_copy
+#print axioms one_verified
+#print axioms one_block
+#print axioms failure_test
+#print axioms current_from_two
+#print axioms nine_bases_fail
+#print axioms Archive.interval
+#check Six.frames_exist
+#check Six.frame_sampling
+#check Six.row_nonneg
+#check Six.row_sum
+#check Six.row_value
+#check Six.one_exact
+#check Six.one_copy
+#print Werner.AllMeasurementsLocal
+#check one_verified
+#check one_majority
+#check one_block
+#check product_majority_iff
+#check failure_test
+#print Remaining
+#check current_from_two
+#check nine_bases_fail
+#check Archive.endpoint
+#check Archive.interval
+#check Archive.candidate_parameters
