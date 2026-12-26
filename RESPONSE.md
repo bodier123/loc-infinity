@@ -138,3 +138,25 @@ $$
 5t=\sum_e\operatorname{Tr}((m_e\cdot\Gamma)S_e)\le \sum_e\operatorname{Tr} S_e=1.
 $$
 The fixed update fails at $21/100$. This proof uses the equality of the old and new qubit visibilities. It does not prohibit building all the qubit rows at once for the given measurement, letting the six moment maps depend on that measurement, or using correlations beyond the six moments.
+
+## Allowing more memory in such an update
+
+There is a dimension bound that removes the complete positivity assumption on the mean in this last argument. It also applies if the memory changes at each step. It uses the [signed variation theorem](RESEARCH.md#an-obstruction-even-if-both-hidden-operators-have-signs).
+
+For an entangled state take the finite pair of probe POVMs, legal subspaces $E,F$, outcome matrix $P$ and constant $b>1$ from that theorem. Suppose
+$$
+P^{\otimes n}=\sum_e T_e
+$$
+where each $T_e$ is entrywise nonnegative and obeys the linear relations on both sides in each separate coordinate. No independence across coordinates in a branch is assumed. Write $p_e$ for the total mass in branch $e$. Then
+$$
+\sum_e p_e\,\operatorname{rank}_{\mathbb R} T_e\ \ge\ b^n. \tag{6a}
+$$
+Indeed for one branch of rank $r>0$, choose a basis $v_i$ for the column span with $\|v_i\|_1=1$ and coordinate functionals of dual norm one. To see existence, maximize the absolute determinant in any reference coordinates over $r$ vectors in the closed unit ball. The maximum is positive. Replacing one column shows the corresponding coordinate functional has norm at most one, and its value on that column gives equality. Apply the functionals to each column of $T_e$ to get row vectors $w_i$. They belong to the row span by extending each functional linearly to the ambient space. Each $\|w_i\|_1\le p_e$ by nonnegativity. Thus $T_e=\sum_i v_i w_i^T$ has a signed representation with both sets of slice relations and cost at most $r p_e$. Summing these representations and applying the variation lower bound proves (6a).
+
+For the spin task the probes may be restricted to spin effects. Take a finite sign- and permutation-symmetric set of unit vectors $u$ with $\max_u u\cdot v\ge c\|v\|$ and $c>1/\sqrt{5t}$. Compactness gives such a net. In each lab use the effects $(I+u\cdot\Gamma)/m$ where $m$ is the net size. A legal probability vector is $(1+u\cdot v)/m$ with $\|v\|\le1/c$. The estimator $5u$ has expectation $v$ since the second moment of the uniform net is $I/5$. The dot product of the two estimators has expected value $5t$ on the target and at most $1/c^2$ on legal products. This gives the strict separation used by the variation proof.
+
+In particular consider fixed updates of the form (5), with general matrix dimensions, even allowing different linear maps at every step and positive mean maps. Assume (4), completely positive $R_e$, and a positive final memory map. Start with a fixed input density giving a trace-one output under the initial memory map. After composing the identities for all $n$ sites, test both sides with the spin probes. For fixed branch history the Bob probe at each step replaces $L_e$ by the positive map
+$$
+(L_e+\textstyle\sum_j u_j L_{ej})/m.
+$$
+The product of these maps on the input is positive. It passes through the final memory and the maps $R_e$ in reverse order. Testing their output with Alice's probes gives nonnegative entries with all the required slice relations. The history's table factors linearly through the real space of Hermitian matrices at the intermediate cut after the last $L_e$, of dimension $d_e^2$ for a memory of size $d_e$. Thus $\sum p_e d_e^2\ge b^n$. A bounded or even uniformly subexponential memory cannot suffice in that scheme. This proof needs the probe relations within each history. A general response chosen for the actual menu can violate them in every hidden draw.
