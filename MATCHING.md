@@ -1,6 +1,6 @@
 # A Bell obstruction from rotated triples
 
-**Paper theorem.** In the physical spin family
+**Lean theorem.** In the physical spin family
 $$
  \rho_t=\frac1{16}\left(I+t\sum_{j=1}^5\Gamma_j\otimes\Gamma_j\right),
  \qquad 0\le t\le 1/3,
@@ -10,7 +10,9 @@ $$
  t\le \frac{385088920}{1162261467}=0.331327270957\ldots .
 \tag{1}
 $$
-For instance $t=83/250$ gives a **full-rank PPT state** with a Bell violation on a finite power. Every effect used on either side uses at most three spin directions per register, but the directions rotate with the setting. The proof is outside Lean and gives no useful small copy count. It does not exclude $21/100$ or settle N12. The [state calculation](Solution/SpinState.lean) gives $16\rho_t\succeq(1-3t)I$ and unitary equivalence to its partial transpose.
+For instance $t=83/250$ gives a **full-rank PPT state** with a Bell violation on a finite power. Every effect used on either side uses at most three spin directions per register, but the directions rotate with the setting. [The formal proof](Solution/Matching/Spin.lean) uses the [direct finite game](#direct-finite-bell-game) with the estimates detailed at the end of this note. It gives no useful small copy count. It does not exclude $21/100$ or settle N12. The [state calculation](Solution/SpinState.lean) gives $16\rho_t\succeq(1-3t)I$ and unitary equivalence to its partial transpose.
+
+The infinite-dimensional argument below and the conversion to an exponential overlap bound are on paper. The Lean theorem proves the failure of `localPowersOn` itself.
 
 The premise allows a completely new hidden distribution and arbitrary whole-measurement responses on both sides at every size. By the [overlap criterion](#why-this-also-costs-exponential-overlap), a failure means there is a fixed finite experiment whose repetitions have exponentially small overlap with every local word model. As a control, ordinary correlated bits work with overlap one even on the networks used here. On each edge sample the pair of bits, then use the bits incident to each vertex in its own classical measurement.
 
@@ -271,3 +273,9 @@ $$
 then `¬ localPowersOn ρ`. Both laboratories use the same menu. The theorem applies to any density matrix on two equal finite-dimensional spaces. The menu is finite with uniform settings and the trace sum is required to be real.
 
 The [proof against whole lists](Solution/Matching/Classical.lean) combines the preceding matching estimate with the [sampling argument](Solution/Matching/Coupling.lean). It uses positions sampled with replacement. The [collision estimate](Solution/Matching/Clean.lean) charges separately for the two position lists and for repetition among any of the active or dummy physical indices, including unused dummies. The [actual measurements](Solution/Matching/Play.lean) give a fixed answer list on an input with a collision in that laboratory. The [scored quantum mean](Solution/Matching/Average.lean) is calculated on the disjoint samples. Every run counts in the Bell functional.
+
+### Spin instantiation in Lean
+
+The [operator identity](Solution/Matching/Signal.lean) and [uniform bound on the decoded vector](Solution/Matching/Vector.lean) hold for the same sign menu. [The one-port test](Solution/Matching/SignGame.lean) absorbs its overhead using a fixed sufficiently high even moment and then a sufficiently long group. It also accounts for the enlarged setting that includes the independent rotation at every port. [Reflections](Solution/Matching/Reflection.lean) implement each orthonormal triple up to signs, which cancel between the operators and the scores.
+
+The [finite frame law](Solution/Matching/Frames.lean), [moment calculation](Solution/Matching/Design.lean) and [square-root estimate](Solution/Matching/Jensen.lean) give the exact constants in (1). In the [one-port calculation](Solution/Matching/SpinPort.lean) the scores decode $I$ and $(3b/5)\Gamma_i$ with $b^2=27/16$. This gives the mean $1+243t/80$. The [conclusion](Solution/Matching/Spin.lean) follows by comparison with $2(4381/4374)^2$. The theorem `Werner.Spin.Detector.example_ppt_nonlocal` checks rank 16, positive partial transpose, entanglement and failure of all-copy locality for one and the same state.

@@ -4,7 +4,7 @@ import Solution.Barrier
 import Solution.ExclusionBell
 import Solution.SpinSeparation
 import Solution.SpinTail
-import Solution.Matching.Obstruction
+import Solution.Matching.Spin
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -498,3 +498,15 @@ example {H C X Y : Type} [Fintype H] [DecidableEq H] [Fintype C]
     (hv : ∑ c, value ρ.m (A c) (A c) = (v:ℂ)) (hw : 0 ≤ W)
     (hF : ProductBound F W) (gap : W < v^k) : ¬ Merge.localPowersOn ρ :=
   h.nonlocal hv hw hF gap
+
+-- A two-sided Bell obstruction, with the original all-powers quantifiers.
+example {t : ℝ} {ρ : MState Spin.Joint} (eq : ρ.m = Spin.state t)
+    (loc : Merge.localPowersOn ρ) : t ≤ 385088920 / 1162261467 :=
+  Spin.Detector.ceiling eq loc
+
+open scoped ComplexOrder in
+open Werner.Spin.Detector in
+example : exampleState.m = Spin.state (83/250) ∧ exampleState.m.rank = 16 ∧
+    (Spin.pt exampleState.m).PosSemidef ∧ ¬ QIT.IsSeparable.{0,0,0} exampleState ∧
+    ¬ Merge.localPowersOn exampleState :=
+  ⟨example_matrix,example_ppt_nonlocal⟩
