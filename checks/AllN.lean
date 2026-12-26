@@ -1,12 +1,13 @@
 module
 
 import Goal
+import Solution
 meta import Merge.AllN.Test
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
 /-! `make alln` runs regressions. `make alln CERT=My.proof GATE=w` also
-requires a closed theorem in Goal to meet the requested target. -/
+requires a closed theorem in Goal or Solution to meet the requested target. -/
 
 open Filter Werner Werner.Merge Werner.AllN
 
@@ -78,7 +79,7 @@ private meta def targetGate : String → Option Gate
 -- the compiled proof's dependencies, including those behind module boundaries.
 private meta def checkedType (name : Name) : CommandElabM Expr := do
   let some info := (← getEnv).find? name
-    | throwError "Expected a theorem imported by Goal, got '{name}'"
+    | throwError "Expected a theorem imported by Goal or Solution, got '{name}'"
   if info.isUnsafe || info.isPartial then
     throwError "Expected a safe proof, got '{name}'"
   for ax in ← collectAxioms name do
@@ -112,10 +113,13 @@ run_cmd do
       !Gate.meets Gate.scale Gate.n12 do throwError "Incorrect implication between gates"
 
 run_cmd do
+  -- Check the submitted theorem against the physical gate on every run.
+  unless classify (← getEnv) (← checkedType ``AllCopies.scale) == some Gate.scale do
+    throwError "AllCopies.scale no longer proves the scale statement"
   let input ← IO.getEnv "CERT"
   let want ← IO.getEnv "GATE"
   if input.isNone && want.isNone then
-    logInfo "All-n regressions only. No candidate submitted."
+    logInfo "All-n regressions and the local AllCopies.scale precheck passed."
     return
   let some raw := input | throwError "Missing CERT=Fully.Qualified.theorem"
   let name := raw.toName

@@ -1,7 +1,7 @@
 import Lean.Replay
 
 /-!
-Run after building Goal with `lake env lean --run checks/Replay.lean`.
+Run after `make build` with `lake env lean --run checks/Replay.lean`.
 Recheck the project in an environment containing only its external imports.
 The standard Lean replayer skips unsafe and partial declarations, so count
 these separately and check that every safe project declaration was restored.
@@ -14,7 +14,7 @@ deriving instance BEq for Lean.QuotKind, Lean.QuotVal, Lean.InductiveVal
 deriving instance BEq for Lean.ConstantInfo
 
 private def project (n : Name) : Bool :=
-  [`Werner, `Dichotomy, `Merge, `Goal].any (·.isPrefixOf n)
+  [`Werner, `Dichotomy, `Merge, `Goal, `Solution].any (·.isPrefixOf n)
 
 -- Lean's kernel replayer compares regenerated constructors and recursors.
 -- Also require every safe, nonpartial entry to be present with its original type.
@@ -31,7 +31,11 @@ def main : IO Unit := do
   initSearchPath (← findSysroot)
   -- Walk only the project files. Importing Goal into a second environment
   -- would load Mathlib twice. The private part includes all theorem bodies.
-  let mut todo := [`Goal]
+  let mut todo := [`Goal, `Solution]
+  -- The submission imports only its own proof. Replay other research too.
+  for file in ← System.FilePath.walkDir "Solution" do
+    if file.extension == some "lean" then
+      todo := (String.intercalate "." (file.withExtension "").components).toName :: todo
   let mut seen : NameSet := ∅
   let mut imports : Array Import := #[]
   let mut constants : Std.HashMap Name ConstantInfo := {}
@@ -61,7 +65,8 @@ def main : IO Unit := do
           repeats := repeats + 1
         else
           constants := constants.insert c.name c
-  unless modules > 0 && constants.contains `Werner.Merge.Lending.Pooled do
+  unless modules > 0 && constants.contains `Werner.Merge.Lending.Pooled &&
+      constants.contains `AllCopies.scale do
     throw <| IO.userError "Missing project declarations"
   let external ← importModules imports {}
   if external.header.moduleNames.any project then

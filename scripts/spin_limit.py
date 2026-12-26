@@ -2,6 +2,9 @@
 from fractions import Fraction as F
 from math import isqrt
 
+if not __debug__:
+    raise RuntimeError("This checker requires Python assertions")
+
 
 def sqrt_bounds(x):
     scale = 10**40

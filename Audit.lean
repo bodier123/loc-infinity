@@ -1,20 +1,25 @@
 import Goal
+import Solution
+import Solution.Barrier
+import Solution.ExclusionBell
+import Solution.SpinSeparation
+import Solution.SpinTail
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
 
 open Lean
 
--- A new proof file must be reachable from the default build.
+-- Check both the pinned Goal library and the separately built Solution modules.
 run_cmd do
   let env ← getEnv
-  let dirs := ["Werner", "Dichotomy", "Merge"]
+  let dirs := ["Werner", "Dichotomy", "Merge", "Solution"]
   for dir in dirs do
     for file in ← System.FilePath.walkDir dir do
       if file.extension == some "lean" then
         let mod := (String.intercalate "." (file.withExtension "").components).toName
         unless env.header.moduleNames.contains mod do
-          throwError "Missing import for {file} in the Goal dependency tree"
+          throwError "Missing import for {file} in the audit dependency tree"
 
 -- Check all theorems, including generated ones, and safe definitions.
 run_cmd do
@@ -22,7 +27,7 @@ run_cmd do
   -- Generated declarations may be shared by multiple modules.
   let mut roots : NameSet := ∅
   let mut thms : Nat := 0
-  let libs := [`Werner, `Dichotomy, `Merge, `Goal]
+  let libs := [`Werner, `Dichotomy, `Merge, `Goal, `Solution]
   for mod in env.header.moduleNames, data in env.header.moduleData do
     if libs.any (·.isPrefixOf mod) then
       for info in data.constants do
@@ -395,3 +400,58 @@ example {n : ℕ} (hn : 74 ≤ n) : ¬ InLocalHull (allOrders n 2) := doubled hn
 
 open Werner.Alignment.MaskLimit in
 example {n : ℕ} (hn : 126 ≤ n) : ¬ InLocalHull (allOrders n 1) := unit_signs hn
+
+-- The scale proof allows the parameter to depend on the length.
+example (C : ℝ) (hC : 0 ≤ C) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → 0 < n ∧ C / n ≤ 1 ∧ AllN.LocalAt n (C/n) :=
+  Triad.eventually_local C hC
+
+-- The signed obstruction needs slice relations. The Bell obstruction needs
+-- the one-sided exclusion hypotheses, with every failure still recorded.
+open Werner.Probes in
+example {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+    [Nonempty ι] [Nonempty κ] {T : Probes.Mat (ι × κ)}
+    (ht : T ∈ density (ι × κ)) (he : T ∉ convexHull ℝ (productSet ι κ)) :
+    ∃ (V : Finset (Probes.Vec ι)) (W : Finset (Probes.Vec κ)), V.Nonempty ∧ W.Nonempty ∧
+      ∃ r : ℝ, 1 < r ∧ Costly (probe V) (probe W) T r := barrier ht he
+
+example {H K Y Z : Type} [Fintype H] [Fintype K] [DecidableEq H] [DecidableEq K]
+    [Fintype Y] [Fintype Z] [Nonempty Y] [Nonempty Z] {ρ : MState (H × K)}
+    (p : Exclusion.Program K Y Z) {r : ℕ} (hit : p.Hits ρ.m r)
+    (gap : ∑ y, p.error ρ.m y < r) : ¬ localPowersOn ρ := p.nonlocal hit gap
+
+-- Keep the spin candidate, its restricted Alice theorem, and the two
+-- different conclusions for the same finite menus visible separately.
+example : Spin.candidate.m = Spin.state (21/100) := Spin.matrix
+open scoped ComplexOrder in
+example : (Spin.pt Spin.candidate.m).PosSemidef := Spin.candidate_ppt
+example : ¬ QIT.IsSeparable.{0,0,0} Spin.candidate := Spin.candidate_entangled
+
+open Werner.Spin in
+example {n : ℕ} {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
+    {Ω C : X → Type} [∀ x, Fintype (Ω x)] [∀ x, Fintype (C x)]
+    (M : X → POVM A (Reg (Fin n))) (D : Y → POVM B (Reg (Fin n)))
+    (P : ∀ x, Ω x → Fin n → Perturb (C x)) (w : ∀ x, Ω x → ℝ)
+    (g : ∀ x, Ω x → (Fin n → C x) → A → ℝ)
+    (hw : ∀ x v, 0 ≤ w x v) (hg : ∀ x v b a, 0 ≤ g x v b a)
+    (hn : ∀ x v b, ∑ a, g x v b a = 1)
+    (eq : ∀ x, (M x).effects = correlated (P x) (w x) (g x)) :
+    QIT.Bell.IsLocal (measured (onWords Spin.candidate n) M D) :=
+  correlated_local M D P w g hw hg hn eq
+
+open scoped ComplexOrder in
+open Werner.Spin.Energy in
+example {I : Type} [Fintype I] [DecidableEq I] {R : Spin.Mat (Spin.Reg I)}
+    (hR : R.PosSemidef) (e : R.trace = 1) (c : Letters I → ℝ)
+    {m : ℕ} (hm : Fintype.card I = 10*m) {B : ℝ}
+    (hb : coeffSq c ≤ (16/9) ^ Fintype.card I * B ^ 2) :
+    (∑ x, tail (9*m) R x * c x)^2 ≤ Spin.Energy.rate ^ m * B ^ 2 ∧ Spin.Energy.rate < 1 :=
+  ⟨tail_scaled hR e c hm hb, rate_lt⟩
+
+open Filter Werner.Spin Werner.Spin.Two in
+example {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1/3) (hc : 1 < 15*t^2)
+    {ρ : MState Spin.Joint} (hm : ρ.m = Spin.state t) :
+    (∀ n, QIT.Bell.IsLocal (Two.table ρ n)) ∧
+      ∀ᶠ n : ℕ in atTop, momentsOf (Two.table ρ n) ∉ Limit.honest (Fin n) :=
+  separation ht hu hc hm
