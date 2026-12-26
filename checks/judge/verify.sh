@@ -24,20 +24,29 @@ exporter=15f6055e299ad5b89345e533cc2192f4cc00f659
 nanoda=7aa17cf6d5aca6a298db935f5a317076db2d1e25
 
 # Comparator v4.33 normally passes --best-effort. Require enforcement on
-# every child, including both exports. Apply the upstream AF_UNIX guard.
+# every child, including both exports. Keep the upstream Unix socket guard.
+# The hosted runner may lack Landlock UDP rules. Also block creation of
+# IPv4 and IPv6 sockets in the verifier, after dependency setup.
 landrun=$(type -P landrun) || fail 'Install landrun first'
 landrun=$(realpath -- "$landrun")
 guard=(systemd-run --user --wait --pipe --collect --quiet
-       --property=RestrictAddressFamilies=~AF_UNIX --property=NoNewPrivileges=yes)
+       '--property=RestrictAddressFamilies=~AF_UNIX AF_INET AF_INET6'
+       --property=NoNewPrivileges=yes)
 bash "$here/probe.sh" || fail 'Landlock sandbox unavailable'
 "${guard[@]}" /usr/bin/python3 -I -c '
+import errno
 import socket
-try:
-    socket.socket(socket.AF_UNIX)
-except OSError:
-    pass
-else:
-    raise SystemExit("AF_UNIX is available")
+for family in (socket.AF_UNIX, socket.AF_INET, socket.AF_INET6):
+    for kind in (socket.SOCK_STREAM, socket.SOCK_DGRAM):
+        try:
+            sock = socket.socket(family, kind)
+        except OSError as exc:
+            if exc.errno not in (errno.EAFNOSUPPORT, errno.EPERM, errno.EACCES):
+                raise
+        else:
+            sock.close()
+            raise SystemExit(f"{family.name} {kind.name} socket creation was permitted")
+print("Unix, IPv4 and IPv6 stream and datagram socket creation blocked.")
 ' || fail 'The systemd socket restriction is unavailable'
 
 tmp=$(mktemp -d)
