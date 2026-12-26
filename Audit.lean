@@ -5,6 +5,7 @@ import Solution.ExclusionBell
 import Solution.SpinSeparation
 import Solution.SpinTail
 import Solution.Matching.Coupling
+import Solution.Matching.Shuffles
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -475,3 +476,15 @@ example {I Ω X Y : Type} [Fintype I] [Fintype Ω] [Fintype X] [Fintype Y]
     (S T : (I → X) → I → Y) :
     pay (Table.active S ∘ x) (Table.active T ∘ z) G ≤ B + 2*ε :=
   Table.both h hi x z hx hz G hG hB S T
+
+-- Product tests control the score of uniformly matched rows. Both score
+-- tensors and their common alphabet may depend on the number of rows.
+open scoped BigOperators in
+open Filter Werner.Matching in
+example (k : ℕ) {W V : ℝ} (hw : 0 ≤ W) (h : W < V) (R : ℝ) :
+    ∀ᶠ r : ℕ in atTop, ∀ {K : Type} [Fintype K] (T S : (Fin k → K) → ℝ),
+      Bound (liftReal T) W → (∑ a, T a ^ 2) ≤ R →
+      Bound (liftReal S) W → (∑ a, S a ^ 2) ≤ R →
+      (𝔼 σ : Fin k → Equiv.Perm (Fin r), ∑ b : Fin r → Fin k → K,
+        (∏ j, T (shuffle σ b j)) * ∏ j, S (b j)) ≤ V^r :=
+  shuffle_eventually k hw h R

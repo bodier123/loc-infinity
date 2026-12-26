@@ -231,3 +231,28 @@ $$
  I(U_i;V_i\mid S)+\log(|X||Y|)-H(X_i\mid S)-H(Y_i\mid S)
 $$
 for question sets $X,Y$. Its average over $i$ is at most $\varepsilon+(D+H(S))/N$ by entropy subadditivity and the question entropy loss $D$. The average score gap is at least $u$. Pinsker therefore gives $2u^2\le\varepsilon+(D+H(S))/N$. With $\varepsilon=u^2$ we get $D\ge Nu^4/(C+u^2)$. This is uniform in the tables and so bounds the pass probability for mixtures too. Splitting the overlap on the pass event bounds it by the sum of the two exponentially small errors.
+
+## Lean proof of the matching bound
+
+[shuffle_eventually](Solution/Matching/Shuffles.lean) proves the rate needed from (7), uniformly over all finite alphabets. The argument uses different constants. In this section $W$ bounds the **squared** product-test norm and $R$ the **squared** Hilbert norm. Given any $V>W$, all sufficiently large $L$ give
+$$
+ \mathbb E_\sigma\sum_b\prod_j T((b_{\sigma_i(j),i})_i)\prod_j S(b_j)
+ \le V^L
+$$
+whenever both real arrays have the stated bounds. The input alphabet, $T$ and $S$ can all depend on $L$. The tests in the hypothesis still use complex vectors.
+
+Here is the finite proof. Draw independent complex coordinates matching the moments of standard complex Gaussians through bidegree $(L,L)$. [Quadrature](Solution/Matching/Quadrature.lean) obtains these from roots of unity and a finite spectral measure. For $T$ of order $k$ write $Z_T$ for evaluation on $k$ independent such vectors and $m(T)=\mathbb E|Z_T|^{2L}$. [Wick pairing](Solution/Matching/Wick.lean) gives the displayed left side times $(L!)^k$ as the real part of $\mathbb E Z_T^L\overline{Z_S^L}$. Bound this by $(m(T)+m(S))/2$.
+
+For $0<\delta\le1$ set $d=\delta^{-2}$ and $(d)_L=d(d+1)\cdots(d+L-1)$. The [induction](Solution/Matching/Moment.lean) proves
+$$
+ m(T)\le (d)_L^k \left[(1+\delta)^k(W+k\delta\|T\|^2)\right]^L.
+$$
+For the step from $k$ to $k+1$, write $R=\|T\|^2$. Diagonalize the map contracting the first leg, with squared singular values $s_i$ summing to $R$. The linear-form moment is invariant under this basis change. Contract by $v$ to get a tensor of squared norm $\sum_i s_i|v_i|^2$. On indices $s_i>\delta^2 R$ use the product bound, on the others use the full norm of the contraction there. Splitting the squared modulus of a sum with factors $1+\delta,1+\delta^{-1}$, the product bound for the new tensor **plus** $k\delta$ times its squared norm is at most $\sum_i c_i|v_i|^2$ with
+$$
+ c_i=k\delta s_i+
+ \begin{cases}
+ (1+\delta)W & s_i>\delta^2R,\\
+ (1+\delta^{-1})s_i & s_i\le\delta^2 R .
+ \end{cases}
+$$
+Put $M=(1+\delta)(W+(k+1)\delta R)$. The [coefficient estimates](Solution/Matching/SpectrumBound.lean) give $c_i\le M$ and $\delta^2R c_i\le M s_i$, so $\sum_i c_i\le dM$ (also immediate for $R=0$). By the [weighted moment bound](Solution/Matching/Quadratic.lean) the $L$-th moment is at most $(d)_L M^L$. Indeed, multiplying a monomial of degree $j$ in the squared moduli by the quadratic form increases its mean by a factor at most $\sum_i c_i + j\max_i c_i$. This proves the induction. Finally $(d)_L/L! \le (1+\delta)^L$ eventually, and [choosing $\delta$ sufficiently small](Solution/Matching/Rate.lean) yields the claim.
