@@ -4,6 +4,7 @@ import Solution.Barrier
 import Solution.ExclusionBell
 import Solution.SpinSeparation
 import Solution.SpinTail
+import Solution.Matching.Coupling
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -455,3 +456,22 @@ example {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1/3) (hc : 1 < 15*t^2)
     (∀ n, QIT.Bell.IsLocal (Two.table ρ n)) ∧
       ∀ᶠ n : ℕ in atTop, momentsOf (Two.table ρ n) ∉ Limit.honest (Fin n) :=
   separation ht hu hc hm
+
+-- The size threshold for hiding a fixed sample of coupled inputs is
+-- independent of the alphabet of inputs and of the list strategies.
+open Werner.Matching in
+example (Y : Type) [Fintype Y] [Nonempty Y] (r : ℕ) {C ε : ℝ}
+    (hc : 0 ≤ C) (he : 0 < ε) :
+    ∃ m, Table.Replacement Y r m C ε := Table.replacement Y r hc he
+
+open Werner.Matching in
+example {I Ω X Y : Type} [Fintype I] [Fintype Ω] [Fintype X] [Fintype Y]
+    [DecidableEq I] [Nonempty I] [Nonempty X] {m r : ℕ} {C ε : ℝ}
+    (h : Table.Replacement Y r m C ε) (hi : m ≤ Fintype.card I)
+    (x z : Ω → Fin r → X) (hx : Uniform x) (hz : Uniform z)
+    (G : Ω → (Fin r → Y) → (Fin r → Y) → ℝ) (hG : ∀ w a b, |G w a b| ≤ C)
+    {B : ℝ} (hB : ∀ p q : X → Y → ℝ, (∀ i, Prob (p i)) → (∀ i, Prob (q i)) →
+        pay (responses p ∘ x) (responses q ∘ z) G ≤ B)
+    (S T : (I → X) → I → Y) :
+    pay (Table.active S ∘ x) (Table.active T ∘ z) G ≤ B + 2*ε :=
+  Table.both h hi x z hx hz G hG hB S T
