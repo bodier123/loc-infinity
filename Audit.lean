@@ -5,6 +5,7 @@ import Solution.ExclusionBell
 import Solution.SpinSeparation
 import Solution.SpinTail
 import Solution.Matching.Spin
+import Solution.Repetition.Powers
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -510,3 +511,22 @@ example : exampleState.m = Spin.state (83/250) ∧ exampleState.m.rank = 16 ∧
     (Spin.pt exampleState.m).PosSemidef ∧ ¬ QIT.IsSeparable.{0,0,0} exampleState ∧
     ¬ Merge.localPowersOn exampleState :=
   ⟨example_matrix,example_ppt_nonlocal⟩
+
+-- Uniform questions suffice. L may be any mixture of tables from whole
+-- question words to whole answer words, freshly chosen at each length.
+open Werner.Repetition in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [DecidableEq A] [DecidableEq B] [Nonempty X] [Nonempty Y] [Nonempty A] [Nonempty B]
+    {P : QIT.Bell.Behavior X Y A B} (h : ¬ QIT.Bell.IsLocal P) :
+    ∃ r : ℝ, 0 < r ∧ r < 1 ∧ ∀ (N : ℕ) (L : Repeated X Y A B N),
+      QIT.Bell.IsLocal L → overlap P L ≤ 2*r^N :=
+  exponential_of_nonlocal h
+
+example {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    {ρ : MState (ι × κ)} (h : Repetition.SlowPowers ρ)
+    (ent : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ Merge.LocEqSep :=
+  Repetition.refute_any_of_slow h ent
+
+example : Repetition.FixedTest Spin.Detector.exampleState := Repetition.ppt_exponential
+example (h : Repetition.SlowPowers Spin.candidate) : ¬ Merge.LocEqSep :=
+  Repetition.candidate_suffices h

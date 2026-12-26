@@ -12,7 +12,7 @@ $$
 $$
 For instance $t=83/250$ gives a **full-rank PPT state** with a Bell violation on a finite power. Every effect used on either side uses at most three spin directions per register, but the directions rotate with the setting. [The formal proof](Solution/Matching/Spin.lean) uses the [direct finite game](#direct-finite-bell-game) with the estimates detailed at the end of this note. It gives no useful small copy count. It does not exclude $21/100$ or settle N12. The [state calculation](Solution/SpinState.lean) gives $16\rho_t\succeq(1-3t)I$ and unitary equivalence to its partial transpose.
 
-The infinite-dimensional argument below and the conversion to an exponential overlap bound are on paper. The Lean theorem proves the failure of `localPowersOn` itself.
+The infinite-dimensional argument below and the explicit entropy estimate in the overlap section are on paper. Lean proves the failure of `localPowersOn` and [exponential overlap loss](REPETITION.md) by a finite argument.
 
 The premise allows a completely new hidden distribution and arbitrary whole-measurement responses on both sides at every size. By the [overlap criterion](#why-this-also-costs-exponential-overlap), a failure means there is a fixed finite experiment whose repetitions have exponentially small overlap with every local word model. As a control, ordinary correlated bits work with overlap one even on the networks used here. On each edge sample the pair of bits, then use the bits incident to each vertex in its own classical measurement.
 
@@ -223,6 +223,8 @@ $$
 Choose $m$ so that $4R^{2L}(\delta_m+\binom{mk}{2}/n)<V^L-U_L^2$. This is possible since $k,L$ were fixed first. The strict Bell gap follows.
 
 ### Why this also costs exponential overlap
+
+**Paper proof with an explicit rate.** The [Lean proof](Solution/Repetition/Overlap.lean) instead maximizes a density power over rectangles and proves the existence of a strictly positive exponent.
 
 For completeness the strict gap suffices with uniform independent questions. Reweight the finite functional under this law, then shift and rescale all scores into $[0,1]$. Let the classical mean be $v$ and the quantum mean exceed $v+u$ for some $u>0$. On $N$ repetitions, the quantum probability of missing this threshold decays exponentially by Hoeffding.
 
