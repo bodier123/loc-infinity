@@ -1,0 +1,102 @@
+# An exponential tilt at fixed spin strength
+
+**Paper proof.** Use the five matrices and state in the [research log](RESEARCH.md#further-directions-checked). Set $t=21/100$. This is a PPT entangled state since $5t>1$ and $t<1/3$. There is no upper bound on the number of copies in the result below. The restriction is on Alice's joint measurements. Bob may use arbitrary joint POVMs.
+
+For each setting let Alice apply any circuit of two-register unitary gates and then measure any product POVM. Products here refer to the actual output registers. The circuit may depend on the setting and may connect all registers. For gate $e$ let $D_e$ be its action by conjugation on effects minus the identity map. Let $d_e$ bound the induced trace norm of $D_e$ tensored with an identity of any size. For instance $2\|U_e-I\|_\infty$ works, by inserting and subtracting a single cross term. Suppose
+
+$$
+\max_i\sum_{e\ni i}d_e\le 1/1200.
+$$
+
+Then all these experiments have an exact local model with a common product ensemble on Bob. In particular the model covers mixed orders, including effects involving all five spin directions. The constant is conservative.
+
+## Single-register margin
+
+Let $z$ be uniform on $S^4$ and $Q_z=(I+z\cdot\Gamma)/4$. We can use a finite positive fourth-moment design instead, by taking a finite convex representation of the moment vector. Bob uses the Born rule on the product of the $Q_z$. Write $w_a=\mathrm{Tr}(M_a)/4$ for a single-register POVM and $u_a=\mathrm{Tr}(M_a\Gamma)/\mathrm{Tr}(M_a)$ for nonzero effects. The $u_a$ lie in the unit ball, have $w$-weighted mean zero and can be split into unit vectors by refining the classical labels in this formula. The required single-register output depends only on $w_a,u_a$. Merge the probabilities again after the construction.
+
+For unit vectors put $q_a=w_a(1+u_a\cdot z)$. At strength $t_*=9/35$, take
+
+$$
+p_a^*=q_a\left[1+\sum_b q_b\,\frac{2(u_a-u_b)\cdot z}{6+2u_a\cdot u_b}\right].
+$$
+
+The terms in the average have absolute value at most one. Antisymmetry preserves the sum. Each added pair has zero mean since $(u_a+u_b)\cdot(u_a-u_b)=0$ and odd moments vanish. Its vector moment uses
+
+$$
+\mathbb E\, z(1+u\cdot z)(1+v\cdot z)((u-v)\cdot z)
+=\frac{6+2u\cdot v}{35}(u-v).
+$$
+
+Thus $\mathbb E p_a^*=w_a$ and $\mathbb E zp_a^*=w_a t_*u_a$. Mixing with $w_a$ gives the target $t$ and a uniform lower bound
+
+$$
+p_a\ge\beta w_a,\qquad \beta=1-t/t_*=11/60.
+$$
+
+For a repeated binary spin measurement the tilt has a simpler form. On a single site $p_\pm\propto\exp(\pm\lambda z\cdot u)$. The achieved spin moment $\mathbb E[x\tanh(\lambda x)]$ for $x=z\cdot u$ increases from zero to $\mathbb E|x|=3/8$ under the continuous sphere law. Product logits add. The joint correction below allows interactions between the outcomes.
+
+## The joint response
+
+There is also a signed linear rule on any set $S$ of registers. Put $K_z=(I+5t z\cdot\Gamma)/4$. Send an effect $A$ to $\mathrm{Tr}(A\bigotimes_{i\in S} K_{z_i})$. Its integral against Bob's product matrices is the required partial trace, since $\mathbb E K_z\otimes Q_z=\rho_t$. Only this signed identity is used on a touched set.
+
+Expand the ordered action of the gates as a product of $1+D_e$. Fix an answer word $a$ and a term indexed by a set of gate occurrences $F$. On untouched sites use the strictly positive $p_{i,a_i}$ above. On the incident set $V(F)$ take the product of the corresponding $M_{i,a_i}$, apply just the chosen $D_e$ in circuit order, and use the signed linear rule on that output. Multiply by the untouched responses and sum over $F$, including the empty set. This defines the proposed probability.
+
+Each term has the exact moment by independence across the two sets of sites. The empty term sums to one over the outcomes. Each nonempty term sums to zero, since summing the affected product measurement gives the identity and its first $D_e$ kills it. This argument requires the full set of answers. It would fail for selection on a favorable outcome.
+
+Divide by the positive empty term, ignoring identically zero effects. The resulting number is a sum over gate sets with weight $W(F)$, where $W(\varnothing)=1$. Weights multiply over the connected components of the undirected multigraph of chosen gates, even if their positions in the circuit interleave. The trace norm estimate, $\|K_z\|_\infty=(1+5t)/4$ and the one-register margin give
+
+$$
+|W(F)|\le L^{|V(F)|}\prod_{e\in F}d_e,\qquad L=(1+5t)/\beta=123/11 .
+$$
+
+## Positivity
+
+For any vertex $i$, the sum over nonempty connected gate sets $C$ incident to $i$ satisfies
+
+$$
+\sum_{C\ni i}2^{|V(C)|-1}|W(C)|
+\le \sum_{C\ni i}\prod_{e\in C}(2L^2 d_e)\le 1/2 .
+$$
+
+Indeed $|V(C)|\le |C|+1\le 2|C|$. To see the second inequality, give the edges weights $b_e=2L^2d_e$. Their incident sum is at most $2/9$ since $9L^2<1200$. Enumerate rooted trees whose children at a vertex are any subset of the incident edges, with each edge leading to its other endpoint. Repetitions are allowed at different vertices of the tree. Every connected edge set containing $i$ has such a tree with the same product weight. Explore from $i$, attach each unvisited edge once at the first endpoint reached and treat an already reached vertex as a leaf on a subsequent visit. Fix a tie order. The labels of the tree recover the set. The sum of tree weights through any finite height, including the trivial tree, is at most $3/2$ by induction. The next bound is
+$\prod_{e\ni i}(1+3b_e/2)\le (1-\sum_{e\ni i}3b_e/2)^{-1}\le3/2$
+by the geometric series. Height equal to the gate count suffices. Subtract the trivial tree.
+
+Let $Z(S)$ sum the weights for gate sets inside a vertex subset $S$. Starting with $Z(\varnothing)=1$, prove $Z(S)\ge Z(S\setminus\{i\})/2>0$ for every $i\in S$. Split according to the component of $i$ to obtain
+
+$$
+Z(S)=Z(S\setminus\{i\})+
+\sum_{C\ni i,\,V(C)\subseteq S} W(C)\,Z(S\setminus V(C)).
+$$
+
+The induction bound on smaller subsets gives $Z(S\setminus V(C))\le 2^{|V(C)|-1}Z(S\setminus\{i\})$. The preceding sum bound finishes the induction. Taking $S$ to be the whole circuit proves strict positivity. It also gives the allowance for exponential changes of individual odds that is absent from a single bounded multiplicative adjustment.
+
+## Why this gives the requested exponential family
+
+With finite labels $\omega$ of positive prior mass, maximize the conditional entropy relative to the positive reference output weights $w_a$ subject to row normalization and all the linear moment equalities against $Q_\omega=\bigotimes Q_{z_i}$. The feasible set is compact. The strictly positive table just proved forces every maximizer to be strictly positive, by mixing it into a putative maximizer with zeros and using the infinite right derivative of entropy there. First-order optimality on the affine space gives, for Hermitian multipliers $H_a$,
+
+$$
+p_a(\omega)=\frac{w_a\exp(\mathrm{Tr}(H_a Q_\omega))}
+{\sum_b w_b\exp(\mathrm{Tr}(H_b Q_\omega))}.
+$$
+
+Redundant constraints cause no difficulty since the orthogonal complement of the common nullspace is the span of the constraint rows. The proof gives existence at all lengths for the stated circuits. The multipliers depend on the whole POVM. A general joint POVM need not have a circuit with small total gate changes at each site.
+
+
+## Other tests at the same strength
+
+**Mixed orders with one absent direction per site.** Choose $z=\epsilon/\sqrt5$ with the five signs independent. This has the required covariance. Suppose that for each nonzero effect $A$ and each register, some spin direction $j$ in this fixed frame never occurs with a nonzero coefficient $\mathrm{Tr}(A\bigotimes_i\Gamma_{\alpha_i})$ where $\Gamma_0=I$. The missing direction may change with the effect and the site. In the signed linear rule omit this term from $K_z$ at that site. The scalar answer is unchanged. Anticommutation gives operator norm at most $2\sqrt5t<1$ for the sum of the remaining nonidentity terms before division by four. The response is therefore strictly positive. Its sum is one by linearity of the original rule, so there is an exponential tilt here too.
+
+**Numerical check.** I also fitted the tilt with a uniform distribution on the 16 sign vectors of positive parity at each site. Those vectors still have identity second moment before scaling. For a rank-one joint basis measurement of dimension $D=4^n$, let $v_a$ be the columns of the basis. Let $B$ have one row per sign word and one column per multi-index in $\{0,\ldots,5\}^n$. Its entries are the corresponding sign monomials with at most one letter per site. The target is
+$A_{\alpha a}=(\sqrt5t)^{|\mathrm{supp}(\alpha)|}v_a^*(\bigotimes_i\Gamma_{\alpha_i})v_a$.
+I used L-BFGS on $D\,\mathrm{mean}_\omega\log\sum_a \exp((BH)_{\omega a})-\langle H,A\rangle$, monitoring the maximum entrywise residual of $D B^T p/16^n-A$. At $t=0.21$ on three registers it fell below $2\cdot 10^{-7}$ for two entangled perturbations of a product eigenbasis of $\sum_j\Gamma_j$ and a random basis. For each of those tests $BA/D$ has negative entries. This is a diagnostic only. In particular the discrete design has limits. For one site aligned with a vertex, $x=z\cdot u$ has masses $1,10,5$ out of 16 at $1,1/5,-3/5$. The largest possible binary moment with balanced signs is $3/10$, attained by assigning the top half of these values the plus sign. The design cannot cover $t=1/3$ even though the continuous binary tilt can.
+
+## What the overlap test changes
+
+**Paper.** Page 2 of *Can we restore the pairing?* (Checkpoint 30, 20 December 2026) allows a common mass $\exp(-o(N))$ with a local law for repeated fixed experiments. Uniform independent questions suffice. For the product-ensemble tilt with the Born rule on Bob there is a useful limitation, even with arbitrary interaction terms across repetitions.
+
+Fix a block measurement on Alice. If its conditional Bob matrices cannot be realized by any stochastic rule with the specified product prior, a finite-dimensional separating functional $H_a$ gives a strict gap
+$\sum_a\mathrm{Tr}(H_a T_a)>\mathbb E_z\max_a\mathrm{Tr}(H_a Q_z)$,
+where $T_a$ are the target subnormalized matrices. The available tuples are compact for finite labels. For the continuous sphere one can use weak compactness of the joint laws on the compact label space and finite answer set with the given label marginal. Choose Bob's single informationally complete POVM $D_b$ and write $H_a=\sum_b h_{ab}D_b$. Measure it independently on each repeated block.
+
+Under the simulated law, conditional on all labels and all Alice answers, Bob's scores are independent and their average conditional mean is at most the empirical average of $\max_a\mathrm{Tr}(H_aQ_z)$. These maxima are bounded and independent across blocks. Two applications of Hoeffding give exponentially small probability of reaching the midpoint of the gap. Under the target the failure probability is exponentially small. The common mass is at most the sum of these two errors. This argument also covers an Alice tilt coupling all the repetitions. A product prior chosen afresh from a fixed class is covered if the same functional has a uniform gap. The unrestricted Bell test permits a completely different Bob response, even for this single informationally complete measurement. No conclusion about Bell nonlocality follows from this obstruction.

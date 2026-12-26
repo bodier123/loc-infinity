@@ -91,3 +91,28 @@ Every entangled finite-dimensional state admits the assumed measurement pair. Th
 **Paper.** [The channel application](EXCLUSION.md#application-to-long-chains-of-ppt-channels) uses Correia and Faisal's external construction. For every $k$ some PPT channel has a many-copy nonlocal normalized Choi state even after $k$ iterations. This rules out deducing all-copy locality just from sufficient PPT depth, even in the interior after a small perturbation.
 
 **Limitation.** Exact product zeros are essential to the proof. With a positive definite state, every nonzero pair of positive effects has strictly positive probability. A small error at one collision need not survive summation across the very large set of Alice questions. The one-sided test by itself cannot decide the full conjecture.
+
+## Spin measurements and the weighted inverse
+
+**Paper.** [Zhang and Cui, formulas (2) and (8)](https://github.com/DelicateNorman/pc-8564-sparse/blob/main/submission/proof.md) start at the same boundary. Rotate the spin basis above to $X I,Z I,Y X,Y Y,Y Z$ (tensor symbols suppressed). With their skew unitary $J$, conjugation on Bob takes the five matrices to their transposes. The projection onto the span of $I,\Gamma_i$ sends $A$ to $(A+JA^TJ^*)/2$. Taking its Choi matrix gives $\sum\Gamma_i\otimes\Gamma_i^T=2(4\Phi+R)-I$. At $t=1/5$ the rotated state equals their $\sigma$. Their perturbation adds correlations in ten other directions. For the spin measurement below its conditional moment is $r=(1+4\epsilon)/5$, while for our family it is $r=t$.
+
+The bound (7) caps the ratio of a corrected answer to its baseline at two. Even an aligned joint product event needs a ratio $((1+r)/(1+1/5))^n$. Using only the final sign of (8) also fails. Take a binary spin measurement on each register and let $x$ be the hidden spin coordinate, oriented so the reference answer is plus. Its baseline is $(1+x)/2$. A second answer $b=\pm1$ has baseline $q_b=(1+bx)/2$. Write $s=1/5$. The weighted moment map after absorbing the normalization $1/d$ uses weight $(1+x)(1+bx)$. The inverse for target conditional moment $v$ is
+
+$$L_+(v,x)=(25-35v+(-35+105v)x)/16,\qquad L_-(v,x)=(5+35vx)/4.$$
+
+Indeed, $x$ has first four moments $0,1/5,0,3/35$. Multiplying by the weight and testing against $1,x$ gives $1,v$. Other traceless Bob tests orthogonal to this axis vanish by symmetry. This computation also holds for the original pure-label construction by averaging the two Bob branches and for its fourth-moment designs. Write $U_v=\sum_b q_bL_b(v,x)$ and $V_v=\sum_b q_bL_b(bv,x)$. The inverse tensorizes on each of the four product targets in the pair difference. Summing over the *whole* second answer string, (8) gives the multiplier
+
+$$1+\prod U_r-\prod U_s-\prod V_r+\prod V_s.$$
+
+At $x=-1/2$ on all sites, $U_v=43/64-595(v-s)/128$ and $V_v=127/64+245(v-s)/128$. For every fixed $s<r\le1/3$ the multiplier is eventually negative. A neighborhood works by continuity. For finite designs the axes can be chosen to put a positive-weight label at the specified coordinate.
+
+Even the mean sum of absolute entries grows exponentially. Sample a uniform reference sign along with each label and weight by $1+x$ to get its baseline answer law. Each of $U_v,V_v$ has mean one. Keep only $x>-9/10$. On the deleted cap,
+$U_s=(19+6x-21x^2)/16<0$ and $U_r-U_s=-35(x^2-6x+1)(r-s)/32\le -(r-s)$. Also $V_v=(19-22x+7x^2)/16+35(7x^2-2x-1)(v-s)/32$ is nonnegative everywhere for $s\le v\le1/3$. If the deleted baseline mass is at least $m>0$, the kept $U_s$ integral is at least one and that of $U_r$ exceeds it by at least $m(r-s)$. The kept $V$ integrals lie in $[0,1]$. Thus the assigned mass where every coordinate is kept is at least $(1+m(r-s))^n-2$. A uniform $m$ is available even for fresh product designs, by averaging the measurement axis over the sphere at each site. This kills the direct full-length weighted inverse. Independent one-site responses work for the very same measurements.
+
+A different attempted induction would leave a physical POVM on the unprocessed sites after each step. For a maximally entangled projector on two registers the normalized residual states would have spin vectors $u(z)$ with $\mathbb E[z_i u_j(z)]=r\delta_{ij}$, in transposed spin coordinates. Then $5r=\mathbb E[z\cdot u(z)]\le1$. The induction imposed an extra requirement. Arbitrary joint responses need no such residual states.
+
+## Exponential responses on the spin state
+
+**Paper.** [The fixed-strength construction](SPIN.md) works at $t=21/100$ for arbitrary numbers of copies, unrestricted Bob and Alice measurements obtained from product measurements by a circuit of small two-site interactions. The bound is per register and permits a connected circuit on the whole input. The correction on a connected set can have signs. The proof sums it over all sets and proves the resulting probabilities strictly positive, which supplies an exponential tilt by entropy maximization. A separate sign model permits a missing spin direction chosen independently for every effect and site. Neither hypothesis holds for arbitrary POVMs.
+
+**Paper and numerical tests.** The [overlap check](SPIN.md#what-the-overlap-test-changes) explains why softening the error criterion alone cannot fix a failed moment match with an iid product ensemble and a fixed Born rule on Bob. The [numerical examples](SPIN.md#other-tests-at-the-same-strength) test the tilt where the linear answer fails. They do not supply a uniform bound.
