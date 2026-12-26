@@ -124,7 +124,8 @@ def letters(words,n):
 def points(n, power, seed, reduced=False):
     """Scrambled Sobol for product spheres, with optional sign quotient."""
     unit = qmc.Sobol(n*(5+int(reduced)),seed=seed).random_base2(power)
-    x = ndtri(unit[:,:5*n]).reshape(-1,n,5)
+    # A scrambled 30-bit coordinate can land exactly on zero.
+    x = ndtri(np.maximum(unit[:,:5*n],2.**-31)).reshape(-1,n,5)
     x /= np.linalg.norm(x,axis=2,keepdims=True)
     if reduced:
         # An even number of flips on each site is a Pauli symmetry.
