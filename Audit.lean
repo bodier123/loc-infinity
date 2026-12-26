@@ -4,8 +4,7 @@ import Solution.Barrier
 import Solution.ExclusionBell
 import Solution.SpinSeparation
 import Solution.SpinTail
-import Solution.Matching.Coupling
-import Solution.Matching.Shuffles
+import Solution.Matching.Obstruction
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -488,3 +487,14 @@ example (k : ℕ) {W V : ℝ} (hw : 0 ≤ W) (h : W < V) (R : ℝ) :
       (𝔼 σ : Fin k → Equiv.Perm (Fin r), ∑ b : Fin r → Fin k → K,
         (∏ j, T (shuffle σ b j)) * ∏ j, S (b j)) ≤ V^r :=
   shuffle_eventually k hw h R
+
+-- Actual Bell nonlocality follows from a sufficient score inequality
+-- on just one finite menu, independent of the dimension and state.
+open Werner.Matching.Game Werner.Exclusion in
+example {H C X Y : Type} [Fintype H] [DecidableEq H] [Fintype C]
+    [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] [DecidableEq Y]
+    {k : ℕ} {F : Score k X Y C} {M : Menu k X Y H} {A : C → Exclusion.Mat H}
+    (h : Decodes F M A) {ρ : MState (H × H)} {v W : ℝ}
+    (hv : ∑ c, value ρ.m (A c) (A c) = (v:ℂ)) (hw : 0 ≤ W)
+    (hF : ProductBound F W) (gap : W < v^k) : ¬ Merge.localPowersOn ρ :=
+  h.nonlocal hv hw hF gap

@@ -256,3 +256,18 @@ $$
  \end{cases}
 $$
 Put $M=(1+\delta)(W+(k+1)\delta R)$. The [coefficient estimates](Solution/Matching/SpectrumBound.lean) give $c_i\le M$ and $\delta^2R c_i\le M s_i$, so $\sum_i c_i\le dM$ (also immediate for $R=0$). By the [weighted moment bound](Solution/Matching/Quadratic.lean) the $L$-th moment is at most $(d)_L M^L$. Indeed, multiplying a monomial of degree $j$ in the squared moduli by the quadratic form increases its mean by a factor at most $\sum_i c_i + j\max_i c_i$. This proves the induction. Finally $(d)_L/L! \le (1+\delta)^L$ eventually, and [choosing $\delta$ sufficiently small](Solution/Matching/Rate.lean) yields the claim.
+
+## Lean theorem for arbitrary finite menus
+
+[Decodes.nonlocal](Solution/Matching/Obstruction.lean) takes a finite vector of scores $F$ for a POVM on $k$ registers, a finite coordinate set $C$ and operators $A_c$ on one register. It assumes
+$$
+ \mathbb E_x\sum_y F(x,y,c)M_{x,y}=\bigotimes_i A_{c_i},
+ \qquad c\in C^k.
+$$
+If the squared product-test bound for $\mathbb E_x\sum_y p(y\mid x)F(x,y,\cdot)$ holds with $W$ for every stochastic $p$, and
+$$
+ 0\le W < \left(\sum_{a\in C}\operatorname{Tr}((A_a\otimes A_a)\rho)\right)^k ,
+$$
+then `¬ localPowersOn ρ`. Both laboratories use the same menu. The theorem applies to any density matrix on two equal finite-dimensional spaces. The menu is finite with uniform settings and the trace sum is required to be real.
+
+The [proof against whole lists](Solution/Matching/Classical.lean) combines the preceding matching estimate with the [sampling argument](Solution/Matching/Coupling.lean). It uses positions sampled with replacement. The [collision estimate](Solution/Matching/Clean.lean) charges separately for the two position lists and for repetition among any of the active or dummy physical indices, including unused dummies. The [actual measurements](Solution/Matching/Play.lean) give a fixed answer list on an input with a collision in that laboratory. The [scored quantum mean](Solution/Matching/Average.lean) is calculated on the disjoint samples. Every run counts in the Bell functional.
