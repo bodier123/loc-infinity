@@ -10,7 +10,7 @@ I started from main at `b74a426` after #7 and #8. I read [AUDIT.md](AUDIT.md) be
 
 ## Three rays and two grids
 
-The aim of this calculation is to test whether the inverse-length loss is inherent even in a signed-response proof. A growing total parameter by itself does not give an entangled limit.
+**Accepted by the trusted judge.** The [Comparator run](https://github.com/bodier123/loc-infinity/actions/runs/51882542479/job/160405081595) on main at `b74a426` verified [`a2087f7`](https://github.com/bodier123/loc-infinity/commit/a2087f701ad650ffd95620cfac595dcdd1b4ea29) on 26 December 2026. The requested verification step returned success and printed `Comparator accepted AllCopies.scale`. The [separate precheck](https://github.com/bodier123/loc-infinity/actions/runs/51882417090) also passed. This is an unbounded total parameter. The challenge for one fixed entangled state remains open.
 
 For a unit complex number $z$, embed $(1,z,z^2)/\sqrt 3$ into the first three coordinates. The three choices $z,\omega z,\omega^2z$ for a primitive cube root $\omega$ form an orthonormal basis of this subspace. Apply a common unitary to the rays. For Bob's choice $j$ let $Q_j$ be its projector and take Alice's signed matrix to be
 
@@ -26,8 +26,20 @@ If every absolute value in the three triples is at least $r$ and one of $x,y$ ch
 
 Multiplication by $z^2$ converts each test into a polynomial of degree at most four on the unit circle. A Vandermonde inverse for any five of the grid points gives a positive cutoff for a normalized polynomial, uniform under rotation. For each test and ray at most four points fall below that cutoff. The union across all three tests and three rays therefore loses at most 36 points. A fixed grid of 72 points controls the denominator. A second grid controls the exceptional fraction. The grid sizes play different roles, since the cutoff can deteriorate on refinement.
 
-The remaining issue with this mechanism is that the error still grows by a factor of order $1+O(t)$ per step. For a prescribed total $C$, a sufficiently small initial error can absorb that growth at $t=C/n$. Taking $C$ arbitrarily large this way does not keep $t$ fixed.
+### From the comparison to Bell locality
 
+[The theorem](Solution/Bell.lean) gives the following order of choices. For every $C\ge0$ there is an $N(C)$ such that for every $n\ge N(C)$ we have $0<n$, $C/n\le 1$, and Bell locality for all finite menus at $t=C/n$. The [challenge proof](Solution.lean) takes the budget $\max(C,1)$ so that even a nonpositive request has an entangled witness. The size of $N(C)$ is immaterial.
+
+Write $D_b(x,y,h)=((1-b)|xy|-xy)|h|$. At a new site, the average of $D_b$ for Alice's two signed tests and Bob's ray is at most $(1+t)^2$ times the average of $D_a$ on the two independent alternatives and the same Bob ray. The [comparison](Solution/Comparison.lean) requires $m b\ge36$ and $b-a\ge Rbt$ for a fixed $R$ independent of $m$, together with a positive upper bound on $t$ depending on $m$. Take
+$$
+\delta=\tfrac12\exp(-2RC),\qquad m>36/\delta,\qquad
+e_k=\delta(1+2Rt)^k .
+$$
+With $nt\le C$ and $t$ sufficiently small, $e_k\in[\delta,1/2]$ and $a=e_k,b=e_{k+1}$ satisfy both inequalities. The [grid choice](Solution/Schedule.lean) precedes the length choice.
+
+[Induction](Solution/Replace.lean) starts with unsigned product rays, where positive Alice effects give $D_{e_0}\le0$. When removing the new site, condition on its three replacement rays. This restores a valid input to the previous bound even if the other sites have already become signed. At the end $\mathbb E[xy|h|]\ge(1-e_n)\mathbb E[|xyh|]\ge0$. The [tests](Solution/Tests.lean) allow both Alice effects and Bob's test matrix to couple all the registers. [Row completion](Merge/Rows.lean) then gives genuine local probabilities with the required Born statistics. The final call to [at_iff](Merge/AllN/Dilution.lean) proves QuantumLib locality including every outcome.
+
+This argument can accommodate arbitrarily large $nt$. It still chooses a new small parameter at each length. The proof gives no uniform positive lower bound on the parameter.
 
 ## An obstruction even if both hidden operators have signs
 
@@ -58,7 +70,7 @@ $$
 
 This includes signed operators $K,Q$ because freezing every outcome except one leaves a linear functional of that effect. The pointwise inequality also applies to integrable mixtures. The Lean conclusion quantifies over arbitrary finite signed laws, without independence across sites.
 
-Every entangled finite-dimensional state admits the assumed measurement pair. Start with local informationally complete POVMs and enlarge them by recorded mixtures with projective tests. If all finite enlargements failed, take a convex representation of the state by products of trace-one Hermitians passing the chosen tests. Indeed the joint outcome probabilities determine the whole state by informational completeness. Nonnegative answers on the initial POVM keep each Hermitian in a fixed compact set by injectivity. Carathéodory bounds the number of terms independently of the enlargement by the real dimension of the joint matrix space plus one. All test constraints are closed. Compactness therefore gives a representation passing all rank-one tests simultaneously, which makes every factor positive semidefinite and contradicts entanglement.
+Every entangled finite-dimensional state admits the assumed measurement pair. The [separation argument](Solution/Cones.lean) starts with a witness strictly negative on nonzero products of positive semidefinite matrices and positive on the given state. Normalize the two Hermitian factors separately to unit norm. The pairs where the witness is nonnegative form a compact set. At least one rank-one test must be negative on one factor of each such pair. [A finite subcover](Solution/Barrier.lean) suffices. Enlarge both finite test sets by [tomographically complete probes](Solution/Tomography.lean) and implement the resulting tests as [finite POVMs](Solution/Probes.lean). Any legal distribution reads out a nonzero Hermitian matrix passing all these tests. The witness therefore has the required strict sign on legal product probabilities.
 
 **Limitation.** This does not forbid a local law on complete answer tables. Even a deterministic answer to one redundant POVM can violate a linear relation. The proof needs the freedom to change the scoring table separately for each hidden draw and each prefix. A Bell referee cannot see the hidden draw. Restricting to sequential product measurements cannot bridge this gap, since a one-copy local model already composes under local sequential operations on independent copies.
 
@@ -67,3 +79,15 @@ Every entangled finite-dimensional state admits the assumed measurement pair. St
 * For a four-dimensional lab, take the five Hermitian anticommuting unitaries $X\otimes I,Y\otimes I,Z\otimes X,Z\otimes Y,Z\otimes Z$, denoted by $\Gamma_i$. Their product is $-I$. The state $(I+t\sum_i\Gamma_i\otimes\Gamma_i)/16$ is positive for $0\le t\le1/3$. The commuting summands have sign product $+1$, so their sum is at least $-3$. Partial transpose flips two signs and preserves this argument. Every local spin expectation vector has Euclidean norm at most one, by anticommutation. The state has spin score $5t$, hence is entangled at $t>1/5$.
 * A uniform hidden sphere point $z$ with Bob matrix $(I+z\cdot\Gamma)/4$ suggests extending the map $1\mapsto I,\ z_i\mapsto t\Gamma_i$ to arbitrary lengths. Induction with an unrestricted matrix ancilla fails immediately. The matrix function $I-\sum z_i\Gamma_i^T$ is positive on the ball, whereas its image has expectation $1-5t$ on a maximally entangled vector. Even scalar positivity at all orders would make the map with Choi matrix $I-t\sum\Gamma_i^T\otimes\Gamma_i$ tensor-stable positive, by testing positive input matrices on products of the displayed functions. This is a strong extra obligation and the simple induction supplies no such result.
 * Extracting a fixed parameter from a bound at $C/n$ by deterministic local processing runs into trace distance. For each fixed $C$, the full-rank commuting family satisfies $D(\rho_t\|\rho_0)=O(t^2)$. At $t=C/n$ the total relative entropy tends to zero. Product channels and shared randomness cannot send a sequence approaching separable states in trace distance to one fixed entangled state.
+
+## Testing entanglement that survives long chains of PPT maps
+
+**Lean.** [One-sided exclusion](EXCLUSION.md) gives a Bell obstruction even when Bob's available vectors only span subspaces of high marginal weight. For each program $y$ let $q_y$ be the missed weight. If each nonzero vector of Alice has at least $r$ available programs, then $\sum_y q_y<r$ forces a Bell violation on a finite power. [Program.blocks](Solution/Blocked.lean) proves this against arbitrary local tables. It uses no compatibility across menus or copy counts.
+
+* Initially I tried charging every word of questions on a block. There are $m^k$ words for $m$ programs. The union bound can lose even if each failure probability decays exponentially. Restricting to fixed small groups of sites gave a much stronger hypothesis than the one-sided entanglement test.
+* I replaced the full list by a polynomial-size family. A linear functional on Alice's matrices can require a different program after each update. There are only three previous updates when making the fourth choice. The number of possible histories grows polynomially, so the logarithm of the number of possible rules is polynomial too. The [sampling argument](Solution/Sampling.lean) handles even rules chosen after seeing the list.
+* Requiring the signed resolutions to have bounded coefficients independently of the missed weight would exclude the most interesting examples. Instead the [asymmetric game](Solution/Exclusion.lean) fixes Alice's row count after choosing the resolutions. It then drives Bob's total failure cost below one by choosing the column count. All failures remain in the observed table.
+
+**Paper.** [The channel application](EXCLUSION.md#application-to-long-chains-of-ppt-channels) uses Correia and Faisal's external construction. For every $k$ some PPT channel has a many-copy nonlocal normalized Choi state even after $k$ iterations. This rules out deducing all-copy locality just from sufficient PPT depth, even in the interior after a small perturbation.
+
+**Limitation.** Exact product zeros are essential to the proof. With a positive definite state, every nonzero pair of positive effects has strictly positive probability. A small error at one collision need not survive summation across the very large set of Alice questions. The one-sided test by itself cannot decide the full conjecture.
