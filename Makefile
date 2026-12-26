@@ -71,3 +71,13 @@ paper:
 	  test -s "$$log"; \
 	  if grep -E 'undefined references|undefined citations|multiply defined' "$$log"; then exit 1; fi; \
 	done
+
+# Validation branch only. Retain the original checks and add the scale client.
+.PHONY: scale-precheck
+audit: scale-precheck
+scale-precheck: build
+	cp lakefile.toml scale-client.toml
+	printf '\n[[lean_lib]]\nname = "Solution"\n' >> scale-client.toml
+	lake -f scale-client.toml build +Solution
+	sed 's/^import Goal$$/import Solution/' checks/AllN.lean > .lake/ScaleClient.lean
+	CERT=AllCopies.scale GATE=scale lake env lean .lake/ScaleClient.lean
