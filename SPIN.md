@@ -289,3 +289,46 @@ $$
 The rank-one mean and positivity force $D_{a,s}(z)=p_{a,s}(z)X_{a,s}$ almost surely by testing on the orthogonal complement. Normalization gives $p_{a,s}=1+s v_a\cdot u(z)$ for a uniquely determined measurable vector $u(z)$. Thus $\|u(z)\|\le1/c$ by nonnegativity of all the answers. The moment equations and spanning imply $\mathbb E z_i u_j=t\delta_{ij}$. This forces $5t=\mathbb E z\cdot u\le1/c$, a contradiction.
 
 The auxiliary space may be embedded in a sufficiently large collection of ququarts, adding a complementary effect and compressing back for the contradiction. The requirement of a residual physical POVM is crucial. The example poses no problem if the auxiliary registers are measured on given hidden quantum states first and only the spin answer is corrected. The resulting conditional spin POVM can then depend on all those states.
+
+## Whole words of binary spin tests
+
+**Paper.** Write $P_{j,s}=(I+s u_j\cdot\Gamma)/2$ for a unit direction and a sign. At each site the directions may be different. Consider effects
+$$
+M_a=w_a\bigotimes_{i=1}^n(I+s_{ai}u_{i,j_{ai}}\cdot\Gamma),\qquad w_a\ge0 .
+$$
+A sufficient condition at any $0\le t<3/8$ is the polynomial identity
+$$
+\sum_a w_a\prod_i(1+s_{ai}x_{i,j_{ai}})=1
+$$
+in independent scalar indeterminates, one per site and direction. The usual POVM identity gives this if at every site the listed directions are linearly independent. In fact one can then choose a vector with arbitrary dot products against the listed directions, and take the trace of the POVM identity against the tensor product of the corresponding trace-one spin matrices. Positivity of those test matrices is unnecessary.
+
+In general it suffices to check the identity on the cube vertices, by separate affinity. Replace $x_{ij}$ by $\tanh(\lambda u_{ij}\cdot z_i)$ for the binary multiplier at strength $t$. The identity gives normalization for every sphere word. Independence gives the desired matrix moments term by term. Every nonzero answer has positive probability. One can use a common finite ensemble and then the entropy construction above for any finite menu. In particular, at $t=21/100$ this gives a whole-measurement tilt even when the observed answer is a stochastic function of the word.
+
+Here is a cyclic example. Index the answers by bits $b_i$ on three sites, and use $w_b=1/8$, $s_{bi}=(-1)^{b_i}$, $j_{bi}=(1-b_{i+1})b_{i+2}$ with indices modulo three. No site has a fixed direction across all eight words when both directions differ there. At a cube vertex the identity claims that exactly one word has $s_{bi}=x_{i,j_{bi}}$ at all three sites. Equivalently define arbitrary bit functions $f_i$ by $(-1)^{f_i(j)}=x_{ij}$. If one is constant, its output bit is fixed. A fixed zero makes the preceding question equal the following bit and the following question zero, and a fixed one makes the preceding question zero and fixes the following question from the preceding bit. In either case the other two bits are uniquely determined. If none are constant, put $c_i=f_i(0)$ so $b_i=c_i\mathbin{\mathrm{xor}} j_{bi}$. For a constant word $b$ all three questions vanish. For any nonconstant word exactly one question is one, at the site whose next two bits are $0,1$. Flipping just that bit leaves the same site selected. Thus $b\mapsto b\mathbin{\mathrm{xor}}j_b$ is an involution, giving exactly one solution for every $c$.
+
+Ordinary POVM normalization does not imply this polynomial identity. Already three unit directions in a plane at $120^\circ$ with weights $1/3$ and positive signs give a POVM. With three independent indeterminates the sum has a nonzero linear part. Even a common binary tilt fails to normalize there. At the first direction the sum of the three hyperbolic tangents is $\tanh\lambda-2\tanh(\lambda/2)<0$ when $\lambda>0$. This failure concerns the binary substitution, not general exponential tilts.
+
+## A dimension-independent derivative bound and its limitation
+
+**Paper.** Take an arbitrary joint POVM. For $0<s<1$ the uncorrected row
+$$
+q_a(z)=4^{-n}\mathrm{Tr}\left(M_a \bigotimes_i R_i\right),
+\qquad R_i=I+s z_i\cdot\Gamma
+$$
+is strictly positive on nonzero answers. Let $z_i$ move along sphere geodesics with initial tangents $h_i$, simultaneously. Write $R=\bigotimes R_i$ and $\sigma_a=R^{1/2}M_a R^{1/2}/\mathrm{Tr}(M_aR)$. At the initial point put $X_i=R_i^{-1/2} R'_i R_i^{-1/2}$ and $Y_i=R_i^{-1/2} R''_i R_i^{-1/2}$, acting on the indicated tensor legs. Then
+$$
+(\log q_a)''=\mathrm{Var}_{\sigma_a}\left(\sum_i X_i\right)+
+\sum_i \mathrm{Tr}\big(\sigma_a (Y_i-X_i^2)\big).
+$$
+This follows by expanding the first and second derivatives of the product, including the two equal mixed terms per pair. The tangent spin anticommutes with $z_i\cdot\Gamma$, so $X_i^2=s^2\|h_i\|^2 I/(1-s^2)$. The second derivative uses $z_i''=-\|h_i\|^2z_i$, giving $Y_i\ge -s\|h_i\|^2 I/(1+s)$. In particular the log Hessian is bounded below by $-s/(1-s^2)$ times the product metric. Averaging the identity and using $\sum q_a=1$ gives the sharper Fisher bound
+$$
+\sum_a q_a ((\log q_a)')^2\le \frac{s^2}{1-s^2}\sum_i\|h_i\|^2 ,
+$$
+because $\sum q_a\sigma_a=R/4^n$ and all the averaged $Y_i$ terms are zero. For any bounded real numbers $g_a$ this implies by Cauchy–Schwarz
+$$
+\sum_i\left\|\sum_a q_a g_a\nabla_i\log q_a\right\|^2
+ \le \frac{s^2}{1-s^2}\mathrm{Var}_{q}(g).
+$$
+The variance is at the fixed label word. For product effects one can see the cancellation directly. Distinct site scores have zero cross moment because their product times $q_a$ is the corresponding mixed derivative of $q_a$ and the sum is constant.
+
+The derivative control is averaged over answers. A single product answer may have squared gradient growing linearly in the length, for instance if each measured direction is perpendicular to the corresponding label. Also, extending the affine formula by increasing $s$ past one fails on a single opposite cap. So a flow that only rescales the first harmonics does not reach entangled strengths. A simultaneous redistribution maintaining the row sum and positivity would need further estimates.
