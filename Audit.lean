@@ -6,6 +6,7 @@ import Solution.SpinSeparation
 import Solution.SpinTail
 import Solution.Matching.Spin
 import Solution.Repetition.Powers
+import Solution.Steering.Switch
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -530,3 +531,11 @@ example {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq �
 example : Repetition.FixedTest Spin.Detector.exampleState := Repetition.ppt_exponential
 example (h : Repetition.SlowPowers Spin.candidate) : ¬ Merge.LocEqSep :=
   Repetition.candidate_suffices h
+
+-- If a steering inequality fails at some power, the center of a finite
+-- star supplies a new auxiliary operator with negative swap trace.
+open Werner.Steering in
+example {H K : Type} [Fintype H] [DecidableEq H] [Fintype K] [DecidableEq K]
+    {ρ : MState (H × K)} (loc : Merge.localPowersOn ρ) (h : ¬ Simple ρ.m) :
+    HasNegative :=
+  switch_lab loc h

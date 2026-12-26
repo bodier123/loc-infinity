@@ -58,6 +58,8 @@ Only ordinary locality **with the leaves separated** is needed in (4). A short d
 
 Multiply (4) by $\bigotimes_i H_{x_i,a_i}$ and sum over all the leaf questions and answers. The left side becomes $L_Z^{\otimes n}(E_{y,b})$. Each factor on the right is positive by (3), so this is (1). The untrusted lab of the new state is the original center.
 
+**Lean.** [switch_lab](Solution/Steering/Switch.lean) proves this case from the original `Merge.localPowersOn` hypothesis, through the negative swap and all product-hidden-state inequalities. [Stable](Solution/Steering/Tests.lean) uses the dual of (1). It allows a new measurement menu at every power and tests the sum of one Hermitian matrix per setting on every product of positive factors. [star_nonneg](Solution/Steering/StarLaw.lean) proves the needed linear form of (4) for arbitrary finite-dimensional edges. Its [sampling estimate](Solution/Steering/Positions.lean) includes each address in the record, predicts the next answer from a short prefix and bounds the bias of fresh questions by a second moment. It does not require the partition lemma below.
+
 ## If all steering tests pass
 
 First we need a product refinement of the available hidden states. For any fixed $n$ and menu on Alice, (1) holds for $\rho$ itself. Here is why.
