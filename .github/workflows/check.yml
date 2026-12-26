@@ -46,3 +46,16 @@ jobs:
         with:
           persist-credentials: false
       - run: make meshes
+
+  spin-certificates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Replay the exact spin certificates and verify coverage
+        run: |
+          python3 -m venv "$RUNNER_TEMP/spin"
+          "$RUNNER_TEMP/spin/bin/python" -m pip install --only-binary=:all: igraph==1.0.0 texttable==1.7.6
+          "$RUNNER_TEMP/spin/bin/python" scripts/spin_replay.py

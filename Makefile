@@ -42,6 +42,7 @@ test:
 	$(PYTHON) scripts/check_weighted.py
 	$(PYTHON) scripts/check_lending.py
 	$(PYTHON) scripts/check_one_copy.py
+	$(PYTHON) scripts/spin_limit.py
 	$(PYTHON) scripts/sanity.py
 	@set -eu; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	  mkdir "$$tmp/Werner" "$$tmp/scripts"; \
