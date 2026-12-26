@@ -129,3 +129,45 @@ is at least $w_b/100$ in both cases. [Its matrix moments](Solution/SpinReadout.l
 **Paper application.** A sequence of entangling interactions supplies such a decomposition. For each two-site conjugation on effects write the difference from the identity map as $\sum_j c_j L_j\otimes R_j$ with real coefficients and local Hermiticity-preserving maps of induced Hermitian trace norm at most one. This is always possible by expanding in any real basis of local Hermitian matrices and normalizing the elementary maps. In a fixed basis the sum $C=\sum_j|c_j|$ tends to zero with the size of the interaction. Skip zero differences. Choose $j$ with probability $|c_j|/C$ and an independent uniform sign $\xi$. Use the two local maps $1+\sqrt C\,\xi L_j$ and $1+\sqrt C\,\xi\,\mathrm{sgn}(c_j)R_j$. The expected tensor is the exact conjugation. Draw independently across gates and compose in circuit order.
 
 If at each site $\prod_{e\ni i}(1+\sqrt{C_e})\le1+1/205$, the change $D_b$ of each original factor has trace norm at most $\mathrm{Tr}(R_b)/205$, by expanding its local composition. Since $\|K_z\|_\infty=41/80$, this implies the required lower bound. The weighted sum of products is the actual joint POVM. This is a more restrictive circuit estimate than the first paper argument, with a different finite ensemble. The expansion and the norm estimate here are on paper. Lean starts at the displayed local linear tests and the equality of the decomposed measurement with the actual POVM.
+
+## Simultaneous correction of the highest orders
+
+**Paper.** At $t=21/100$ the following works uniformly for all POVMs, even when the signed response to an effect is exponentially large. Use the continuous sphere ensemble in this argument. We can correct all spin moments involving at least $9n/10$ sites by a function bounded in absolute value by $r^n$ times the reference probability of that answer, with $r<1$. All lower moments of this correction are zero. Centering over the answers costs a factor two. Thus for any measurement whose nonconstant moments are confined to those high orders, all sufficiently long words have a strictly positive local model. More generally the correction can be added to any strictly positive model of the truncation with enough margin. Here are details of the two estimates behind this bound.
+
+Index spin words $x$ by the alphabet $\{0,1,\ldots,5\}$ where zero denotes the identity. Put $\Gamma_x=\bigotimes_i\Gamma_{x_i}$, $k(x)=|\{i:x_i\ne0\}|$, and $v_x=\mathrm{Tr}(\sigma\Gamma_x)$ for any density matrix $\sigma$ on Alice. Then
+
+$$
+\sum_x 2^{k(x)}v_x^2\le5^n.
+$$
+
+To prove this, let $s_{ij}$ be $-1$ when the two letters are distinct and nonzero, and $1$ otherwise. Write $a=(1,\sqrt2,\ldots,\sqrt2)^T$. Let $C$ be the orthogonal projection onto the subspace with zero initial coordinate and zero sum, and put $U=aa^T+(5/3)C$, $V_{ij}=s_{ij} U_{ij}$. On that four-dimensional subspace $V$ acts by five. On its orthogonal complement, in the basis of the initial coordinate and normalized remaining sum, its matrix is
+
+$$
+\begin{pmatrix}1&\sqrt{10}\\ \sqrt{10}&-10/3\end{pmatrix}.
+$$
+
+Its eigenvalues lie in $[-5,5]$. Use the real Hilbert space of complex matrices with inner product $\mathrm{Re}\,\mathrm{Tr}(A^*B)$. Put $p_x=2^{k(x)/2}v_x\Gamma_x\sqrt\sigma$. Anticommuting words have orthogonal $p_x,p_y$. Thus the quadratic forms of $U^{\otimes n}$ and $V^{\otimes n}$ on this array agree. The former dominates the quadratic form of $(aa^T)^{\otimes n}$, which is at least $(\sum_x 2^{k(x)}v_x^2)^2$ by projection onto $\sqrt\sigma$. The latter is bounded by $5^n\sum_x\|p_x\|^2$. This proves the claim.
+
+For a multiaffine scalar test $h(z)=\sum_x c_x z^x$ on the product of spheres, use $z_{i0}=1$ and $z^x=\prod_i z_{ix_i}$. Then
+
+$$
+\left(\sum_x 4^{-k(x)} c_x^2\right)^{1/2} \le (4/3)^n \mathbb E|h|.
+$$
+
+At one site this says $\sqrt{a^2+\|b\|^2/4}\le(4/3)\mathbb E|a+b\cdot z|$. Normalize to $\|b\|=1$ and $a\ge0$. For $0\le a\le1$ the expectation is $(3+6a^2-a^4)/8$ by the density $3(1-u^2)/4$ of a coordinate. Squaring reduces to $a^4(30-12a^2+a^4)\ge0$. For $a\ge1$ the expectation is $a$. The tensor estimate follows by induction. Apply the one-site inequality at each fixed value of the other sites and use the triangle inequality in Euclidean space to put the integral outside the weighted coefficient norm on those other sites.
+
+By Cauchy-Schwarz,
+
+$$
+\left|\sum_{k(x)\ge 9n/10} t^{k(x)} v_x c_x\right|
+\le 5^{n/2}(2t^2)^{9n/20}(4/3)^n\mathbb E|h|
+=r^n\mathbb E|h|,
+\qquad
+r^{20}=(80/9)^{10}(441/5000)^9<1.
+$$
+
+Hahn–Banach and $L^1$ duality produce a scalar function $d_\sigma$ bounded by $r^n$ with exactly those high moments and zeros elsewhere. For each nonzero POVM effect $A_a$ take $\sigma_a=A_a/\mathrm{Tr}(A_a)$ and $w_a=\mathrm{Tr}(A_a)/4^n$. The correction $w_a(d_{\sigma_a}-\sum_b w_b d_{\sigma_b})$ has the required moments because $\sum_b w_b\sigma_b=I/4^n$. Its sum vanishes pointwise. If the lower orders already have a model of the truncated targets bounded below by $\beta_n w_a$ with $\beta_n>2r^n$, this gives the desired full model. If all nonconstant lower orders vanish, use $\beta_n=1$.
+
+For any finite menu use the same sphere law, taking the union of the null exceptions. The finite set of integrals of the responses times Bob's matrix entries is in the convex hull of their actual simultaneous values on this full-measure set. Indeed a supporting hyperplane through the mean must contain almost every value, so reduction to the affine hull and relative interior proves the assertion in finite dimension. Preserve these integrals and the prior expectation of Bob's matrix with a finite ensemble. Strictly positive rows on it allow the exponential tilt described earlier.
+
+The remaining issue is not controlled by the estimate. Arbitrary joint POVMs can have substantial low-order coefficients on many different subsets. A constant response plus this correction would then omit observable terms.
