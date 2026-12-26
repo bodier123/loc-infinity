@@ -100,3 +100,32 @@ $\sum_a\mathrm{Tr}(H_a T_a)>\mathbb E_z\max_a\mathrm{Tr}(H_a Q_z)$,
 where $T_a$ are the target subnormalized matrices. The available tuples are compact for finite labels. For the continuous sphere one can use weak compactness of the joint laws on the compact label space and finite answer set with the given label marginal. Choose Bob's single informationally complete POVM $D_b$ and write $H_a=\sum_b h_{ab}D_b$. Measure it independently on each repeated block.
 
 Under the simulated law, conditional on all labels and all Alice answers, Bob's scores are independent and their average conditional mean is at most the empirical average of $\max_a\mathrm{Tr}(H_aQ_z)$. These maxima are bounded and independent across blocks. Two applications of Hoeffding give exponentially small probability of reaching the midpoint of the gap. Under the target the failure probability is exponentially small. The common mass is at most the sum of these two errors. This argument also covers an Alice tilt coupling all the repetitions. A product prior chosen afresh from a fixed class is covered if the same functional has a uniform gap. The unrestricted Bell test permits a completely different Bob response, even for this single informationally complete measurement. No conclusion about Bell nonlocality follows from this obstruction.
+
+## A finite correction for correlated perturbations
+
+**Lean.** [The state](Solution/SpinQIT.lean) is entangled and PPT. [The Bell theorem](Solution/SpinBell.lean) uses the same strength $t=21/100$ at every length. It has no restriction on Bob. For each of Alice's settings the theorem permits a different decomposition as follows.
+
+* Pick any finite set of labels $\lambda$ with weights $c_\lambda\ge0$. At each register $i$ and each $\lambda$, take a POVM $(R_b)$ and a tuple of Hermitian matrices $(D_b)$. These may all depend on the register and label.
+* Let $z$ run through the sixteen even-parity sign vectors scaled by $1/\sqrt5$. Put $K_z=(I+(21/20)z\cdot\Gamma)/4$. The only lower bounds required of the perturbations are
+  $\mathrm{Tr}(D_b K_z)\ge-\mathrm{Tr}(R_b)/400$.
+* Form the effects
+  $M_a=\sum_\lambda c_\lambda\sum_b g_\lambda(a\mid b)\bigotimes_i(R_{\lambda i b_i}+D_{\lambda i b_i})$
+  where $b$ now ranges over words and $g_\lambda$ is a stochastic map on whole words. Require that $(M_a)$ is a POVM. The intermediate tensors can be indefinite, with totals depending on $\lambda$.
+
+Here is the [single-register correction](Solution/SpinRows.lean). With $w_b,u_b$ defined as before, the signed response to $R_b$ is $w_b(1+(21/20)u_b\cdot z)$. Distinct [labels](Solution/SpinFrame.lean) have inner product $1/5$ or $-3/5$. For each $u_b$ at most one label $v$ has $u_b\cdot v<-39/50$, since $\|v+v'\|^2\le12/5$ for distinct labels. If it exists, let
+
+$$
+B_b(z)=\frac{16\,1_{v=z}-1-5v\cdot z}{10}.
+$$
+
+Otherwise take $B_b=0$. This function has zero mean and zero spin moment. It is one at the exceptional label and has absolute value at most $1/5$ elsewhere. Since $B_b(z)\le13/20-(9/20)u_b\cdot z$, the weighted mean $\bar B(z)$ is at most $13/20$. The corrected row
+
+$$
+p_b(z)=w_b\left[1+(21/20)u_b\cdot z+(B_b(z)-\bar B(z))/5\right]
+$$
+
+is at least $w_b/100$ in both cases. [Its matrix moments](Solution/SpinReadout.lean) equal those of the signed response. For $R_b+D_b$ use $p_b(z)+\mathrm{Tr}(D_b K_z)$. [Taking products](Solution/SpinTensor.lean) preserves all moments. [The sums](Solution/SpinPerturb.lean) over the local labels agree pointwise with the corresponding signed sums, so the final probabilities add to one. Strict lower bounds and positive weights on nonzero output paths suffice for the same entropy argument as above.
+
+**Paper application.** A sequence of entangling interactions supplies such a decomposition. For each two-site conjugation on effects write the difference from the identity map as $\sum_j c_j L_j\otimes R_j$ with real coefficients and local Hermiticity-preserving maps of induced Hermitian trace norm at most one. This is always possible by expanding in any real basis of local Hermitian matrices and normalizing the elementary maps. In a fixed basis the sum $C=\sum_j|c_j|$ tends to zero with the size of the interaction. Skip zero differences. Choose $j$ with probability $|c_j|/C$ and an independent uniform sign $\xi$. Use the two local maps $1+\sqrt C\,\xi L_j$ and $1+\sqrt C\,\xi\,\mathrm{sgn}(c_j)R_j$. The expected tensor is the exact conjugation. Draw independently across gates and compose in circuit order.
+
+If at each site $\prod_{e\ni i}(1+\sqrt{C_e})\le1+1/205$, the change $D_b$ of each original factor has trace norm at most $\mathrm{Tr}(R_b)/205$, by expanding its local composition. Since $\|K_z\|_\infty=41/80$, this implies the required lower bound. The weighted sum of products is the actual joint POVM. This is a more restrictive circuit estimate than the first paper argument, with a different finite ensemble. The expansion and the norm estimate here are on paper. Lean starts at the displayed local linear tests and the equality of the decomposed measurement with the actual POVM.
