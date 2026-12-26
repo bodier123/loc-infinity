@@ -336,3 +336,5 @@ The derivative control is averaged over answers. A single product answer may hav
 ## GHZ rules out the upper part of the spin interval
 
 **Paper.** [The product-sphere score](HONEST.md) shows failure at $t=331/1000$ on six registers and at **every** fixed $t>3\pi/32$ for some length. It uses the first qubit of each register and two of the five spin axes. By the prior reduction this also rules out all-length models with arbitrary hidden quantum states on Bob at those strengths. There is no implication for unrestricted Bell responses. The explicit strength $21/100$ remains open. The same note gives the two-, three- and four-register optimization results.
+
+**Stronger paper result.** [Random active-qubit measurements](LIMIT.md) bring the upper bound for honest Bob down to $0.25478075484$ with no restriction on length beyond being sufficiently large.

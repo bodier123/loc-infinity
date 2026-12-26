@@ -2,6 +2,8 @@
 
 This is a steering obstruction for the spin family with a quantum response on Bob. It does not give a Bell violation against unrestricted response tables.
 
+**Stronger asymptotic obstruction.** [A family using all orders](LIMIT.md) beats GHZ and works above $0.25478075484$.
+
 **Paper result.** Every fixed $t>3\pi/32=0.29452431\ldots$ in the physical spin interval fails the independent-sphere test at some finite length. In particular $t=331/1000<1/3$ fails on six registers. By the [prior reduction](SPIN.md#can-correlated-hidden-quantum-states-avoid-the-product-prior), no all-length hidden state model on Bob works at such a strength, even allowing arbitrary entangled hidden states, changing ensembles at each length and menu, and the repeated-experiment overlap criterion. The example at $t=21/100$ is still below this obstruction.
 
 ## What is being optimized
