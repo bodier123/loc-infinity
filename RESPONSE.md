@@ -225,3 +225,95 @@ $$
 The ceiling for three signs on a qubit is $1/\sqrt3$. To see this apply the one-column version of (8) to $I-\sum_{j=1}^3 s_j\sigma_j^T/\sqrt3$, pointwise positive by the Pauli relations. If the signs are sent to $\lambda\sigma_j$ the expectation on a maximally entangled vector after substitution is $1-\sqrt3\,\lambda$. The ceiling is attained by the linear positive readout. The shortcut fails, even with an arbitrary joint rule on the remaining qubits.
 
 The obstruction in (7) concerns a fixed compression followed by a rule valid for **every** intermediate POVM. The last-site qubit argument earlier in this note asks for one noisy auxiliary qubit alongside all the other ququarts. It does not compress every site. The result also leaves open a compression selected using the actual measurement, or one which only needs to work on the particular image of that measurement.
+
+## How fast a whole-measurement rule must change
+
+**Paper.** The [variation bound on one input](SPIN.md#cost-of-a-polynomial-or-smooth-dependence-on-one-input-effect) actually constrains a rule defined only on **rank-one POVMs**, even if it uses all the other answers in choosing each probability. One extra ququart suffices. There is no need for a polynomial extension to mixed effects. The following cost occurs near a fixed reference measurement, which can even be a product basis measurement with repeated, rescaled outcomes.
+
+Use $n+1$ registers and set $D=4^{n+1}$. Take all $D^2$ tensor Paulis $U_j$ modulo scalar phases on Alice. For a unit vector $\psi$ the entire POVM is
+$$
+M_j(\psi)=D^{-1} U_j |\psi\rangle\langle\psi| U_j^* .
+$$
+Averaging the Pauli conjugations kills every nonidentity Pauli, so the sum is the identity. Take any exact response $p_j(\psi,z)$ under the product sphere prior for this POVM at $t=21/100$. Each Pauli conjugation flips signs on the spin generators. Denote the corresponding product of sign changes of the labels by $R_j$. Form the probability law $\mu_\psi$ by sampling $z$, answering $j$, changing the labels by $R_j$, and discarding the last label. For every spin word $x$ on the first $n$ sites,
+$$
+\int y^x\,d\mu_\psi(y)=t^{k(x)}\langle\psi,(\Gamma_x\otimes I)\psi\rangle .
+$$
+Indeed the sign from the label change cancels the sign in the moment of $M_j$ and each of the $D^2$ equal contributions carries the factor $D^{-2}$. Thus $\mu_\psi$ lifts the reduced density of $\psi$ on the first $n$ sites. Only this postprocessing of the whole row was used.
+
+Fix a unit vector $a$ on $n$ sites and use two orthogonal flags on the last ququart. For unit $\phi$ on $n$ sites put
+$$
+\psi_\phi(\theta)=\cos\theta\,a\otimes|0\rangle+\sin\theta\,\phi\otimes|1\rangle .
+$$
+Assume the rule along these paths comes from a twice differentiable map on the unit sphere near $a\otimes|0\rangle$, with the row measured in the norm $\int\sum_j |p_j|$. Write primes for derivatives at zero along the path. Let $b>1$ be the length-independent [variation constant](RESEARCH.md#an-obstruction-even-if-both-hidden-operators-have-signs) for the state. Then
+$$
+\sup_\phi \int \sum_j |p_j''| \ \ge\ 2(b^n-1). \tag{9}
+$$
+
+To see this, put $\mu_0=\mu_{a\otimes|0\rangle}$. The signed law
+$$
+L_\phi=\mu_0+\tfrac14\left(\mu_{\psi_\phi}''+\mu_{\psi_{\,\mathrm i\phi}}''\right)
+$$
+has exactly the required moments for $|\phi\rangle\langle\phi|$. The reduced input is $\cos^2\theta\,|a\rangle\langle a|+\sin^2\theta\,|\phi\rangle\langle\phi|$ on both paths. Moreover $L_\phi$ is affine in $|\phi\rangle\langle\phi|$. In the chart $h\mapsto \sqrt{1-\|h\|^2}\,a\otimes |0\rangle+h\otimes |1\rangle$, the second derivative along the first path is a real quadratic form in $\phi$. The second path cancels the terms with two unconjugated entries of $\phi$ or two conjugated entries. The surviving terms are linear in the entries of $|\phi\rangle\langle\phi|$. Extend this affine formula to densities by convex combination. Its variation is at most $1+\frac12\sup_\phi\int\sum_j |p_j''|$ since the postprocessing contracts variation. The bound for affine signed lifts is at least $b^n$. This proves (9).
+
+Two consequences for construction are worth distinguishing.
+
+* If the whole row is polynomial of degree $r$ in the entries of all effects, composing with the displayed paths and averaging over $\theta$ and $-\theta$ produces a polynomial of degree at most $r$ in $s=\sin^2\theta$. Indeed odd powers of $\sin\theta\cos\theta$ cancel and its square is $s(1-s)$. Pair the row with any bounded functions of answer and label of absolute value at most one. The resulting polynomial is bounded by one on $[0,1]$, so Markov's inequality bounds its derivative at zero by $2r^2$. The second derivative in $\theta$ is twice this derivative in $s$. Taking the supremum over the functions and using (9) gives $2r^2\ge b^n-1$. This applies to polynomials on the rank-one family alone.
+* If the row uses logits $\ell_j$ depending on the whole measurement, define $\overline{d}=\sum_j p_j d_j$ at each label. Differentiation gives
+  $$
+  p_j''=p_j\left[(\ell_j'-\overline{\ell'})^2-\operatorname{Var}_{p}(\ell')
+                  +\ell_j''-\overline{\ell''}\right].
+  $$
+  When the displayed derivatives of the row exist in the stated norm and agree with the pointwise formula, (9) requires
+  $$
+  \sup_\phi \int\left(\operatorname{Var}_p(\ell')+
+       \tfrac12\sum_j p_j|\ell_j''-\overline{\ell''}|\right)\ge b^n-1 .
+  $$
+  This bound ignores any common additive change of the logits. A uniformly gentle adjustment fails even locally. The exponential family with unrestricted multipliers is still available. Large derivatives need not imply large changes over a fixed interval, since their range of validity can shrink with the length.
+
+### An explicit rate for the logits and for the polynomial degree
+
+A direct calculation gives substantially larger rates than (9) for these two applications. Use $s=5t=21/20$, let $X_i$ be independent first coordinates of uniform sphere points, and put
+$$
+Z=\prod_{i=1}^n(1+sX_i),\qquad q_v(y)=\prod_i(1+s v_i\cdot y_i),
+\qquad Q=(s-1)(1+s)^{n-1}.
+$$
+The essential minimum of $Z$ is $-Q$. Choose independent uniform $v_i\in S^4$ and a random product unit vector $\phi$ with conditional mean projector $\bigotimes_i(I+v_i\cdot\Gamma)/4$ (take a random unit vector in each positive eigenspace).
+
+For every bounded measurable $H$ the affine lift just proved satisfies
+$$
+\mathbb E_{v,\phi}\int H(q_v(y))\,dL_\phi(y)=\mathbb E[Z H(Z)]. \tag{10}
+$$
+Indeed the conditional mean of $L_\phi$ has a multiaffine expansion $\sum_x v^x\lambda_x$ in signed measures. The moments of $L_\phi$ force $\int y^w d\lambda_x=t^{k(w)}1_{w=x}$, by uniqueness of the coefficients. For each $y$, condition on $X_i=v_i\cdot y_i$. The mean of $v_i$ is $X_i y_i$ conditionally, so averaging $H(q_v)v^x$ gives $y^x\mathbb E[H(Z)\prod_{i:x_i\ne0}X_i]$. Integrate against $\lambda_x$ and sum. Each occupied site has five coordinate choices, giving the factor $s$. This proves (10). Taking $H$ to be the sign gives the explicit choice
+$$
+b=\mathbb E|1+sX_1|=1+\frac{(s-1)^3(3s+1)}{8s^3}
+$$
+in (9), by integration against the density $3(1-x^2)/4$.
+
+Suppose the row curvature satisfies $p_j''\ge -C p_j(0)$ almost everywhere for all answers along all the product directions $\phi$ and $\mathrm i\phi$ above. Then $L_\phi\ge(1-C/2)\mu_0$. Taking $H$ to be the indicator of $Z\le-h$ for $0<h<Q$ gives
+$$
+(1-C/2)\Pr(Z\le-h)\le\mathbb E[Z\,1_{Z\le-h}]\le-h\Pr(Z\le-h).
+$$
+Here averaging a fixed law $\mu_0$ against the test simply gives the probability, and this probability is strictly positive. Send $h$ up to $Q$. In particular, if $L_1,L_2$ bound the absolute values of the **centered** first and second logit derivatives at the reference measurement, the differentiated softmax formula requires
+$$
+L_1^2+L_2\ \ge\ 2(1+Q)=2+\tfrac1{10}(41/20)^{n-1}. \tag{11}
+$$
+The large negative relative curvature can occur on rare sets. This explains the different rates in (9) and (11).
+
+For the polynomial question let $F_h(u)$ be the mean probability of the same event $q_v\le-h$ under the law from the path with $u=\sin^2\theta$, averaging over $v,\phi$, the two phase choices and the two signs of $\theta$. A rule of degree $r\ge1$ makes $F_h$ a polynomial of degree at most $r$ on $[0,1]$, between zero and one. By (10)
+$$
+F_h(0)=\Pr(Z\le-h),\qquad F_h(0)+F_h'(0)=\mathbb E[Z\,1_{Z\le-h}].
+$$
+Indeed the derivative in $u$ of the even part is half the second derivative in $\theta$ at zero. Thus $d=-F_h'(0)\ge(1+h)F_h(0)$. Applying Markov's inequality twice gives $d\le 2r^2$ and $|F_h''|\le4r^4$. Put $u=d/(4r^4)\le1$. Then
+$$
+0\le F_h(u)\le F_h(0)-d^2/(8r^4),\qquad F_h(0)\le\frac{8r^4}{(1+h)^2}.
+$$
+Integrating this tail bound gives
+$$
+16r^4\log(1+Q)\ge\mathbb E (Z_-)^2=
+\frac{(1+5t^2)^n-(\mathbb E[(1+sX_1)|1+sX_1|])^n}{2}.
+$$
+The second base is strictly smaller in absolute value than the first because $1+sX_1$ takes both signs. Consequently a sequence of such whole-measurement polynomials at lengths $n+1$ must have
+$$
+\liminf_{n\to\infty}r_{n+1}^{1/n}\ge (1+5t^2)^{1/4}=(2441/2000)^{1/4}>1.05 .
+$$
+This uses ordinary positivity of the probabilities even on the small caps where the relative curvature is large. The unrestricted response problem imposes no regularity in the measurement.
