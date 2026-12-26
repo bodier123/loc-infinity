@@ -171,3 +171,50 @@ Hahn–Banach and $L^1$ duality produce a scalar function $d_\sigma$ bounded by 
 For any finite menu use the same sphere law, taking the union of the null exceptions. The finite set of integrals of the responses times Bob's matrix entries is in the convex hull of their actual simultaneous values on this full-measure set. Indeed a supporting hyperplane through the mean must contain almost every value, so reduction to the affine hull and relative interior proves the assertion in finite dimension. Preserve these integrals and the prior expectation of Bob's matrix with a finite ensemble. Strictly positive rows on it allow the exponential tilt described earlier.
 
 The remaining issue is not controlled by the estimate. Arbitrary joint POVMs can have substantial low-order coefficients on many different subsets. A constant response plus this correction would then omit observable terms.
+
+## Can correlated hidden quantum states avoid the product prior?
+
+**Paper.** At the spin state, if every power has a local hidden state model from Alice to Bob for all finite menus, then for every fixed block and Alice POVM the uniform independent sphere prior already admits exact stochastic responses. In this paragraph a local hidden state model means one probability law on possibly entangled density matrices on Bob's entire lab, together with Alice responses to her settings, giving the exact conditional matrices. The hidden law can change with the length and the menu. The argument does not apply to general local tables on Bob.
+
+First, for any density matrix on $N$ identical registers and fixed $k$, there exists a mixture of lists of one-register states $\tau_1,\ldots,\tau_N$ whose product marginals approximate the given $k$-register marginals in trace norm, averaged over ordered samples of distinct positions. The error goes to zero uniformly over the input. To see this, imagine measuring one fixed informationally complete finite POVM with $m$ outcomes at all positions, producing a joint law of $X_1,\ldots,X_N$. For a uniform random permutation $\pi$ put
+
+$$
+h_j=\mathbb E_\pi H(X_{\pi(j+1)}\mid X_{\pi(1)},\ldots,X_{\pi(j)}).
+$$
+
+These numbers are decreasing and lie in $[0,\log m]$. Choose a random prefix length $j$ uniformly in $\{0,\ldots,L-1\}$ and expose that prefix and its outcomes. At every remaining site take the conditional one-site quantum state, and fill the prefix with arbitrary states. For a random ordered $k$-tuple of the remaining sites the average relative entropy of its conditional outcome law from the product of its conditional marginals is
+
+$$
+L^{-1}\sum_{j=0}^{L-1}\sum_{i=0}^{k-1}(h_j-h_{j+i})
+\le k(k-1)\log m/(2L).
+$$
+
+The chain rule gives the equality and telescoping gives the bound. Pinsker's inequality and the bounded inverse of the fixed $k$-fold tomographic measurement on its range give vanishing mean trace distance. Averaging over the prefix outcomes recovers the original quantum marginal on the remaining sites. For an independent sample of $k$ sites, the probability of hitting the prefix is at most $k L/N$, so take $L=\lfloor\sqrt N\rfloor$ at large $N$. This proof gives a single mixture for the random sample, without knowing which positions will be requested.
+
+Now fix Alice's block measurement. At length $N$ request it on every ordered sample, acting as identity elsewhere. Include also independently rotated versions of it at the $k$ selected positions, using any fixed finite list of rotations. The Clifford rotations on a ququart induce all of $SO(5)$, since $\exp(\theta\Gamma_i\Gamma_j/2)$ gives a plane rotation by anticommutation. Equal rotations on the two sides fix the state. Take the hidden ensemble for this finite menu and apply the preceding approximation to each hidden state. A finite ensemble suffices by convexity and compactness. A given Alice response is in $[0,1]$, so the norm error averaged over samples still vanishes, also when the response depends arbitrarily on the sample and rotation. Undo the corresponding rotation on the selected Bob registers.
+
+Project each approximating factor to $Q_x$ with $x_i=\mathrm{Tr}(\tau\Gamma_i)$. This preserves positivity on each factor by the spin ball bound. The linear projection preserves the target, and its tensor power on the fixed block has bounded norm. No positivity on entangled inputs is being used here. Split each $x$ in the ball into unit vectors with mean $x$. Use this split before undoing the rotations, which gives the same moments by covariance. The resulting label distribution, before rotation, is independent of the settings. The Alice response can keep all her previous information.
+
+Average the settings over increasingly fine finite approximations to independent Haar rotations. For each continuous test of the $k$ sphere labels the rotational average converges uniformly over all initial lists of unit vectors, by uniform continuity on compact spaces. Thus the rotated labels converge weakly to independent uniform points, regardless of the joint law of the initial lists. Taking a subsequential weak limit of the joint laws of labels and answer gives the required conditional matrices, since the entries of the product of the $Q_z$ are continuous. Conditioning the finite answer on the labels gives a stochastic row. The converse follows directly by using that same prior for each of the finitely many settings.
+
+In particular the positive-moment test on the sphere is an obligation even for a scheme allowed to use entangled hidden quantum states. The reduction only supplies stochastic rows. It gives no strict positivity assertion at an endpoint, and no obstruction to Bob using other response rules.
+
+### The overlap test with arbitrary quantum states on Bob
+
+The same limit holds if the models only aim at the overlap on page 2, provided Bob still measures the prescribed POVMs on a hidden density matrix. Here that matrix can be entangled across all repetitions. Only a single fixed informationally complete measurement on each block is needed.
+
+Indeed suppose a finite Alice assemblage on one block has no local hidden state model. The available assemblages form the convex hull of a compact set of deterministic Alice tables and Bob states. Separate strictly and write the separating matrices as real linear combinations of the effects of Bob's informationally complete POVM. With uniform Alice questions $\pi$, this yields a bounded score $g(x,a,b)$ with mean $\mu$ on the target and mean at most $\omega<\mu$ for every deterministic Alice response and every Bob state.
+
+Repeat $N$ times and require an average score at least $(\omega+\mu)/2$. Failure is exponentially rare on the target. Fix an arbitrary simulated hidden draw and deterministic full-string Alice response, so the question and Bob-output law is $P=\pi^{\otimes N}\otimes q$. Bob's possibly entangled hidden state gives the law $q$ of the product measurement. Let $R$ be $P$ conditioned on passing and $D=-\log P(\mathrm{pass})$. A zero passing probability already suffices. Three chain rule bounds are
+
+$$
+\begin{aligned}
+\sum_i I_R(X^N;B_i\mid B_{<i})&\le D,\\
+\sum_i\mathbb E_R D_{\rm KL}(R_{X_i\mid B_{<i}}\Vert\pi)&\le D,\\
+\sum_i\mathbb E_R D_{\rm KL}(R_{B_i\mid B_{<i}}\Vert q_{B_i\mid B_{<i}})&\le D.
+\end{aligned}
+$$
+
+The first sum is the mutual information between the two strings, the second is bounded by $\mathbb E_R D_{\rm KL}(R_{X^N\mid B^N}\Vert\pi^{\otimes N})$, and the third is the divergence of the Bob marginal. Each is bounded by $D=D_{\rm KL}(R\Vert P)$. At each fixed Bob prefix, first make $B_i$ independent of the questions and Alice answer by replacing the conditional joint law by the product of its marginals. Then replace the question marginal by $\pi$, keeping the conditional response to $X_i$. Replace the Bob marginal by $q_{B_i\mid B_{<i}}$. This last distribution is a Born distribution for a one-block state obtained by measuring the prefix. The modified score is at most $\omega$. Pinsker and Cauchy-Schwarz bound the total change of the *average* score by $3\|g\|_\infty\sqrt{2D/N}$. Thus $D$ is at least a fixed positive multiple of $N$, uniformly over hidden draws and responses. Averaging over them and adding the target failure probability bounds the overlap exponentially.
+
+It follows that passing the subexponential test with this freedom on Bob implies exact hidden state models for every block, hence exact independent-sphere rows by the preceding argument. For the spin family this even supplies strict exponential tilts at **every** slightly smaller positive strength $t'<t$. In the row for $k$ copies independently replace each incoming label by a fresh uniform label with probability $1-t'/t$ and average over the replacements. Each moment of order $j$ is multiplied by $(t'/t)^j$. The new row is bounded below by $(1-t'/t)^k w_a$ from replacing every label. The finite-ensemble and entropy arguments apply. If $t>1/5$, the smaller strength can still be entangled. Bob's quantum response is essential to the conditional-law step. Arbitrary classical responses to the full measurement do not satisfy it.
