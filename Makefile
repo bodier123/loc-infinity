@@ -1,11 +1,14 @@
-.PHONY: check alln build audit replay test meshes full paper
+.PHONY: check alln judge-proof build audit replay test meshes full paper
 
 export LEAN_NUM_THREADS ?= 2
 export OPENBLAS_NUM_THREADS = 1
 export PYTHONDONTWRITEBYTECODE = 1
 PYTHON ?= python3
 
-check: audit test alln
+check: audit test alln judge-proof
+
+judge-proof: build
+	lake env bash checks/judge/proof.sh
 
 alln: build
 	lake env lean checks/AllN.lean

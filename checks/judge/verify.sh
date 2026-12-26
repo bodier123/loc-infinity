@@ -96,10 +96,11 @@ if [[ $gate == control ]]; then
 theorem AllCopies.control (ρ : MState (Fin 9 × Fin 17)) (h : localPowersOn ρ)
     (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep := by sorry
 LEAN
-  lake --log-level=error build Challenge
+  lake --log-level=error build Challenge Merge.AllN.Counterexample Merge.AllN.Criteria
 else
   lake --log-level=error build Goal Challenge
 fi
+lake env bash "$here/proof.sh" --built
 
 compare() {
   cat > comparator.json <<JSON || return 1
