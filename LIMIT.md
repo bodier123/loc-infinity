@@ -84,3 +84,34 @@ I(s)=\frac{3}{8s^3}\left[s\sqrt{1+s^2}(1+2s^2)-\mathrm{arsinh}(s)\right],\qquad
 J(s)=\frac{3}{2s^3}\left[s\sqrt{1+s^2}-\mathrm{arsinh}(s)\right].
 $$
 The minimizer lies in $(1.349105399034,1.349105399035)$. The [rational bracket script](scripts/spin_limit.py) checks both intervals with integer square roots and a bounded positive series for the logarithm. Run it with `python3 scripts/spin_limit.py`. The rigorous conclusion that the GHZ limit is too high uses only (2), (3) and Jensen.
+
+## Two limits of the construction
+
+**Actual responses through $1/4$.** Fix three axes at each site, say $1,2,3$. Assume every moment $\mathrm{Tr}(M_a\Gamma_x)$ using a different nonzero axis at some site vanishes. This is true of both measurements above. The spectator $X$ eigenvectors have zero expectation of $Y$ and $Z$, and tensor Paulis preserve this property. On Alice set
+$$
+K_t(z)=\frac{I+4t\sum_{j=1}^3(z_j/R)\Gamma_j}{4},\qquad
+p_a(z)=\mathrm{Tr}\left(M_a\bigotimes_i K_t(z_i)\right)
+$$
+using zero for the vector on the null set $R=0$. Anticommutation gives positivity through $t=1/4$ and trace one gives normalization. Since $\mathbb ER=3/4$, rotation invariance gives $\mathbb E[z_i z_j/R]=\delta_{ij}/4$ for $j\le3$ and all $1\le i\le5$. Thus the row has all the required moments, including those with a missing axis. In particular, changing the distribution of active vectors or the score cannot bring these measurements down to $1/5$.
+
+**Sharp constant for the Hilbert–Schmidt estimate.** The exponent comparison above tests
+$$
+D^{-1}\sum_x t^{k(x)}\mathrm{Tr}(P_x B_x)
+\ \le\ \mathbb E\left\|\sum_x z^x B_x\right\|_{\mathrm{HS}} .
+\tag{4}
+$$
+Here $x$ uses the active axes, and each $B_x$ can be any Hermitian matrix on the whole active register. Indeed $B_x=s^{k(x)}P_x$ gives left side $(1+3st)^n$ and right side $(2h(s))^n$. One can also center a quadratic form in the random vector by replacing every coefficient by its traceless part. The left side then loses just the identity letter word's contribution, and (4) still applies.
+
+Let $s_*$ be the minimizer in (1). At $t=t_{\rm orb}$ put
+$$
+V(z)=\frac{I+s_*\sum_{j=1}^3 z_j\sigma_j}{\sqrt{2(1+s_*^2R^2)}} .
+$$
+Its Hilbert–Schmidt norm equals one pointwise. Its mean is $I/2$ by the equation for $J$. By symmetry and $3t_{\rm orb}=\sqrt2 I'(s_*)$,
+$$
+\mathbb E[z_j V(z)]=\frac{I'(s_*)}{3\sqrt2}\sigma_j
+=\frac{t_{\rm orb}}{2}\sigma_j
+\qquad(1\le j\le3).
+$$
+At a smaller nonnegative $t$, mix this matrix with $I/2$ to scale its first moments by $t/t_{\rm orb}$ without increasing the norm past one. The left side of (4) is exactly the integrated trace pairing of the matrix polynomial with the tensor product of the resulting matrices. Cauchy–Schwarz proves (4) at **every length**, without a product restriction on the coefficients. At the minimizer the displayed product choice attains equality, and at larger $t$ it reverses (4) strictly.
+
+This last argument only bounds a method of estimating the maximum in a random measurement. The matrix $V$ has a negative eigenvalue when $s_* R>1$. Its norm bound cannot be used as a stochastic response in the gap between $1/4$ and (1).
