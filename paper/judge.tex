@@ -1,0 +1,422 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=16pt,footskip=32pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo,microtype,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{142E45}
+\definecolor{teal}{HTML}{126562}
+\definecolor{quiet}{HTML}{415B6B}
+\renewcommand{\sfdefault}{phv}
+\renewcommand{\ttdefault}{pcr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,
+  pdftitle={Soundness of the all-copy judge}]{hyperref}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.065}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{quiet} LOC-INFINITY\quad / \quad PROOF CHECKING}
+\fancyhead[R]{\footnotesize\sffamily\color{quiet} LEAN 4.33}
+\fancyfoot[L]{\footnotesize\sffamily\color{quiet} SOUNDNESS OF THE ALL-COPY JUDGE}
+\fancyfoot[R]{\small\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\heading}[1]{{\sffamily\bfseries\color{ink}\LARGE #1\par}}
+\newcommand{\subhead}[1]{\par\smallskip{\sffamily\bfseries\large\color{teal}#1\par}}
+\newcommand{\code}[1]{{\small\color{ink}\ttfamily\detokenize{#1}}}
+\newcommand{\lean}[1]{\code{#1}}
+\newcommand{\finish}{\hfill$\square$}
+\newcommand{\Loc}{\mathsf{Loc}}
+\newcommand{\Sep}{\mathsf{Sep}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Reach}{\operatorname{Reach}}
+\newcommand{\Pass}{\mathsf{Pass}}
+\newcommand{\urlcomp}[2]{\href{https://github.com/leanprover/comparator/blob/3927ad383f208ae977c340a91c48ac9b497d2097/#1}{#2}}
+\begin{document}
+\raggedright
+\heading{Soundness of the all-copy judge}
+The judge checks a submitted proof against a fixed theorem. This note proves
+what a successful comparison entitles us to conclude about Bell locality.
+
+Let $\Loc_n(\rho)$ mean that every finite Bell experiment with arbitrary joint
+POVMs on the two laboratories' respective $n$ registers has a local model.
+For a fixed pair of menus this requires \emph{one} probability distribution
+on pairs of answer tables $(u,v)$ such that
+\[
+  \tr[(M_{a|x}\otimes D_{b|y})\rho^{\otimes n}]
+  =\sum_{u,v}p(u,v)\,\mathbf 1_{u(x)=a}\mathbf 1_{v(y)=b}
+  \qquad\text{for all }a,b,x,y .
+\]
+Regroup tensor factors by laboratory. The distribution may depend on the
+menus and $n$. Write $\Loc_\infty(\rho)$ for $\forall n\ge1,\ \Loc_n(\rho)$
+and $\Sep(\rho)$ for membership in the convex hull of product states.
+A counterexample is a single state satisfying
+$\Loc_\infty(\rho)\land\neg\Sep(\rho)$.
+
+\subhead{Theorem 1. What acceptance implies}
+Let $Q_g$ be the type of the selected \code{AllCopies} theorem in the reviewed
+\code{Challenge.lean}. Under the execution and kernel hypotheses on
+page~\pageref{implementation}, acceptance of a submission for $g$ implies
+$Q_g$. For each $g$, $Q_g$ is equivalent to the statement in its row.
+
+\medskip
+\begin{tabular}{@{}l p{.79\linewidth}@{}}
+\toprule
+\textsf{Gate}&\textsf{Mathematical statement}\\
+\midrule
+\code{scale}&Some certified strength schedule $s$ has unbounded $n s(n)$.\\
+\code{werner}&Some fixed $W_t$ with $0<t\le 1$ is a counterexample.\\
+\code{w}&The particular state $W=W_{1/181}$ is a counterexample.\\
+\code{n12}&A counterexample exists on $\C^8\otimes\C^8$.\\
+\code{any}&A counterexample exists on $\C^a\otimes\C^b$ for some finite $a,b$.\\
+\bottomrule
+\end{tabular}
+
+Each of the last four rows refutes the universal equality. The first
+row records a rate. A rejection, timeout or skipped job leaves the truth
+of the selected statement undecided by this procedure.
+
+\subhead{Proof structure}
+Pages~\pageref{direct}--\pageref{rates} prove the row equivalences, including the
+direction of a direct refutation. Page~\pageref{graphs} proves what the two
+dependency checks establish. Page~\pageref{source} matches their steps to
+the implementation. Page~\pageref{implementation} combines them
+with kernel checking. The unconditional mathematical equivalences and
+the conditional verification theorem are separate Lean results,
+\code{Judge.exact_question} and \code{Judge.Run.verdict}.
+
+\newpage
+\heading{The two direct refutations}\label{direct}
+Writing the goal as the negation of an equivalence leaves two possible
+ways for the equivalence to fail. We must rule out a separable state
+that becomes nonlocal under joint measurements.
+
+\subhead{Lemma 2. Separability implies locality at every length}
+In arbitrary finite local dimensions let
+$\rho=\sum_{i\in I}p_i R_i\otimes S_i$, where the weights form a probability
+distribution on a finite set and $R_i,S_i$ are local density matrices.
+After regrouping, distributivity gives
+\[
+ \rho^{\otimes n}=\sum_{f\in I^n}
+ \left(\prod_{j=1}^n p_{f(j)}\right)
+ \underbrace{\left(\bigotimes_{j=1}^n R_{f(j)}\right)}_{R_f}
+ \otimes
+ \underbrace{\left(\bigotimes_{j=1}^n S_{f(j)}\right)}_{S_f}.
+\]
+The weights are nonnegative and sum to $(\sum_i p_i)^n=1$.
+This proves separability across the two laboratories. It makes no
+factorization assumption on their measurements.
+
+For each $f$ define $r_f(a|x)=\tr(M_{a|x}R_f)$ and
+$q_f(b|y)=\tr(D_{b|y}S_f)$. Positivity and the POVM sums make these
+probability distributions. Put
+\[
+  p(u,v)=\sum_f\left(\prod_j p_{f(j)}\right)
+     \prod_x r_f(u(x)|x)\prod_y q_f(v(y)|y).
+\]
+Summing over all answers at every setting gives one. Fixing $u(x)=a$ and
+$v(y)=b$ and summing all other answers gives the weighted average of
+$r_f(a|x)q_f(b|y)$. By the tensor trace identity this is the required
+Born probability. The same $p$ works for every setting pair.\finish
+
+\subhead{Corollary 3. Every direct win has an entangled witness}
+For the domain $\mathcal D$ of eight-by-eight states, or the domain of
+all finite bipartite states, Lemma~2 yields
+\[
+ \neg\left[\forall\rho\in\mathcal D,\
+     (\Loc_\infty(\rho)\leftrightarrow\Sep(\rho))\right]
+ \quad\Longleftrightarrow\quad
+ \exists\rho\in\mathcal D,\
+       \Loc_\infty(\rho)\land\neg\Sep(\rho).
+\]
+Indeed, if there were no witness, every all-copy local state would be
+separable. The reverse inclusion holds by the lemma, contradicting the
+refutation. Conversely, a witness contradicts the forward inclusion.
+This is classical existence. A proof by contradiction need not print
+the matrix. The dimensions may differ in the universal case.\finish
+
+\subhead{Lean}
+\lean{separable_onWords} proves the expansion using the finite ensemble
+of all index strings. \lean{separable_localPowersOn} applies the local
+model to the regrouped state. The two equivalences are
+\lean{n12_iff_counterexample} and \lean{any_iff_counterexample}.
+
+\newpage
+\heading{What one safe strength means}\label{family}
+Let $F$ interchange the two factors in $\C^8\otimes\C^8$. The family in
+the challenge and its normalized strength are
+\[
+ W_t=\frac{(8+t)I-(1+8t)F}{504},\quad
+ \theta(t)=\arctan\frac{\sqrt{63}\,t}{8+t},\quad
+ z(t)=\frac{\theta(t)}{\theta(1/181)},\qquad 0\le t\le1 .
+\]
+The symmetric and antisymmetric eigenvalues are $(7-7t)/504$ and
+$(9+9t)/504$. The trace is one since $\tr F=8$.
+Also $\tr(FW_t)=-t$, while
+$\tr(F(R\otimes S))=\tr(RS)\ge0$ for local states. By convexity, every
+$t>0$ gives entanglement. In particular $W=(23I-3F)/1448$ has strength one.
+
+For $n\ge1$ define
+\[
+   K_n=\{z(t):0\le t\le1,\ \Loc_n(W_t)\}.
+\]
+A schedule $s$ is \emph{certified} if $s(n)\in K_n$ for every $n\ge1$.
+No condition on $s(0)$ is needed.
+
+\subhead{Lemma 4. The safe sets are compact, nested and downward closed}
+For fixed menus each entry in the Born table is a polynomial in $t$.
+The local polytope is the convex hull of finitely many deterministic
+tables, hence closed. Intersect its closed preimages over all menus
+inside $[0,1]$, then take the continuous image under $z$. This proves
+compactness. Also $K_n\subseteq K_m$ when $1\le m\le n$, by tensoring
+each effect with identities on the ignored registers.
+
+For the downward direction we give a finite decomposition of $W_0$.
+With probability $1/9$, choose a uniform coordinate vector $x$. Otherwise
+choose $x_j=\xi_j/\sqrt8$ with independent uniform fourth roots of unity.
+For $P=xx^*$,
+\[
+   \E P=I/8,\qquad \E(P\otimes P)=(I+F)/72,\qquad
+   \E\left[P\otimes\frac{I-P}{7}\right]=W_0.
+\]
+For the middle identity, phase averaging kills the $(ij,k\ell)$ entry
+unless the index multisets agree. Distinct matching indices give
+$(8/9)/64=1/72$. A repeated index gets another $(1/9)/8=1/72$.
+The last identity follows by subtraction.
+
+For $0\le r\le t$ and $t>0$, expand
+$W_r=(r/t)W_t+(1-r/t)W_0$ independently at each site. In each term keep
+the $W_t$ sites and use the separable mixture on the others. Conditional
+on its product component, tracing each local ancilla against the joint
+effects gives positive effects summing to identity on the retained sites.
+Thus the retained model suffices. With no retained sites use Lemma~2.
+Average the resulting local tables. Since $z$ increases continuously
+from zero, every smaller nonnegative strength is safe.\finish
+
+\newpage
+\heading{The three strength tests}\label{rates}
+\subhead{Lemma 5. The limsup is simultaneously safe}
+If $s$ is certified, then $0\le s(n)\le z(1)$ for $n\ge1$.
+Take $n_j\to\infty$ with $s(n_j)\to L=\limsup_n s(n)$. For each fixed
+$m\ge1$, all sufficiently late terms lie in $K_m$ by nesting. Closedness
+gives $L\in K_m$. Hence $L\in\bigcap_{m\ge1}K_m$.
+The same subsequence works for every fixed $m$. We take no limit of
+hidden distributions. Strict monotonicity of $z$ gives a single parameter
+for $L$.\finish
+
+\textbf{The fixed-state tests.}
+If $L>0$, this parameter is positive and its state is entangled. If
+$L\ge1$, downward closure puts $1$ in every $K_m$, so $W$ works.
+Conversely, one fixed successful parameter gives a constant certified
+schedule. This proves the exact equivalences
+\[
+\begin{aligned}
+ Q_{\textsf{werner}}&\iff \exists s\text{ certified},\quad \limsup_n s(n)>0,\\
+ Q_{\textsf{w}}&\iff \exists s\text{ certified},\quad \limsup_n s(n)\ge1 .
+\end{aligned}
+\]
+The quantifier ranges over schedules. An individual lower bound can
+underestimate what is possible.
+
+\textbf{The scaling test.}
+The actual question is whether for every real $C$ there exist
+$n\ge1$ and $t\in[0,1]$ with $\Loc_n(W_t)$ and $nt\ge C$.
+For $x=\sqrt{63}\,t/(8+t)$ one has $t/2\le x\le t\le1$.
+Integrating $1/(1+u^2)$ from $0$ to $x$ gives
+$t/4\le\theta(t)\le t$. Therefore $nt$ and $nz(t)$ differ by bounded
+positive factors. A certified schedule with unbounded $ns(n)$ supplies the
+requested samples. Conversely, take $s(n)=\max K_n$, which exists by Lemma~4
+and $0\in K_n$. It dominates all samples. Removing finitely many terms
+preserves unboundedness. This proves the first row of Theorem~1.
+
+\textbf{Allowed implications.}
+A positive limsup gives arbitrarily large $n$ with $s(n)>L/2$, so
+$ns(n)$ is unbounded. Also $W$ belongs to the Werner family, each
+positive-parameter success gives an eight-by-eight counterexample,
+and dimension eight is a special case of the universal question.
+Together with identity and composition these are precisely the
+implications used by \lean{Gate.sound}. No converse is presumed.
+
+\subhead{Why a larger cutoff does not qualify}
+For $N\ge1$, let a nonnegative record $H_1,\ldots,H_N$ satisfy
+$\frac{n}{n+1}H_n\le H_{n+1}\le H_n$. Extend it by
+$H_n=NH_N/n$ for $n>N$. Both inequalities persist and $nH_n$ stays
+bounded. Even the scalar curve $1/\sqrt n$ has unbounded total and zero
+limit. These are logical tests of the rate assumptions only. Neither is
+an assertion about the physical optimum. A genuine certified control,
+$t_n=50/(181n)$, has bounded $nt_n$ and fails the rate test.
+
+\textbf{Lean.} See \lean{Certified.limit}, \lean{someWerner_iff},
+\lean{fixedW_iff}, \lean{scaling_iff_states}, \lean{finite_record}
+and \lean{inverse_rejected}.
+
+\newpage
+\heading{What the two dependency checks establish}\label{graphs}
+A matching theorem name leaves two questions. Do its symbols mean the
+same thing? Does its proof depend on an additional assumption? The two
+questions use different directed graphs. An edge points from a declaration
+to a dependency.
+
+\subhead{Lemma 6. Exact coverage of a completed walk}
+Start with a stack of roots $B$ and an empty seen set. Pop a name $v$.
+Skip it if seen. Otherwise inspect it, push every unseen successor and
+mark $v$ seen. The push may include repetitions or already seen successors,
+but only successors. Let $O$ list the inspected names at exhaustion. Then
+\[
+  x\in O \quad\Longleftrightarrow\quad x\in\Reach(B),
+\]
+where paths of length zero count. Indeed, every pending name is reachable
+by induction on steps. Conversely every root is inspected, since the
+stack empties and skipping requires an earlier inspection. Each successor
+of an inspected name was seen already or was put on the stack. Thus the
+inspected set is closed under successors. Induction on path length gives
+the other inclusion. This argument allows cycles. On a finite graph with
+finite successor lists the walk terminates because only a first visit
+can add work.\finish
+
+\textbf{Statement graph.}
+The chosen theorem and the three permitted axioms must match the trusted
+headers, including kind, name, universe parameters and type. The theorem
+may have a different proof. There are no definition holes. The first stack
+contains the kernel primitives selected by Comparator and the constants
+in the four header types. For a header follow only its type. For every
+other visited name compare the full declaration and follow all references.
+These include types, available bodies (including opaque bodies), inductive
+blocks, constructors and recursor rules as applicable.
+
+\textbf{Proof graph.}
+The selected declaration must be a theorem. Start at that name and
+follow all references, now including its proof. Every encountered axiom
+must belong to
+\[
+  A=\{\text{\code{propext}},\ \text{\code{Classical.choice}},\ \text{\code{Quot.sound}}\}.
+\]
+A proof depending on an admitted helper still reaches \code{sorryAx},
+which is outside $A$.
+
+\textbf{Consequence.}
+Let $D$ be the four headers together with the first graph's reachable
+names. Let $C|_D,S|_D$ record the compared data of challenge and
+submission, using only headers at the four special names. With well-formed
+exports and completed walks, Lemma~6 applied twice gives
+\[
+  \text{all entry checks pass}
+  \iff
+  C|_D=S|_D\quad\land\quad\operatorname{AxReach}_S(g)\subseteq A.
+\]
+This is \code{Judge.Run.checks_iff}. A failing implementation may stop at
+the first error. The forward implication needs only successful runs.
+
+
+\newpage
+\heading{Correspondence with Comparator 4.33}\label{source}
+This is the source-level part of the argument. It relates the reviewed
+program to the finite traces in \code{checks/judge/Traversal.lean}. The
+links below select the exact revision in \code{verify.sh}.
+
+\subhead{First walk. Comparing the question}
+In \urlcomp{Main.lean}{\texttt{verifyMatch}} the comparison targets are
+the chosen name $q$ and the three names in $A$. There are no open
+definitions. \urlcomp{Comparator/Compare.lean}{\texttt{compareAt}}
+looks up each target on both sides. A missing entry, a different kind
+or unequal header data causes an error. It seeds the pending array with
+the primitive targets and the constants used in the target types.
+
+Read the array from the back as a stack. An empty array returns, giving
+\code{Walk.stop}. A previously checked name is popped without pushing
+anything, giving \code{Walk.skip}. For any other name the following are
+the only two successful branches.
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item[$\bullet$] For $q$ or a permitted axiom the header was checked at entry.
+The loop pushes the unseen constants of its type.
+\item[$\bullet$] Otherwise the loop requires equal declaration records, then calls
+\urlcomp{Comparator/Util.lean}{\texttt{runForUsedConsts}} on the submitted
+record. Its callbacks enumerate the references described on
+page~\pageref{graphs}, including the declaration's own name.
+\end{itemize}
+The callback suppresses pushes only for names already checked. The loop
+marks the current name after the pushes. These are exactly the local
+conditions of \code{Walk.visit}, including a possible self-reference.
+
+\subhead{Second walk. Checking the proof}
+\urlcomp{Comparator/Axioms.lean}{\texttt{checkAxioms}} first requires $q$
+to be a theorem and starts with $[q]$. The empty and duplicate cases are
+unchanged. Every fresh name is looked up and expanded by the full
+reference enumerator. Its callback looks up each referenced name and
+rejects an axiom outside $A$ before deciding whether to push it.
+
+In particular the self-reference checks the current name too. Although
+this code tests some names more than once, the set tested on completion
+is precisely the inspected set. Every tested successor was already seen
+or is pushed for inspection. Every inspected vertex tests itself.
+Thus a successful return supplies both trace premises and every local
+test in \code{Judge.Run.checks}. This deduction uses the specified
+behavior of lookup, iteration, parsing and equality. The source-level correspondence is checked by hand.
+
+\newpage
+\heading{From execution to mathematical truth}\label{implementation}
+Here acceptance means that the reviewed default-branch submission step
+actually ran for the chosen gate and commit and returned success. A
+control run, local precheck, log message or skipped step supplies no premise.
+
+\subhead{Hypotheses of Theorem 1}
+\textbf{H1. Trusted inputs and execution.}
+The reviewed questions and imports express the intended mathematics.
+The runner, selected Git objects, build inputs, caches, tools and exit
+statuses are faithful. The process protections preserve the verifier
+and trusted export against the submitted code.
+
+\textbf{H2. Faithful interpretation.}
+The parsed exports and both kernel inputs describe the same submitted
+theorem. Names resolve unambiguously. Comparison equality preserves
+logical content. The roots and dependency relations above include
+everything needed to interpret the goal and account for assumptions,
+including primitive rules. Thus a single interpretation $J$ reads the
+selected proposition from a restricted record, and $J(C|_D)\iff Q_g$.
+The running program follows the pinned control flow on page~\pageref{source}.
+
+\textbf{H3. Kernel soundness.}
+The allowed axioms have their intended meaning. At least one of the two
+kernels is sound for the checked export. That is, for that kernel $K$,
+\[
+    K(S)=\mathrm{accept}\ \land\ \operatorname{AxReach}_S(g)\subseteq A
+          \ \Longrightarrow\ J(S|_D).
+\]
+This assumption mentions only the submitted proposition. The program
+requires two successful checks, even though this implication is only
+needed for one sound kernel.
+
+\subhead{Proof of Theorem 1}
+The launcher restricts the gate to five names and takes only Lean source
+modules from the submission. It requires the Landlock write test and socket restrictions.
+The strict wrapper removes the optional fallback from each sandbox launch.
+Comparator exports the trusted question before building the submission.
+In \urlcomp{Main.lean}{\texttt{verifyMatch}}, success requires the two
+checks on page~\pageref{graphs} and acceptance by both Nanoda and Lean.
+Under H1 and H2, Lemma~6 gives equality of the restricted records and
+the axiom bound. Both kernels accepted, so H3 gives $J(S|_D)$.
+Substitution gives $J(C|_D)$, hence $Q_g$. The row equivalences finish
+the proof. For every $g$ except \code{scale}, Corollary~3 or the explicit
+Werner witness gives a finite counterexample.\finish
+
+\textbf{Scope.} Lean checks the trace theorem, the conditional inference and
+the five actual question types. It does not verify the binaries or OS.
+A sandbox probe tests particular operations. It cannot establish H1
+by itself. A correct argument may still exceed the available resources.
+
+\textbf{Source.} \code{make judge-proof} checks the proof client and its
+axioms. The pinned Comparator routines are
+\urlcomp{Comparator/Compare.lean}{\texttt{compareAt}},
+\urlcomp{Comparator/Util.lean}{\texttt{runForUsedConsts}} and
+\urlcomp{Comparator/Axioms.lean}{\texttt{checkAxioms}}.
+\end{document}

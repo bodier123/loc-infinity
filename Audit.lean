@@ -50,6 +50,7 @@ run_cmd do
   let env ← getEnv
   for (path, ns) in [("paper/main.tex", "Werner.Merge."),
                      ("paper/pairs.tex", "Werner.Merge."),
+                     ("paper/judge.tex", "Werner.AllN."),
                      ("paper/Alignment.tex", "Werner.Alignment.")] do
     let paper ← IO.FS.readFile path
     let refs := (paper.splitOn "\\lean{").drop 1
@@ -92,6 +93,14 @@ example (h : ∀ n, 6 ≤ n → Lending.Pooled n) : ¬ LocEqSep8 :=
 -- Pin the physical target, rate, endpoints and the independent direct route.
 section
 open Werner.AllN Filter
+example (g : Gate) : g.Claim ↔ g.Intent := Gate.claim_iff_intent g
+example (h : ¬ LocEqSep8) :
+    ∃ ρ : MState Pair, localPowers ρ ∧ ¬ QIT.IsSeparable.{0,0,0} ρ :=
+  n12_iff_counterexample.mp h
+example (h : ¬ LocEqSep) :
+    ∃ (ι κ : Type) (_ : Fintype ι) (_ : DecidableEq ι) (_ : Fintype κ) (_ : DecidableEq κ)
+      (ρ : MState (ι × κ)), localPowersOn ρ ∧ ¬ QIT.IsSeparable.{0,0,0} ρ :=
+  any_iff_counterexample.mp h
 example (s : ℕ → ℝ) : Scaling s ↔ (∀ n, 0 < n → Safe n (s n)) ∧
     ∀ C : ℝ, ∃ n : ℕ, 0 < n ∧ C ≤ (n:ℝ)*s n := Iff.rfl
 example (s : ℕ → ℝ) : SomeWerner s ↔ Certified s ∧ 0 < limsup s atTop := Iff.rfl

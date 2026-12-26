@@ -26,6 +26,7 @@ public import Merge.HaarComparison
 public import Merge.Pairs.Shared
 public import Merge.Ancilla
 public import Merge.AllN.Criteria
+public import Merge.AllN.Counterexample
 public import Merge.AllN.Baseline
 public import Merge.RayAverage
 public import Merge.Shift

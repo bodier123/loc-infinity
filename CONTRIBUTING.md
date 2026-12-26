@@ -35,6 +35,8 @@ The named local test also recognizes the physical `scale` and `werner` conclusio
 
 ### Independent Comparator check
 
+[Read the soundness proof](paper/judge.tex) or run `make judge-proof`. Lean checks the five actual question types, both dependency walks and the conditional verdict. Four gates imply a fixed entangled counterexample. Only `scale` stops at a rate. The last page states the assumptions on the runner, exports and kernels.
+
 The [Comparator workflow](.github/workflows/comparator.yml) reports separately from the repository build. Its [trusted snapshot](checks/judge/project.tree) contains the reviewed combined library, including the 119-copy proof and the all-copy criteria. Put any additional lemmas under `Solution/`.
 
 1. Start `Solution.lean` with `import Goal` and `open Werner Werner.Merge`. Copy the selected statement under its exact name, e.g. `AllCopies.n12`. Commit it at the root of a branch. Put helpers in `Solution/*.lean` or subdirectories and import them, e.g. `import Solution.Bounds`. No helper needs to land on main first.
@@ -62,7 +64,8 @@ Start each library file with `module`. Use `public import` for public dependenci
 | --- | --- |
 | `make test` | Standard-library Python, exact regressions and byte comparison of the generated tail polynomial |
 | `make audit` | Build, imports, transitive axioms, named references, theorem types and comparison of compiled schedules against scripts and printed data |
-| `make check` | `audit`, `test` and `alln` |
+| `make judge-proof` | Check the judge theorem and its axioms against the actual challenge types |
+| `make check` | `audit`, `test`, `alln` and `judge-proof` |
 | `make replay` | Replay over external imports, checking repeated declarations, restored types and universe parameters, counting unsafe or partial exclusions |
 | `make meshes` | Both partitions of the 721, 725 and 1,026 calculations |
 | `make full` | `check`, `meshes` and remaining legacy and numerical checks including NumPy and SciPy controls |
