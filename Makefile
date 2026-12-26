@@ -13,8 +13,17 @@ judge-proof: build
 alln: build
 	lake env lean checks/AllN.lean
 
+# The judge reconstructs the pinned Lake file and adds Solution separately.
+# Use a temporary config here too, building all helpers even if unreachable.
 build:
-	lake build
+	@set -eu; \
+	  if [ ! -e Solution.lean ] && [ ! -e Solution ]; then exec lake build; fi; \
+	  test -f Solution.lean || { echo 'Missing Solution.lean' >&2; exit 1; }; \
+	  config=$$(mktemp ./solution-XXXXXXXX.toml); \
+	  trap 'rm -f "$$config"' EXIT; \
+	  cat lakefile.toml > "$$config"; \
+	  printf '\n[[lean_lib]]\nname = "Solution"\nglobs = ["Solution.*"]\n' >> "$$config"; \
+	  lake -f "$$config" build Goal Solution
 
 audit: build
 	lake env lean Audit.lean
