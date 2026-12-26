@@ -54,3 +54,87 @@ $$
 \|\mathbb E V\|_{\rm HS}\le\mathbb E\|V\|_{\rm HS}\le\mathbb E\operatorname{Tr}V.
 $$
 Equality in the first inequality forces $V$ to be a nonnegative scalar multiple of $X$ almost everywhere. The linear relations in that example then give the same contradiction if the full auxiliary identity must be preserved. This argument uses an arbitrarily large auxiliary space and all its matrix entries. It leaves open the five projected cancellation conditions at the last site.
+
+## One auxiliary qubit would suffice
+
+**Paper.** There is a useful saving from choosing the last label *inside* a random three-dimensional subspace. The auxiliary space drops to a single qubit, and the decoder can lose $30\%$ of its polarization.
+
+Set $q=7/10$ and let $\Delta_q(X)=qX+(1-q)(\operatorname{Tr} X)I_2/2$. The intermediate task at length $m$ is the following. Given a whole POVM $D_a$ on a qubit and $m$ ququarts, seek a qubit POVM $U_a(y)$ for each tuple of independent sphere labels $y$, such that
+$$
+\mathbb E y^x U_a(y)=
+ \Delta_q\left(4^{-m}\operatorname{Tr}_{\rm registers}
+       [D_a(I\otimes\Gamma_x)]\right)t^{k(x)}. \tag{3}
+$$
+The qubit is an auxiliary system inside Alice's lab. The task does not assume an arbitrary untouched quantum memory.
+
+If (3) can be solved on $m$ registers then the original scalar response exists for every measurement on $m+1$ registers at $t=21/100$. To see this, choose an oriented triple of orthonormal vectors $e_j$ uniformly in $\mathbb R^5$, and write $P$ for the projection onto their span. The three associated spin matrices preserve each of the two spectator sectors defined by the omitted pair. In either sector they are an orthonormal Pauli frame for the normalized trace on a qubit. Indeed they are traceless anticommuting Hermitian involutions there. The two frames may have opposite orientation. This makes no difference to the ball of expectations.
+
+Choose one of the sectors uniformly and compress the entire input POVM to it. Apply (3) to this qubit and the other $m$ registers. At each $y$ put $p_a=\operatorname{Tr}U_a/2$ and $b_{aj}=\operatorname{Tr}(U_a\sigma_j)/2$ in the selected Pauli frame. Positivity gives $\|b_a\|\le p_a$, and normalization gives $\sum p_a=1,\ \sum b_a=0$. Use the Voronoi construction (1) on the unit sphere in **three** dimensions, with the vectors $b_a/p_a$. The proof there applies with meridian density $\sin\theta$ and hemisphere mean $1/2$. It produces an answer with mean $p_a$ and first moment $b_a/2$ on $S^2$.
+
+Map that sphere into the chosen triple, so the new label is $z=\sum_j u_j e_j$ for uniform $u\in S^2$. Its unconditional law is uniform on $S^4$ and independent of $y$. Let $B$ be the five-vector of normalized traces of the original effect against $\Gamma_i\otimes\Gamma_x$. Averaging the two sectors restores the normalized trace because the three active generators are block diagonal in them. With the triple still fixed, the required moment in the last variable is now
+$$
+\mathbb E[y^x z\,1_{\rm answer=a}\mid (e_j)]=\tfrac12 q\, t^{k(x)} P B.
+$$
+The constant moment is unchanged. The average projection is $3I_5/5$. Thus the last strength is exactly $3q/10=21/100$. Condition on the final label tuple to get the row. Measurable choices in (3) as a function of the compressed POVM can be made by the same compact selection argument as above, using tuples of positive matrix measures summing to the fixed scalar prior times $I_2$.
+
+## An explicit correction with the qubit present
+
+One step of (3) works with room to spare. This construction combines a linear readout of the traceless part with a nonlinear correction to the scalar mass. Here $m=1$. Put
+$$
+V_a(z)=\tfrac14 \operatorname{Tr}_{\rm register}
+ [D_a(I_2\otimes(I_4+5t z\cdot\Gamma))],\qquad X_a=\mathbb E V_a .
+$$
+Write $V_a=p_a I_2+b_a\cdot\sigma,\ w_a=\operatorname{Tr}X_a/2$. The $p_a$ may have signs. We have $\sum p_a=1,\ \sum b_a=0$ and $V_a\ge-\delta X_a$ for $\delta=5t-1=1/20$ by testing on each qubit vector. Since $0\le X_a\le2w_a I_2$,
+$$
+\|b_a\|\le p_a+2\delta w_a.
+$$
+Let $v_a$ be the ordinary spin expectation of the register in $D_a/\operatorname{Tr}D_a$, zero for a null effect. Thus $p_a=w_a(1+5t v_a\cdot z)$, with $\|v_a\|\le1,\ \sum w_a v_a=0$. Define
+$$
+\beta=1-q(1+2\delta)=23/100,\qquad
+t'=\frac{(1-q)t}{\beta}=\frac{63}{230}<\frac38 .
+$$
+Use (1) on $S^4$ to get a stochastic row $r_a(z)$ with mass $w_a$ and first moment $t'w_av_a$. Take
+$$
+U_a(z)=\big(q(p_a+2\delta w_a)+\beta r_a\big)I_2+q b_a\cdot\sigma.
+$$
+The displayed bound on $\|b_a\|$ gives positivity pointwise. The totals give the identity, the scalar mass is $w_a$, and its first moment is $(qt+\beta t')w_a v_a=tw_av_a$. The traceless part has exactly the prescribed attenuation. Thus (3) holds. In a second application directly to the same qubit, the two depolarizations would multiply. The last-site calculation needs a fixed $q$ as $m$ grows.
+
+## Why a fixed qubit update cannot keep the gain
+
+Here is a limit on iterating this intermediate construction using only its moment guarantee. The new qubit row is allowed to depend nonlinearly on the whole old qubit POVM. Assume the *mean* and the five *first moments* of each new effect are fixed linear functions of the corresponding old effect. This is an extra assumption. It is what allows the update to use (3) alone without knowing how the old row varies with $y$.
+
+More precisely, work in the state picture for the adjoints of these six linear maps. In branch $e$ let the mean map $L_e$ from qubit to qubit be completely positive and let the five moment maps be Hermiticity preserving $L_{ej}$. Let $R_e$ be an arbitrary completely positive map from the old qubit to the qubit and one new register, used for compressing measurements by its adjoint. Allow finite sums of branches. A positive update of each row requires for every unit vector $u\in\mathbb R^5$
+$$
+L_e\pm\sum_j u_j L_{ej}\quad\text{positive}. \tag{4}
+$$
+Indeed $1\pm u\cdot z\ge0$ pointwise, and one can include any effect with its complement. Only ordinary positivity of the indicated sums is used. To keep the same $q$ and add a site at strength $t$, the desired identities for arbitrary inputs $X$ are
+$$
+\begin{aligned}
+\sum_e R_e\Delta_q L_e(X)&=\Delta_q(X)\otimes I_4/4,\\
+\sum_e R_e\Delta_q L_{ej}(X)&=\Delta_q(X)\otimes t\Gamma_j/4.
+\end{aligned} \tag{5}
+$$
+In particular these are the requirements for a fixed update valid on all test effects. The maps apply from right to left.
+
+**Claim.** If $1/3<q<1$ then (4) and (5) force $5t\le1$.
+
+Here is a direct fidelity calculation. The normalized Choi matrix of $\Delta_q$ is $D=q\Phi+(1-q)I_4/4$, with $\Phi$ the normalized maximally entangled qubit projector. For two $2\times2$ matrices $A,B$ set $D'=(A\otimes B)D(A\otimes B)^*$, $p=\operatorname{Tr}D'$ and $d=|\det A\det B|$. Then
+$$
+\operatorname{Tr}(\Phi D')-\tfrac12 p
+\ \le\ \tfrac{3q-1}{4}d \ \le\ \tfrac{3q-1}{4}p. \tag{6}
+$$
+For the second inequality the pure part has mass $\|AB^T\|_{\rm HS}^2/2\ge d$, and the mixed part has mass $\|A\|_{\rm HS}^2\|B\|_{\rm HS}^2/4\ge d$, by the arithmetic and geometric means of squared singular values. For the first, partially transpose the second qubit. The left hand side becomes $-\langle v,D^{T_2}v\rangle$, where $v=(A^*\otimes B^T)\psi_-$ and $\psi_-$ is the normalized antisymmetric vector. Since $D^{T_2}=(1+q)I/4-q|\psi_-\rangle\langle\psi_-|$, this is
+$$
+q|\langle\psi_-,v\rangle|^2-(1+q)\|v\|^2/4.
+$$
+The coefficient matrix of $v$ has determinant of modulus $d/2$, so $\|v\|^2\ge d$ and the squared overlap with any maximally entangled vector is at most $(\|v\|^2+d)/2$ by its two singular values. This proves (6). For a nonzero term equality throughout forces both $A,B$ proportional to unitaries from the mixed mass. The pure part must then preserve $\Phi$, so $B$ is proportional to $\overline A$.
+
+In the first equation of (5), trace out the register and take normalized Choi matrices. Each pair of Kraus operators gives exactly such a term $D'$, with $A$ the transpose of a Kraus operator of $L_e$ and $B$ an output slice of a Kraus operator of $R_e$. These terms sum to $D$, which attains equality in (6). Every nonzero pair must attain equality. Discard zero branches, which contribute nothing by (4). For a fixed nonzero $B$, all the $A$ in its branch must therefore be proportional to the same unitary. Thus $L_e$ is a positive scalar times a unitary conjugation.
+
+By (4), each $L_{ej}$ now acts on every rank-one projector proportionally to $L_e$. Conjugate back and divide out the scalar. A linear map taking every rank-one projector to a multiple of itself is scalar. For example, summing the values on opposite Bloch directions shows the value at $I$ belongs to every diagonal algebra and hence is scalar. Comparing in each basis fixes the same multiplier on both projections. We get $L_{ej}=m_{ej}L_e$, with $\|m_e\|\le1$ by (4).
+
+Evaluate (5) at $I_2/2$, trace out the qubit and write $S_e\ge0$ for the branch outputs on the register. Then $\sum_e S_e=I_4/4$, $\sum_e m_{ej}S_e=t\Gamma_j/4$. Pair with $\Gamma_j$ and sum. This gives
+$$
+5t=\sum_e\operatorname{Tr}((m_e\cdot\Gamma)S_e)\le \sum_e\operatorname{Tr} S_e=1.
+$$
+The fixed update fails at $21/100$. This proof uses the equality of the old and new qubit visibilities. It does not prohibit building all the qubit rows at once for the given measurement, letting the six moment maps depend on that measurement, or using correlations beyond the six moments.
