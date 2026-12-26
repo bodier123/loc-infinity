@@ -74,3 +74,17 @@ All constants are explicit. Squaring verifies $t_{\rm ctx}>27/100$.
 Even if the vector given to a lab can depend arbitrarily on its whole measurement, a response that reads every outcome by evaluating its polynomial on the **same tuple** of vectors cannot solve the full problem. Include a tomographically complete POVM in each lab. At this pair of settings the simulated law would be a mixture of products of quantum states, and the tomographic probabilities would identify the entangled state with that mixture.
 
 The same problem already occurs with a POVM consisting of the ten effects $(I\pm\Gamma_j)/10$. Recover the vector by multiplying the probability differences by five. Simultaneously doing so for both parties, the sum of the recovered correlations is $5t$ on the target but at most one on a mixture of vector pairs. At $21/100$ the required sum is $21/20$. A general classical answer can violate the per-draw vector bound. A full solution needs this freedom even inside a single measurement.
+
+## In Lean, the same table passes one test and fails the other
+
+[SpinTwo](Solution/SpinTwo.lean), [SpinCuts](Solution/SpinCuts.lean) and [SpinSeparation](Solution/SpinSeparation.lean) use a common finite law. Denote the 16 even-parity sign lists by $\epsilon$ and put $s=\sqrt{5t}$. Both parties start with the signed readout matrix
+$$
+H_\epsilon=\tfrac14(I+\sqrt{t}\,\epsilon\cdot\Gamma).
+$$
+The average of $H_\epsilon\otimes H_\epsilon$ is the target state. The product of $n$ such matrices gives the exact signed table on all settings and has trace one. The three active coordinates have squared length $3t\le1$. Inside a spectator sector the two omitted generators vanish under compression. Hence every effect supported in that sector receives a nonnegative probability. The same holds for every effect commuting with the sector projections by summing the compressions. The full signed matrix has a negative eigenvalue at $5t>1$.
+
+* `Werner.Spin.Two.probe_bell` proves QuantumLib Bell locality at every length with both menus consisting of all the [finite sign probes](Solution/SpinMeasure.lean). Both laboratories can measure jointly across the entire word.
+* `Werner.Spin.Two.separation` puts the probes on Alice and the binary measurements $(I\pm\Gamma_x)/2$ on Bob. Their probability differences are exactly the profile separated in [SpinLimit](Solution/SpinLimit.lean), by `Two.extract`. For $0\le t\le1/3$ and $15t^2>1$ this same table is Bell local for every $n$, yet the differences are outside the closed convex hull of product-state responses for all sufficiently large $n$. The theorem uses a different question for each tested spin word. Each binary probability on either output enters the Bell table.
+* `Werner.Spin.Two.at_endpoint` instantiates both conclusions on the physical state at $1/3$. The Lean distinction here is between Bell locality and a product hidden state at the given length. The stronger conclusion above about entangled hidden states uses the separate paper argument across lengths.
+
+The rotated construction at $0.27$ uses the continuous sphere and is on paper. Neither result establishes Bell locality for unrestricted joint POVMs.
