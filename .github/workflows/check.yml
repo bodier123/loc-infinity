@@ -31,7 +31,9 @@ jobs:
         with:
           auto-config: false
           use-mathlib-cache: true
-      - run: make check
+          use-github-cache: false
+      - name: Build and audit the project and all Solution modules
+        run: make check
       - run: make replay
       - name: Check pinned dependencies
         run: git diff --exit-code -- lean-toolchain lake-manifest.json
