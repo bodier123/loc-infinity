@@ -220,3 +220,72 @@ $$
 The first sum is the mutual information between the two strings, the second is bounded by $\mathbb E_R D_{\rm KL}(R_{X^N\mid B^N}\Vert\pi^{\otimes N})$, and the third is the divergence of the Bob marginal. Each is bounded by $D=D_{\rm KL}(R\Vert P)$. At each fixed Bob prefix, first make $B_i$ independent of the questions and Alice answer by replacing the conditional joint law by the product of its marginals. Then replace the question marginal by $\pi$, keeping the conditional response to $X_i$. Replace the Bob marginal by $q_{B_i\mid B_{<i}}$. This last distribution is a Born distribution for a one-block state obtained by measuring the prefix. The modified score is at most $\omega$. Pinsker and Cauchy-Schwarz bound the total change of the *average* score by $3\|g\|_\infty\sqrt{2D/N}$. Thus $D$ is at least a fixed positive multiple of $N$, uniformly over hidden draws and responses. Averaging over them and adding the target failure probability bounds the overlap exponentially.
 
 It follows that passing the subexponential test with this freedom on Bob implies exact hidden state models for every block, hence exact independent-sphere rows by the preceding argument. For the spin family this even supplies strict exponential tilts at **every** slightly smaller positive strength $t'<t$. In the row for $k$ copies independently replace each incoming label by a fresh uniform label with probability $1-t'/t$ and average over the replacements. Each moment of order $j$ is multiplied by $(t'/t)^j$. The new row is bounded below by $(1-t'/t)^k w_a$ from replacing every label. The finite-ensemble and entropy arguments apply. If $t>1/5$, the smaller strength can still be entangled. Bob's quantum response is essential to the conditional-law step. Arbitrary classical responses to the full measurement do not satisfy it.
+
+## Cost of a polynomial or smooth dependence on one input effect
+
+**Paper, using the signed variation theorem.** Even lifting one outcome at a time imposes a growth requirement. Fix an entangled state with maximally mixed Alice marginal in dimension $d$. At length $n$ put $D=d^n$ and let $T(\sigma)$ be the conditional Bob state obtained by testing the tensor power against $D\sigma$ on Alice. This is a positive trace-preserving linear map on Hermitian matrices. A factor $D\sigma$ need not be an effect. The corresponding normalized conditional state is unchanged if the test is scaled down to be an effect.
+
+Suppose for each density matrix $\sigma$ we have a probability law $p_\sigma$ on a common set of Bob states $Q_z$ such that $\int Q_z\,dp_\sigma(z)=T(\sigma)$. There is no normalization across *different* inputs. Assume the map to measures is differentiable in total variation at $\eta=I/D$. Put
+$$
+L_\sigma=p_\eta+Dp_\eta[\sigma-\eta].
+$$
+This is an affine signed lift of the same moments. For the two fixed informationally complete POVMs supplied by [the barrier](Solution/Barrier.lean), use the product effects $M_x$ on Alice. Write $w_x=\mathrm{Tr}(M_x)/D$ and $\sigma_x=M_x/\mathrm{Tr}(M_x)$, ignoring zero effects. The measures $w_x L_{\sigma_x}$ are linear in $M_x$ and reproduce the probability table with Bob reading out his product effects on $Q_z$. Therefore for some $b>1$ independent of $n$,
+$$
+\sum_x w_x \|L_{\sigma_x}\|_{\mathrm{TV}}\ge b^n,\qquad
+\sup_\sigma\|Dp_\eta[\sigma-\eta]\|_{\mathrm{TV}}\ge b^n-1,
+$$
+using the full variation norm. To see the first inequality for general measures, dominate the finitely many signed measures by the sum of their variations. Their densities obey the finitely many linear slice relations almost everywhere, since one may use bases of the relation spaces. Integrate the pointwise argument of the signed variation theorem. For finite labels this is exactly its finite version.
+
+If the measure-valued lift is polynomial of total degree $r$ in the real coordinates of the normalized input, apply Markov's inequality for polynomials on $[0,1]$ to
+$$
+s\longmapsto\int g\,dp_{(1-s)\eta+s\sigma}
+$$
+for any real $|g|\le1$. This polynomial has absolute value at most one, so the absolute derivative at zero is at most $2r^2$. Taking the supremum over $g$ gives $2r^2\ge b^n-1$. In particular a protocol using $r$ copies of the input density matrix and a fixed measurement with no conditioning has this obstruction. It applies even to a fresh polynomial at every length and even if Bob's hidden states are entangled. A construction specified only on pure inputs may have no such polynomial extension to mixed inputs. Dependence on the whole POVM and exponential dependence on its data are still available.
+
+## A limit on factoring the spin state through PPT channels
+
+**Paper.** Even with an arbitrary shared input state, applying two PPT channels with ququart outputs cannot prepare $\rho_t$ for $t>1/5$. Thus the impossibility of detecting a composition of two PPT channels by filtered realignment does not provide that protection for this candidate.
+
+For a PPT channel let $L$ be its adjoint. It is unital and completely positive and $L\circ T$ is completely positive, where $T$ denotes transpose. Replace $L$ by the average with $A\mapsto L(JA^TJ)$. This is still unital and completely positive because conjugation by $J$ commutes with transpose as a map. The involution $A\mapsto JA^TJ$ fixes each $\Gamma_i$ and negates $\Gamma_i\Gamma_j$ for $i\ne j$. Write $B_i=L(\Gamma_i)$. The replacement keeps all the $B_i$. Apply it entrywise to the positive block Gram matrix of $I,\Gamma_1,\ldots,\Gamma_5$. The result is
+$$
+\begin{pmatrix}
+I & B_1 & \cdots & B_5\\
+B_1&I&&0\\
+\vdots&&\ddots&\\
+B_5&0&&I
+\end{pmatrix}\succeq0,
+\qquad \sum_i B_i^2\preceq I
+$$
+by taking the Schur complement. For two such channels with operators $B_i,C_i$, sum $(B_i\otimes I-I\otimes C_i)^2\succeq0$. It follows that $\sum_i B_i\otimes C_i\preceq I$. This bounds the output spin score by one on every input, including mixtures of these protocols. The actual score is $5t$.
+
+The same argument permits completely positive local maps that are not trace preserving as long as their partial transposes are also completely positive. Normalize each adjoint on the support of $L(I)$ by conjugating with its inverse square root there. Complete positivity implies the original range lies in that support by order domination of Hermitian inputs. Undoing the normalizations bounds the pulled back spin score by $L(I)\otimes L'(I)$. The obstruction therefore also applies after conditioning on joint success, including the usual link through a maximally entangled input.
+## Why a physical residual measurement can fail even for product effects
+
+**Paper.** Fix $t>1/5$. Suppose a decoder uses a spin label $z$ in the unit ball on the first register and must output an ordinary POVM on an untouched auxiliary space for each $z$. It must preserve the constant and spin moments of each effect on that auxiliary space. Restricting the input to PPT effects or even to individual product effects still does not suffice. The following example allows any distribution of $z$.
+
+Take finitely many unit vectors $v_a$ in $\mathbb R^5$ with $\max_a |v_a\cdot u|\ge c\|u\|$ for every $u$, where $1/(5t)<c<1$. Such a net exists by compactness. Repeat each vector three times, with distinct indices. On the index set of size $m$ put
+$$
+V=\{g\in\mathbb C^m:\sum_a v_a g_a=0\}.
+$$
+Use both signs $s=\pm1$ for each index. In $\mathbb C^{2m}$ let $H$ be the span of the constant vector and all vectors with entries $s g_a$ for $g\in V$. Let $X_{a,s}$ be the compression of the corresponding coordinate projector to $H$. They are rank one since the constant vector is present, and they sum to $I_H$.
+
+The full set of real linear relations is
+$$
+\sum_{a,s} h_{a,s}X_{a,s}=0
+\quad\Longleftrightarrow\quad
+h_{a,s}=s\,v_a\cdot u\quad\text{for some }u\in\mathbb R^5.
+$$
+Indeed for each $a$ let $b,d$ be its two other copies. The vectors $e_a-e_b$ and $e_a-e_d$ lie in $V$. Testing the compression between the associated signed vectors gives $h_{a,+}+h_{a,-}=0$. Testing between a signed vector and the constant then gives the stated relation by orthogonal complementation. Conversely these conditions kill all three types of matrix entries on $H$.
+
+Now take the joint POVM with effects
+$$
+M_{a,s}=(I+s\,v_a\cdot\Gamma)\otimes X_{a,s}.
+$$
+Positivity follows from the spin norm and the relations give the sum. A residual POVM $D_{a,s}(z)$ would satisfy
+$$
+\mathbb E D_{a,s}=X_{a,s},\qquad
+\mathbb E z_i D_{a,s}=t\,s\,v_{ai} X_{a,s}.
+$$
+The rank-one mean and positivity force $D_{a,s}(z)=p_{a,s}(z)X_{a,s}$ almost surely by testing on the orthogonal complement. Normalization gives $p_{a,s}=1+s v_a\cdot u(z)$ for a uniquely determined measurable vector $u(z)$. Thus $\|u(z)\|\le1/c$ by nonnegativity of all the answers. The moment equations and spanning imply $\mathbb E z_i u_j=t\delta_{ij}$. This forces $5t=\mathbb E z\cdot u\le1/c$, a contradiction.
+
+The auxiliary space may be embedded in a sufficiently large collection of ququarts, adding a complementary effect and compressing back for the contradiction. The requirement of a residual physical POVM is crucial. The example poses no problem if the auxiliary registers are measured on given hidden quantum states first and only the spin answer is corrected. The resulting conditional spin POVM can then depend on all those states.
