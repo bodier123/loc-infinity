@@ -17,6 +17,8 @@ The [trusted Comparator verdict](https://github.com/bodier123/loc-infinity/actio
 
 **Lean theorem.** [An entangled state local at every power exists if and only if some Werner state with negative partial transpose has a hidden-state model at every power](Solution/Steering/Local.lean). The [construction](STEERING.md) may change the state and dimension once. The resulting state is fixed across powers, and each menu gets its own ensemble of product states on the trusted side. This holds even if the original state fails a steering test. The existence question remains open.
 
+**Lean implications.** Any such counterexample would force $X\mapsto\operatorname{Tr}(X)I-pX$ to send every joint positive input to a fully separable output at all powers in all dimensions for a fixed $p>0$. [Failures arbitrarily close to zero](Solution/Marginals/Alternating.lean) would prove `LocEqSep`. [A common decomposition for whole menus](Solution/Marginals/Menus.lean) in one dimension $d$ with $pd>1$ would refute it. The [paper bound from $W$](MAP.md) gives separability across each single-register cut at $p=1/181$. Full separability remains open.
+
 ## What the spin tests establish
 
 “Honest Bob” uses the Born rule on a hidden quantum state. A Bell strategy can choose answers for a whole measurement without such a state. This difference matters even for the same observed table.

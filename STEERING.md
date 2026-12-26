@@ -100,7 +100,7 @@ $$
 $$
 In particular $\alpha_d\to p>0$. Dimension growth here is a consequence of a hypothetical solution.
 
-**Paper consequence.** This gives a dimension-independent test. For every $D$ set $\Lambda_{p,D}(X)=\operatorname{Tr}(X)I_D-pX$. For the same $p>0$, every power of this map would have to send **every** positive matrix to a fully separable one in every $D$. Indeed on the embedded Werner state the conditional matrix is proportional to $\Lambda_{\alpha_d,d}(X)$, so (1) gives this conclusion at $\alpha_d$. For $d\ge D$ embed the input matrices and compress each output to $D$ dimensions. Then let $d$ increase and use closedness. In particular, writing $X_S$ for the marginal of an arbitrary multipartite state $X$, the operator
+**[Lean consequence](Solution/Marginals/Alternating.lean).** This gives a dimension-independent test. For every $D$ set $\Lambda_{p,D}(X)=\operatorname{Tr}(X)I_D-pX$. For the same $p>0$, every power of this map would have to send **every** positive matrix to a fully separable one in every $D$. Indeed on the embedded Werner state the conditional matrix is proportional to $\Lambda_{\alpha_d,d}(X)$, so (1) gives this conclusion at $\alpha_d$. Choose $d\ge 2D$ and use [two overlapping subspaces](MAP.md#which-strength-is-which) to set the smaller swap coefficient exactly. In particular, writing $X_S$ for the marginal of an arbitrary multipartite state $X$, the operator
 $$
  \sum_{S\subseteq [n]} (-p)^{|S|} X_S\otimes I_{S^c}
 $$

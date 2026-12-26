@@ -7,6 +7,7 @@ import Solution.SpinTail
 import Solution.Matching.Spin
 import Solution.Repetition.Powers
 import Solution.Steering.Local
+import Solution.Marginals.Menus
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -571,3 +572,21 @@ example {H D : Type} [Fintype H] [DecidableEq H] [Fintype D] [DecidableEq D]
     {U : Matrix D H ℂ} (hu : U.conjTranspose * U = 1) :
     ∃ σ : MState (D × D), Steering.Witness σ ∧ Steering.swapValue σ.m = Steering.swapValue ρ.m :=
   h.embed hu
+
+-- The same coefficient in all dimensions and at every positive length.
+example (h : ¬ Merge.LocEqSep) :
+    ∃ s : ℝ, 0 < s ∧ ∀ p : ℝ, 0 < p → p ≤ s → Marginals.Universal p :=
+  Marginals.universal_of_counterexample h
+
+open scoped ComplexOrder in
+open Werner.Marginals in
+example (h : ∀ ε : ℝ, 0 < ε → ∃ p : ℝ, 0 < p ∧ p ≤ ε ∧
+    ∃ (D : Type) (_ : Fintype D) (_ : DecidableEq D) (n : ℕ) (_ : NeZero n)
+      (X G : Exclusion.Mat (Fin n → D)), X.PosSemidef ∧ Steering.BlockPositive G ∧
+      Probes.eval G (alternating p X) < 0) :
+    Merge.LocEqSep := of_witnesses h
+
+
+example {D : Type} [Fintype D] [DecidableEq D] {p : ℝ}
+    (h : Marginals.MenuLift D p) (hp : 1 < p * Fintype.card D) :
+    ¬ Merge.LocEqSep := h.refute hp
