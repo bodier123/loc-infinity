@@ -12,6 +12,8 @@ $$
 $$
 The construction can use a projective measurement. No assumption about a response being an exponential tilt is needed. By the [reduction to the product prior](SPIN.md#can-correlated-hidden-quantum-states-avoid-the-product-prior) this rules out all-length models with arbitrary hidden quantum states on Bob's side at those strengths, even with the overlap relaxation. It does not rule out Bell locality with arbitrary responses on Bob. The threshold in (1) is an upper bound for the all-length sphere problem. This proof supplies no lower bound beyond the separable point.
 
+A [second proof checked in Lean](#a-finite-proof-in-lean) uses only finite menus and yields the simpler cutoff $1/\sqrt{15}$. It separates the measured spin moments from a closed convex hull, allowing an arbitrary joint prior on the product labels at each length.
+
 ## The measurement and its scores
 
 Take $D=2^n$, so the full Alice dimension is $D^2$. Use the spin frame
@@ -117,3 +119,17 @@ At a smaller nonnegative $t$, mix this matrix with $I/2$ to scale its first mome
 This last argument only bounds a method of estimating the maximum in a random measurement. The matrix $V$ has a negative eigenvalue when $s_* R>1$. Its norm bound cannot be used as a stochastic response in the gap between $1/4$ and (1).
 
 [Arbitrary filters before the random basis](FILTERS.md) lead to a matrix comparison. There is an explicit obstruction to lowering its threshold to $1/5$ by filtering one site at a time, including filters using all five axes.
+
+## A finite proof in Lean
+
+[SpinLimit.lean](Solution/SpinLimit.lean) proves `Werner.Spin.Limit.obstruction`. For $15t^2>1$ there is an $N(t)$ such that for every finite index set of size $n\ge N(t)$ the spin moments are outside the closed convex hull of honest product responses. The prior, sites' correlations and responses can be chosen afresh for that menu. Every average over a probability space lies in this closed convex hull by finite-dimensional separation. This theorem includes the independent uniform sphere prior. It makes no claim of a Bell violation.
+
+Here are the changes from the continuous proof.
+
+* Alice chooses one cyclic triple of the five axes at each site. For omitted directions $j,k$, the commuting spectator $i\Gamma_j\Gamma_k$ has two rank-two spectral projections. Write $P_a$ for their tensor product at signs $a$. If $x$ uses the identity or an active letter at each site then $H_{a,x}=P_a\Gamma_xP_a$ are trace-orthogonal with squared norm $2^n$ by [SpinAxes.lean](Solution/SpinAxes.lean).
+* Write $L=4^n$. The rest of the setting is two independent vectors $g,h\in\{\pm1\}^L$. For an answer $(a,u,c)$ use the $u$-th Walsh sign mask $m_u$, a phase $c\in\{\pm1,\pm i\}$, and $w=m_u\odot(g+ch)$. Alice's effect is $P_a w w^* P_a/(8L)$. These sum to the identity for **each** setting by [SpinMeasure.lean](Solution/SpinMeasure.lean).
+* Set $F_x=\mathrm{Re}(c\,(m_u\odot g)^T H_{a,x}(m_u\odot h))$ and score the answer by $\sum_x s^{k(x)} F_x z^x$. For each $a,u,x$, summing $F_x\,w^*H_{a,x} w$ over $c$ and averaging $g,h$ gives $4\operatorname{Tr}(H_{a,x}^2)$ by [SpinProbe.lean](Solution/SpinProbe.lean). The [actual state calculation](Solution/SpinExperiment.lean) gives the quantum moment $t^{k(x)}\operatorname{Tr}(M_{a,u,c}\Gamma_x)/L$. Summing yields the quantum value $(1+3st)^n/2$.
+* For a **fixed** tuple $z$ of points in the ball and fixed active triples, let $B=2^n\prod_i(1+s^2 R_i^2)$ with $R_i$ the projected norm. The sign average of the $2r$-th power of each score is at most $C_r^2 B^r$, with $C_0=1$ and $C_{r+1}=2(2r+1) C_r$. [SpinSigns.lean](Solution/SpinSigns.lean) proves this by flipping one sign at a time and applying Jensen to the row norms. For any stochastic response seeing both signs the $2r$-th power of the average score is therefore at most $4\cdot8^n C_r^2 B^r$.
+* Given $b>1$, fix $r$ with $b^r>8$. The square of that average is eventually at most $b^n B$. Averaging over triples and using Jensen gives the squared bound $[2b(1+3s^2/5)]^n$ by [SpinRates.lean](Solution/SpinRates.lean) and [SpinBound.lean](Solution/SpinBound.lean). Take $s=5t$ and $1<b<(1+15t^2)/2$. The quantum square wins at all sufficiently large lengths. The final inequality extends to the closed convex hull by continuity and convexity.
+
+For a specified prior such as the sphere law, successful responses separately for every Alice measurement in the menu would combine into responses for the entire menu, since only finitely many choices are involved. Thus some single measurement fails for that prior. The proof does not require a common failing setting for all priors.
