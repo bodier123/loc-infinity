@@ -63,6 +63,7 @@ abbrev Sample (Ω : Type) (n : ℕ) := Fin n → Ω
 def site (n : ℕ) (H : Ω → Single) : Site (Sample Ω n) n :=
   fun s i j => ⟨fun z => H (z s) i j,continuous_of_discreteTopology⟩
 
+omit [Fintype Ω] in
 theorem response_eq (H : Ω → Single) (M : Op n) (z : Sample Ω n) :
     response (site n H) M z = test M (H ∘ z) := by
   simp only [response,reC_eval,evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
@@ -89,6 +90,8 @@ theorem moments {t : ℝ} (h : Actual d t) (i k j l : Word n) :
   rw [lawMean,Six.discrete_complex]
   simp only [ContinuousMap.mul_apply,tensor,ContinuousMap.prod_apply,site,weight,
     Complex.ofReal_prod,← prod_mul_distrib]
+  change (∑ z : Sample Ω n, ∏ s, (d.w (z s) : ℂ) *
+    (d.K (z s) (i s) (k s) * d.Q (z s) (j s) (l s))) = _
   rw [← Fintype.prod_sum (fun s z => (d.w z:ℂ) *
     (d.K z (i s) (k s) * d.Q z (j s) (l s)))]
   simp only [h.exactMean]
