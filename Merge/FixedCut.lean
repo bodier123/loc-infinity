@@ -1,5 +1,8 @@
-import Merge.PhaseProbe
+module
 
+public import Merge.PhaseProbe
+
+@[expose] public section
 /-! Conditional responses on a single fixed choice of cut and coordinate
 phases. This is only one part of the mixture reproducing W. -/
 noncomputable section

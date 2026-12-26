@@ -1,6 +1,9 @@
-import Werner.SwapStop
-import Werner.Quantum
+module
 
+public import Werner.SwapStop
+public import Werner.Quantum
+
+@[expose] public section
 /-! Rational bounds, a support count with arbitrary overlaps, and reduction
 to the limiting scalar question. The analytic moment bound, the generation
 of Trials by a physical measurement, and the identification of the limit

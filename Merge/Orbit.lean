@@ -1,5 +1,9 @@
-import Merge.Frame
-import Dichotomy.Matrix
+module
+
+public import Merge.Frame
+public import Dichotomy.Matrix
+
+@[expose] public section
 /-! Pair averages of arbitrary matrix tests on the six rays. -/
 noncomputable section
 open Finset Matrix

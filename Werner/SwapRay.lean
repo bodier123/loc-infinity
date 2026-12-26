@@ -1,5 +1,8 @@
-import Werner.SwapUniform
+module
 
+public import Werner.SwapUniform
+
+@[expose] public section
 /-! Linear identities in the two-ray proof. The beta integral is not
 assumed implicitly: the conditional first moment (dP + I)/(d+8) is
 inserted in each computation. Also includes the scalar comparison for

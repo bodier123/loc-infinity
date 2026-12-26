@@ -1,6 +1,9 @@
-import Merge.Affinity
-import Merge.Rows
+module
 
+public import Merge.Affinity
+public import Merge.Rows
+
+@[expose] public section
 /-! A finite test on N binary results. Even if an answer is chosen after
 seeing every hidden input, the majorant for acceptance is independent of
 that answer. Only one one-block list is needed. -/
@@ -40,7 +43,7 @@ theorem bet_pos (o : Odds p q) (v : Fin n → Bool) : 0 < bet o.a o.b v := by
 theorem mass_sum (x : Fin n → ℝ) : ∑ v, mass x v = 1 := by
   unfold mass
   rw [← Fintype.prod_sum (fun i b => coin (x i) b)]
-  simp [coin, Fintype.sum_bool]
+  simp [coin]
 
 theorem fail_le (o : Odds p q) (hp : p ∈ Set.Icc (0:ℝ) 1) (n : ℕ) :
     1 - target p o.a o.b n ≤ affinity p q ^ n := by
@@ -48,7 +51,7 @@ theorem fail_le (o : Odds p q) (hp : p ∈ Set.Icc (0:ℝ) 1) (n : ℕ) :
   have t : ∑ v, mass x v / bet o.a o.b v = ((1-p)/o.a+p/o.b)^n := by
     simp only [mass,bet,← prod_div_distrib]
     rw [← Fintype.prod_sum (fun i b => coin (x i) b / weight o.a o.b b)]
-    simp [coin,weight,Fintype.sum_bool,x,add_comm]
+    simp [coin,weight,x,add_comm]
   have h : 1 - target p o.a o.b n ≤ ∑ v, mass x v / bet o.a o.b v := by
     change 1 - accept o.a o.b x ≤ _
     unfold accept
@@ -76,7 +79,7 @@ theorem pass_bounds (o : Odds p q) {x m : Fin n → ℝ}
   have t : (∑ v, mass x v * bet o.a o.b v) = ∏ i, ((1-x i)*o.a+x i*o.b) := by
     simp only [mass,bet,← prod_mul_distrib]
     rw [← Fintype.prod_sum (fun i b => coin (x i) b * weight o.a o.b b)]
-    simp [coin,weight,Fintype.sum_bool,add_comm]
+    simp [coin,weight,add_comm]
   constructor
   · apply sum_nonneg
     intro v _

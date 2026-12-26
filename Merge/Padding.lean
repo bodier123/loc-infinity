@@ -1,5 +1,8 @@
-import Merge.Lending
+module
 
+public import Merge.Lending
+
+@[expose] public section
 /-! Tensoring the two labs' effects and Bob's tests with an identity
 ignores the first site. The pooled and pairwise expressions and the
 observed behavior are unchanged. -/
@@ -24,39 +27,33 @@ private theorem entry (M : Op n) (a b : Letter) (i j : Word n) :
   simp [op]
 
 theorem positive {M : Op n} (h : M.PosSemidef) : (op M).PosSemidef := by
-  obtain ⟨B,rfl⟩ := posSemidef_iff_eq_conjTranspose_mul_self.mp h
-  apply posSemidef_iff_eq_conjTranspose_mul_self.mpr
-  refine ⟨op B,?_⟩
+  have hp := ((Matrix.PosSemidef.one (n:=Letter) (R:=ℂ)).kronecker h).submatrix
+    (fun i : Word (n+1) => (i 0,Fin.tail i))
+  suffices e : op M = (Matrix.kronecker (α:=ℂ) (1 : Matrix Letter Letter ℂ) M).submatrix
+      (fun i : Word (n+1) => (i 0,Fin.tail i)) (fun i : Word (n+1) => (i 0,Fin.tail i)) by
+    rw [e]
+    exact hp
   ext i j : 1
-  obtain ⟨⟨a,i⟩,rfl⟩ := (Fin.consEquiv (fun _ : Fin (n+1) => Letter)).surjective i
-  obtain ⟨⟨b,j⟩,rfl⟩ := (Fin.consEquiv (fun _ : Fin (n+1) => Letter)).surjective j
-  change op _ (Fin.cons a i) (Fin.cons b j) = ((op B)ᴴ * op B) (Fin.cons a i) (Fin.cons b j)
-  rw [entry, Matrix.mul_apply,Matrix.mul_apply, split_sum, sum_eq_single_of_mem a (mem_univ a)]
-  · by_cases e : a=b
-    · subst b
-      simp [Matrix.mul_apply,entry]
-    · simp [entry,e]
-  · intro k _ ne
-    simp [entry,ne]
+  simp [op, Matrix.one_apply, ite_mul]
 
-def measurement (M : POVM n A) : POVM (n+1) A where
-  op a := op (M.op a)
-  positive a := positive (M.positive a)
-  total := by
-    ext i j : 1
-    rw [Matrix.sum_apply]
-    by_cases e : i 0 = j 0
-    · have k : Fin.tail i = Fin.tail j ↔ i = j := by
-        constructor
-        · intro h
-          funext s
-          cases s using Fin.cases with
-          | zero => exact e
-          | succ t => exact congrFun h t
-        · rintro rfl; rfl
-      simp only [op,if_pos e,← Matrix.sum_apply,M.total,Matrix.one_apply,k]
-    · have ne : i ≠ j := by rintro rfl; exact e rfl
-      simp [op,e,Matrix.one_apply,ne]
+def measurement (M : WordPOVM n A) : WordPOVM (n+1) A :=
+  POVM.ofMatrices (fun a => op (M.effects a))
+    (fun a => positive (M.pos a))
+    (by
+      ext i j : 1
+      rw [Matrix.sum_apply]
+      by_cases e : i 0 = j 0
+      · have k : Fin.tail i = Fin.tail j ↔ i = j := by
+          constructor
+          · intro h
+            funext s
+            cases s using Fin.cases with
+            | zero => exact e
+            | succ t => exact congrFun h t
+          · rintro rfl; rfl
+        simp only [op,if_pos e,← Matrix.sum_apply,M.sum_eq_one,Matrix.one_apply,k]
+      · have ne : i ≠ j := by rintro rfl; exact e rfl
+        simp [op,e,ne])
 
 private def eval (L : SiteSeed → Letter → Letter → ℂ) (M : Op n) (z : Seeds n) :=
   ∑ i, ∑ j, M i j * ∏ k, L (z k) (j k) (i k)
@@ -110,13 +107,13 @@ theorem test {r : ListFn (Seeds n) A} (hr : r ∈ testSpace n A) :
   change response (bob (n+1)) (op D) (Fin.cons s z) = r a (Fin.tail (Fin.cons s z : Seeds (n+1)))
   rw [bob_cons,Fin.tail_cons,← e]; rfl
 
-theorem pooled (M : POVM n A) (r : ListFn (Seeds n) A) :
+theorem pooled (M : WordPOVM n A) (r : ListFn (Seeds n) A) :
     (law (n+1)).E (signedTotal (signedRow (measurement M)) (pull r)) =
       (law n).E (signedTotal (signedRow M) r) := by
   apply mean
   intro s z
   simp only [signedTotal, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-    ContinuousMap.abs_apply, ContinuousMap.sub_apply, signedRow,measurement,alice_cons,pull,
+    ContinuousMap.abs_apply, ContinuousMap.sub_apply, signedRow,measurement,POVM.effects_ofMatrices,alice_cons,pull,
     ContinuousMap.coe_mk,Fin.tail_cons]
 
 theorem pairs (h : PairSafe (n+1)) : PairSafe n := by
@@ -133,10 +130,10 @@ theorem local_step (h : AllMeasurementsLocal (n+1)) : AllMeasurementsLocal n := 
   intro X Y A B _ _ _ _ _ _ M D
   have e : experiment (fun x => measurement (M x)) (fun y => measurement (D y)) =
       experiment M D := by
-    funext ⟨x,a,y,b⟩
-    change born (op ((M x).op a)) (op ((D y).op b)) = born ((M x).op a) ((D y).op b)
-    rw [reproduce _ _ (positive ((M x).positive a)).isHermitian,
-      reproduce _ _ ((M x).positive a).isHermitian]
+    funext ⟨a,b,x,y⟩
+    change born (op ((M x).effects a)) (op ((D y).effects b)) = born ((M x).effects a) ((D y).effects b)
+    rw [reproduce _ _ (positive ((M x).pos a)).isHermitian,
+      reproduce _ _ ((M x).pos a).isHermitian]
     apply mean
     intro s z
     simp only [ContinuousMap.mul_apply,alice_cons,bob_cons]

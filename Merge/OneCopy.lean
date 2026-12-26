@@ -1,19 +1,23 @@
-import Merge.Balance
+module
+
+public import Merge.Balance
+
+@[expose] public section
 /-! All finite POVMs on both sides at one copy. The response below
 uses one prior for all settings and one probability row per Alice POVM. -/
 noncomputable section
 open Finset
 namespace Werner.Merge.Six
-variable {A : Type} [Fintype A] (M : POVM 1 A)
+variable {A : Type} [Fintype A] (M : WordPOVM 1 A)
 
 def mid (c : Cell) : A → Axis → ℝ := Classical.choose (offsets M c)
 
-def adjust (i : A) (c : Cell) (k : Axis) := mid M c i k - center (M.op i) c
+def adjust (i : A) (c : Cell) (k : Axis) := mid M c i k - center (M.effects i) c
 
 theorem adjust_zero (i : A) (c : Cell) : ∑ k, adjust M i c k = 0 := by
   have e := (Classical.choose_spec (offsets M c)).2.1 i
   rw [show (∑ k, adjust M i c k) = (∑ k, mid M c i k) -
-      ∑ _k : Axis, center (M.op i) c from sum_sub_distrib,mid,e]
+      ∑ _k : Axis, center (M.effects i) c from sum_sub_distrib _ _,mid,e]
   norm_num [Axis]
 
 def row : ListFn Seed A := fun i =>
@@ -21,16 +25,16 @@ def row : ListFn Seed A := fun i =>
 
 theorem row_nonneg (i : A) (z : Seed) : 0 ≤ row M i z := by
   obtain ⟨c,k,t⟩ := z
-  have cap : |dev (M.op i) c k| ≤ mid M c i k := (Classical.choose_spec (offsets M c)).1 i k
+  have cap : |dev (M.effects i) c k| ≤ mid M c i k := (Classical.choose_spec (offsets M c)).1 i k
   have b := abs_le.mp cap
-  change 0 ≤ response (kernel rays) (M.op i) (c,k,t) + (mid M c i k - center (M.op i) c)
+  change 0 ≤ response (kernel rays) (M.effects i) (c,k,t) + (mid M c i k - center (M.effects i) c)
   cases t
   · rw [(response_center _ _ _).2]; linarith
   · rw [(response_center _ _ _).1]; linarith
 
 theorem row_sum (z : Seed) : ∑ i, row M i z = 1 := by
   have e : ∑ i, mid M z.1 i z.2.1 = 1 := (Classical.choose_spec (offsets M z.1)).2.2 z.2.1
-  change (∑ i, (response (kernel rays) (M.op i) z + (mid M z.1 i z.2.1 - center (M.op i) z.1))) = 1
+  change (∑ i, (response (kernel rays) (M.effects i) z + (mid M z.1 i z.2.1 - center (M.effects i) z.1))) = 1
   rw [sum_add_distrib,sum_sub_distrib,e,center_sum,sub_self,add_zero]
   exact response_sum _ M frame.trace_kernel z
 

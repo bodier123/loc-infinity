@@ -1,5 +1,8 @@
-import Werner.Amplification
+module
 
+public import Werner.Amplification
+
+@[expose] public section
 /-! A game-level route to the cost bound. A single scalar square gives
 q² ≤ cK from a second moment K for every Alice row. This avoids dividing by
 any simulated event probability and handles classical value zero. -/
@@ -14,8 +17,8 @@ variable {Ω X Y A B : Type} [TopologicalSpace Ω] [Fintype X] [Fintype Y]
 structure Payoff (g : Behavior X Y A B) where
   weight : X → Y → ℝ
   mass : ∑ x, ∑ y, weight x y = 1
-  lo : ∀ x a y b, 0 ≤ g (x,a,y,b)
-  hi : ∀ x a y b, g (x,a,y,b) ≤ weight x y
+  lo : ∀ x a y b, 0 ≤ g (a,b,x,y)
+  hi : ∀ x a y b, g (a,b,x,y) ≤ weight x y
 
 def ClassicalBound (g : Behavior X Y A B) (c : ℝ) :=
   ∀ f : Table X Y A B, score (deterministic f) g ≤ c
@@ -40,7 +43,7 @@ private theorem square_pointwise (p r : A → ℝ) {M w u : ℝ}
 
 theorem game_cost (P g : Behavior X Y A B) (pay : Payoff g) (μ : Mean Ω)
     (R : Bob Ω Y B) (p : X → A → C(Ω,ℝ))
-    (repr : ∀ x a y b, P (x,a,y,b) = μ.E (p x a * R.p y b))
+    (repr : ∀ x a y b, P (a,b,x,y) = μ.E (p x a * R.p y b))
     {K c : ℝ} (hK : 0 < K) (hc : 0 ≤ c) (hq : 0 ≤ score P g)
     (moment : ∀ x, μ.E ((positiveMass (p x))^2) ≤ K)
     (bound : ClassicalBound g c) : score P g ^ 2 ≤ c*K := by
@@ -79,7 +82,7 @@ theorem game_cost (P g : Behavior X Y A B) (pay : Payoff g) (μ : Mean Ω)
     rw [score_identity P μ R p repr g x]
     have h := μ.mono point
     rw [map_add,map_smul,map_smul,map_smul,smul_eq_mul,smul_eq_mul,smul_eq_mul] at h
-    exact h.trans (add_le_add_left (mul_le_mul_of_nonneg_left (moment x) (nonneg x)) _)
+    exact h.trans (add_le_add_right (mul_le_mul_of_nonneg_left (moment x) (nonneg x)) _)
   have total (u : ℝ) (hu : 0 ≤ u) : 2*u*score P g ≤ u^2*c + K := by
     have he : ∑ x, μ.E (best R g x) ≤ c := by
       rw [← map_sum]
@@ -92,14 +95,12 @@ theorem game_cost (P g : Behavior X Y A B) (pay : Payoff g) (μ : Mean Ω)
     have h := sum_le_sum (s:=univ) (fun x _ => row x u hu)
     have hw : ∑ x, w x = 1 := pay.mass
     rw [← mul_sum,sum_add_distrib,← mul_sum,← sum_mul,hw,one_mul] at h
-    exact h.trans (add_le_add_right (mul_le_mul_of_nonneg_left he (sq_nonneg _)) _)
+    exact h.trans (add_le_add_left (mul_le_mul_of_nonneg_left he (sq_nonneg _)) _)
   rcases hq.eq_or_lt with h | h
   · rw [← h,zero_pow (by decide)]
     exact mul_nonneg hc hK.le
   have key := total (K / score P g) (by positivity)
   field_simp at key
-  rw [le_div_iff₀ (by positivity : 0 < score P g ^ 2)] at key
-  apply le_of_mul_le_mul_left _ hK
   linarith only [key]
 
 /-- If an admissible proxy loses at most a factor 2^m in score and the
@@ -114,13 +115,13 @@ theorem memory_cost {q q' c : ℝ} {m k : ℕ} (hq : 0 ≤ q) (proxy : q ≤ (2:
     _ ≤ (4:ℝ)^m*(c*C^k) := mul_le_mul_of_nonneg_left base (by positivity)
     _ = _ := by ring
 
-omit [Fintype X] [Fintype Y] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B] in
+omit [Nonempty A] [Nonempty B] in
 theorem growth_via_proxy {games : Games} {cap m k : ℕ → ℕ} {b : ℕ}
     {P : Behavior X Y A B} (hb : 0 < b) (reach : Reaches cap)
     (small : Sublinear (fun n => (m n:ℝ)+k n))
     (proxies : ∀ n s q c, s ≤ cap n → games n s q c →
       0 ≤ q ∧ ∃ q', q ≤ (2:ℝ)^(m n)*q' ∧ q'^2 ≤ c*C^(k n))
-    (amp : ¬ IsLocal P → Amplifies games b) : IsLocal P := by
+    (amp : ¬ InLocalHull P → Amplifies games b) : InLocalHull P := by
   apply growing_cap hb reach (small_cost m k small) _ amp
   intro n s q c h g
   obtain ⟨hq,q',proxy,base⟩ := proxies n s q c h g

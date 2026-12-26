@@ -1,9 +1,12 @@
-import Merge.HaarSchedule
-import Werner.Combine
-import Merge.ReplayAudit
-import Merge.NineBases
-import Merge.OneCopy
+module
 
+public import Merge.HaarSchedule
+public import Werner.Combine
+public import Merge.ReplayAudit
+public import Merge.NineBases
+public import Merge.OneCopy
+
+@[expose] public section
 /-! Support restrictions for three one-copy estimates. The same binary
 test handles all three. Using the complementary outcome and the tangent
 to a(1-a) improves the cost of the original atom test. -/
@@ -72,25 +75,25 @@ theorem idem : P F z * P F z = P F z := by
     (F.v 0 (i 0) z * conj (F.v 0 (j 0) z)) * (F.v 0 (k 0) z * conj (F.v 0 (k 0) z))
   ring
 
-def binary : POVM 1 Bool where
-  op b := if b then P F z else 1-P F z
-  positive := by
-    intro b
-    cases b
-    · have e := posSemidef_self_mul_conjTranspose (1-P F z)
-      rw [conjTranspose_sub,conjTranspose_one,adjoint,Matrix.sub_mul,Matrix.one_mul,
-        Matrix.mul_sub,Matrix.mul_one,idem,sub_self,sub_zero] at e
-      exact e
-    · have e := posSemidef_self_mul_conjTranspose (P F z)
-      rw [adjoint,idem] at e
-      exact e
-  total := by simp [Fintype.sum_bool]
+def binary : WordPOVM 1 Bool :=
+  POVM.ofMatrices (fun b => if b then P F z else 1-P F z)
+    (by
+      intro b
+      cases b
+      · have e := posSemidef_self_mul_conjTranspose (1-P F z)
+        rw [conjTranspose_sub,conjTranspose_one,adjoint,Matrix.sub_mul,Matrix.one_mul,
+          Matrix.mul_sub,Matrix.mul_one,idem,sub_self,sub_zero] at e
+        exact e
+      · have e := posSemidef_self_mul_conjTranspose (P F z)
+        rw [adjoint,idem] at e
+        exact e)
+    (by simp)
 
 def a := signed F (binary F z) true
 def y := observable F (P F z)
 
 theorem ynn (x : Ω) : 0 ≤ y F z x :=
-  bob_nonnegative F.v _ ((binary F z).positive true) x
+  bob_nonnegative F.v _ ((binary F z).pos true) x
 
 theorem y_eq (w : Ω) : y F z w = (P F z * P F w).trace.re := by
   change (evalC (projector F.v) (P F z) w).re = _
@@ -131,13 +134,13 @@ theorem same_a : a F z z = -1/181 := by
 
 theorem mean : F.μ.E (a F z * y F z) = 20/1448 := by
   change F.μ.E (response (kernel F.v) (P F z) * response (projector F.v) (P F z)) = _
-  have hP : (P F z).PosSemidef := (binary F z).positive true
+  have hP : (P F z).PosSemidef := (binary F z).pos true
   rw [← signed_identity F _ _ hP.isHermitian,one_born,idem,tr]
   norm_num
 
 theorem mean_y : F.μ.E (y F z) = 1/8 := by
-  let trivial : POVM 1 Unit :=
-    { op := fun _ => 1, positive := fun _ => Matrix.PosSemidef.one, total := by simp }
+  let trivial : WordPOVM 1 Unit :=
+    POVM.ofMatrices (fun _ => 1) (fun _ => Matrix.PosSemidef.one) (by simp)
   have s : response (kernel F.v) 1 = 1 := by
     ext x
     simpa [trivial] using response_sum _ trivial F.trace_kernel x
@@ -214,9 +217,9 @@ private theorem no_pair {b e : ℝ} (hz : Heavy F.μ z b) (he : 0 ≤ e) (he' : 
 /-- For the reserve test take N = I-P. Its signed response is nonnegative. -/
 theorem not_weighted (hz : Heavy F.μ z (1/5950000000)) : ¬ WeightedPairs F := by
   intro w
-  have h := w (fun _ : Unit => binary F z) (P F z) ((binary F z).op false)
-    ((binary F z).positive true) ((binary F z).positive false) (fun _ b => if b then 1 else 0)
-  have eq : |response (kernel F.v) ((binary F z).op false) *
+  have h := w (fun _ : Unit => binary F z) (P F z) ((binary F z).effects false)
+    ((binary F z).pos true) ((binary F z).pos false) (fun _ b => if b then 1 else 0)
+  have eq : |response (kernel F.v) ((binary F z).effects false) *
       (∑ j : Unit, ∑ b, (if b then (1:ℝ) else 0) •
         (bobResponse F (fun _ => binary F z)).p j b)| = (1-a F z)*y F z := by
     simp only [Fintype.sum_unique,Fintype.sum_bool,if_true,Bool.false_eq_true,if_false,
@@ -252,21 +255,21 @@ theorem not_haar (hz : Heavy F.μ z (1/22380000000)) :
 
 theorem small_support [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
     (size : Fintype.card Ω ≤ 5950000000) :
-    ¬ WeightedPairs F ∧ ∃ M : POVM 1 Bool, ¬ RayProof F M := by
+    ¬ WeightedPairs F ∧ ∃ M : WordPOVM 1 Bool, ¬ RayProof F M := by
   obtain ⟨z,hz⟩ := exists_heavy F.μ size
   norm_num at hz
   exact ⟨not_weighted F z hz,binary F z,not_replay F z (hz.weaken (by norm_num))⟩
 
 theorem small_725 [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
     (size : Fintype.card Ω ≤ 9720000000) :
-    ∃ M : POVM 1 Bool, ¬ RayProof F M := by
+    ∃ M : WordPOVM 1 Bool, ¬ RayProof F M := by
   obtain ⟨z,hz⟩ := exists_heavy F.μ size
   norm_num at hz
   exact ⟨_,not_replay F z hz⟩
 
 theorem small_haar [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
     (size : Fintype.card Ω ≤ 22380000000) :
-    ∃ M : POVM 1 Bool, ¬ PairEstimate F M (Haar.error 1) := by
+    ∃ M : WordPOVM 1 Bool, ¬ PairEstimate F M (Haar.error 1) := by
   obtain ⟨z,hz⟩ := exists_heavy F.μ size
   norm_num at hz
   exact ⟨_,not_haar F z hz⟩

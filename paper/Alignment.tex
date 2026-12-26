@@ -1,0 +1,940 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.9in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,microtype,booktabs,fancyhdr,xcolor}
+\renewcommand{\sfdefault}{phv}
+\renewcommand{\ttdefault}{pcr}
+\definecolor{teal}{HTML}{116158}
+\definecolor{ink}{HTML}{152A3C}
+\usepackage[colorlinks=true,allcolors=teal,pdftitle={Can the phases close the Bell gap?}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.075}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1.5em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}LOC-INFINITY}
+\fancyhead[R]{\small\sffamily\color{ink}Werner states and Bell locality}
+\fancyfoot[R]{\small\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\heading}[1]{{\color{ink}\sffamily\bfseries\Large #1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\color{teal}\sffamily\bfseries #1}\quad}
+\newcommand{\lean}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ph}{\varphi}
+\newcommand{\oo}{W_0}
+\newcommand{\wt}{W_\tau}
+\newcommand{\prb}{\mathcal P}
+\newcommand{\law}{\mathcal L}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\raggedbottom
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\PhiD}{\Phi_D}
+\newcommand{\pinch}{\mathcal D}
+\newcommand{\R}{\mathbb R}
+\newcommand{\gap}{\mathcal G}
+\begin{document}
+\heading{Can the phases close the Bell gap?}
+Fix finite nonempty menus of joint POVMs on $N\ge1$ pairs and a real Bell score. Each
+deterministic sheet specifies one answer to every question in both labs.
+Let $C$ be the highest score of any sheet. Write $P(X)$ for the entire
+array of two-question marginals produced by the menus on $X$, extended
+linearly to Hermitian inputs. All answers count.
+
+\sub{One experiment.}
+Let $F$ swap two eight-dimensional registers and put
+\[
+ W_t=\frac{(8+t)I-(1+8t)F}{504},\qquad \tau=1/181,\qquad
+ W=W_\tau=\frac{23I-3F}{1448}.
+\]
+Use $\oo$ as the reference. It is a common-unitary average of orthogonal
+product rays. With $B$ the Bell operator of the score, write
+\[
+ G(z)=\tr B W_{\tau z}^{\otimes N}=G(0)+\sum_{j=1}^N a_j z^j,
+ \qquad g=C-G(0)\ge0.
+\]
+For a signed input the array need not be a probability table.
+A violation means $\sum_j a_j>g$. Order $j$ counts how many positions change
+together in a multilinear expansion. It counts neither questions nor outcomes.
+
+\sub{What can be ruled out for arbitrary questions.}
+Put $m=\lceil N/50\rceil$. Even if every individual sign helps, the terms
+of order $m$ and above together can use at most
+\[
+ \boxed{\displaystyle B_m(N)g,\qquad
+ B_m(N)=\frac65\sum_{j=m}^N {N\choose j}(5/724)^j<\frac12 .}       \tag{1}
+\]
+In fact $B_m(N)$ tends to zero exponentially. The bound holds even before
+combining terms of the same order. One law on complete sheets supports all
+sign choices for this part by bounded changes of weights. For the isotropic
+twin, order $m$ alone can exceed the entire gap.
+
+\sub{At a crossing.}
+If all orders help and the score closes a positive gap, the last active
+site supplies less than $2\%$ of accumulated gain on average. The
+twin experiment gets more than $7/188$ at every step. Section 4 proves
+the first bound. Section 5 computes the second.
+
+\sub{What both controls can do.}
+For a chosen full-rank state in Kuprel's Proposition 9.9(2) and the twin,
+there is one finite pair of menus and one score that both violate. Every
+order can have the same helpful sign for both states and for $W$. In this
+experiment $W$ can use at most $47/362$ of its gap. This last fraction
+uses a restriction on Alice's measurements. Bound (1) has no such restriction.
+
+\sub{The unresolved question.}
+If $W$ ever violates, it can do so with the whole gain in order one, or
+in any prescribed odd order, possibly on more copies. So the missing
+estimate is on the size of the low orders relative to $g$. The signs alone
+cannot supply it. Sections 7--10 give the construction and its cost in terms
+of a classical ceiling. No unrestricted violation of $W$ is known here.
+
+\newpage
+\heading{1. Following the same questions one copy at a time}
+For a nonempty named subset $S\subseteq[N]$, use the difference $W-\oo$
+on $S$ and $\oo$ elsewhere. Denote the resulting signed array and score by
+\[
+ d_S=P\big[(W-\oo)^{\otimes S}\otimes\oo^{\otimes S^c}\big],\quad
+ \delta_S=\langle\text{score},d_S\rangle,\quad
+ a_j=\sum_{|S|=j}\delta_S .
+\]
+The symbols for tensors on subsets keep the original ordering of the sites.
+No selection of successful outcomes is involved.
+
+\sub{The phase comparison in \emph{BellStep}.}
+On $S$ of size $j$, prepare
+$g_\pm=(\ket{0}^{\otimes j}\pm\ket{1}^{\otimes j})/\sqrt2$ inside a
+lab. Alice uses $g_+$ and Bob uses one of the two signs. Independently at
+each site average by a shared Haar unitary in both labs. Write $E_j^\pm$ for
+these two preparations. Then
+\[
+ E_j^+-E_j^-=(W_{-1}-\oo)^{\otimes j},\qquad
+ d_S=(-\tau)^j P\big[(E_j^+-E_j^-)\otimes\oo^{\otimes S^c}\big].
+\]
+Indeed, every proper subset has the same reduction for the two preparations.
+The full swap averages differ by one, since the two lab vectors coincide or
+are orthogonal. These swap moments determine the independently twirled
+operators, which lie in the tensor of the spans of $I,F$. The right side
+has the same moments since $\tr(FW_t)=-t$. Thus a helpful odd order for
+$W$ needs the opposite raw phase preference from a helpful even order.
+
+\sub{An exact step.}
+Choose $k$ active positions uniformly, put $W$ there and $\oo$ elsewhere,
+and let $A_k$ be the score gain above $G(0)$. Then
+\[
+ A_k=\sum_{j=1}^k u_{k,j},\qquad u_{k,j}=a_j{\binom{k}{j}}/{\binom{N}{j}}.
+\]
+A named term survives exactly when all its positions are active. If $a_j\ge0$
+and $A_k>0$, draw $J$ with weights $u_{k,j}/A_k$. Its mean is $\mu_k$. Removing
+one uniform active position multiplies the weight at $j$ by $1-j/k$. Hence
+\[
+ \boxed{\frac{A_k-A_{k-1}}{A_k}=\frac{\mu_k}{k}},\qquad
+ \mu_k-\mu_{k-1}=\frac{\operatorname{Var}_k(J)}{k-\mu_k}.                 \tag{2}
+\]
+The second formula assumes $A_{k-1}>0$ and follows by taking the reweighted
+mean. Pure order one gives $A_k=kA_N/N$. A mixture shifts toward higher
+orders as more sites become active. Signed scores retain the formula for
+$A_k$, but need not define a probability distribution on orders.
+
+\newpage
+\heading{2. A relative bound for arbitrary joint menus}
+The point of using $g$ is that a tiny absolute score change could still
+cross a nearly saturated classical bound. The following estimate shrinks
+with the available gap. It allows each lab to entangle all its registers.
+
+\sub{Theorem 1.}
+For every named set of $j\ge1$ sites,
+\[
+          |\delta_S|\le k_j g,\qquad k_j=\frac65(5/724)^j.                 \tag{3}
+\]
+Let $L=CI-B$, $Q=F/8$, and $M=I/64=(63\oo+Q)/64$.
+The signed matrix $Q$ has trace one. Define
+\[
+ b_S=9^{-j}\tr L[Q^{\otimes S}\otimes\oo^{\otimes S^c}],\qquad b_\emptyset=g,
+ \qquad m_S=(8/9)^j\tr L[M^{\otimes S}\otimes\oo^{\otimes S^c}].
+\]
+Expanding $M$ gives a weighted average of the first family,
+\[
+ m_S=\sum_{T\subseteq S}(1/8)^{|T|}(7/8)^{j-|T|}b_T.                  \tag{4}
+\]
+\sub{Two comparisons on the whole block.}
+Regard the $j$ positions together as one $D=8^j$ dimensional pair.
+Then $Q^{\otimes S}=F_D/D$ and $M^{\otimes S}=I/D^2$. Use the normalized
+versions of the following two operators on this block,
+\[
+  M^{\otimes S}+Q^{\otimes S}/D,\qquad
+  M^{\otimes S}-\frac{D}{D+1}Q^{\otimes S}/D .
+\]
+The first is the common-unitary average of two identical rays. The second is proportional to
+$I-[D/(D+1)]F_D$, with swap mean $-1+1/D+1/D^2$. It admits a hidden-state
+model for all POVMs by Zhang and Chen [1, Thm. 1]. Each model answers the
+entire pair of menus. The other sites carry a separable ancilla, which
+can be sampled first and absorbed into the joint POVMs. Sample each answer
+conditionally to get a full sheet. The two nonnegative gaps give
+\[
+                 -m_S\le b_S\le(1+8^{-j})m_S .                           \tag{5}
+\]
+The appendix checks this implication using only finite settings. It assumes no tensor stability of
+the model in [1].
+
+\sub{Induction.}
+Put $r=8^{-j}$. We claim $|b_S|\le6g/(5+r)$, with equality for the empty
+set. For a proper subset the induction bound is at most $6g/(5+8r)$.
+The weight of $S$ itself in (4) is $r$. Thus
+\[
+ |b_S|\le(1+r)\left[(1-r)\frac{6g}{5+8r}+r|b_S|\right].
+\]
+Rearrange using $(1-r-r^2)(5+8r)-(1-r^2)(5+r)=r(2-8r-7r^2)\ge0$
+for $0<r\le1/8$. This proves the claim.
+
+\newpage
+\heading{3. One law for all high-order signs}
+Since $W-\oo=(\oo-Q)/1448$ has trace zero,
+\[
+ -\delta_S=\sum_{T\subseteq S}
+       (-9/1448)^{|T|}(1/1448)^{j-|T|} b_T .
+\]
+The absolute sum is at most $(6g/5)(10/1448)^j$, proving (3).
+If $g=0$ every term vanishes. This covers a reference score exactly on
+a face of the local polytope.
+
+\sub{Summing the tail.}
+Write $x=5/724$, $m=\lceil N/50\rceil$, $N\ge1$. For $m=1$,
+$(1+x)^{50}-1<5/12$ by integer arithmetic. For $m\ge2$, put
+$c_j=\binom Nj x^j$, taking zero beyond $N$. The ratio for $j\ge m$ is
+at most $50x<7/20$. Moreover
+\[
+ c_m\le(7m/20)^m/m!\le1/4.
+\]
+The last bound holds at two and the ratio of consecutive bounds is
+$(7/20)(1+1/m)^m\le 7e/20<1$. Thus $\sum_{j\ge m}c_j\le5/13<5/12$.
+Multiplying by $6/5$ proves (1). For decay use
+\[
+ B_m(N)\le\tfrac65\,3^{-m}(1+3x)^N\le\tfrac65(93/100)^m .
+\]
+The last inequality uses $(1+3x)^{50}<3(93/100)$.
+In any violation, $\sum_{j<m}a_j>(1-B_m(N))g$.
+
+\sub{A single reference distribution.}
+Fix the menus and let $P_0=P(\oo^{\otimes N})$. By (3) every real Bell
+score on $P_0\pm d_S/k_{|S|}$ is at most its classical ceiling. Separation
+of the finite convex hull of deterministic sheets gives laws $q_S^\pm$
+with these marginals. Take any sheet law $q_0$ for $P_0$.
+Sum below over $|S|\ge m$ and abbreviate $k=k_{|S|}$ in each summand.
+Set
+\[
+ p=(1-2B_m(N))q_0+\sum_S k(q_S^++q_S^-),\qquad
+ p_\xi=p+\tfrac12\sum_S k\xi_S(q_S^+-q_S^-).
+\]
+For every simultaneous choice $|\xi_S|\le1$ these are probability laws,
+and entrywise on full sheets
+\[
+      \tfrac12 p\le p_\xi\le\tfrac32 p,\qquad
+      P[p_\xi]=P_0+\sum_S\xi_S d_S .                                     \tag{6}
+\]
+Here $P[p]$ denotes the marginals. The same $p$ works for all signs.
+Even $2\xi$ gives a nonnegative law.
+
+\sub{Why the cutoff matters.}
+Include all nonempty $S$ and take $\xi_S=-(-1)^{|S|}$.
+Measure in the standard basis in each lab. Both report the all-zero word
+with probability $72^{-N}$ at the reference. The one-site change on this
+event is $-1/181$ times its reference value. Thus the signed marginal
+divided by $72^{-N}$ is $1-\sum_{j=1}^N\binom Nj181^{-j}=2-(182/181)^N$.
+It drops below $1/2$ at $N=74$, contradicting (6) after summing over
+sheets for this event. It becomes negative at $126$, or already at $74$
+with doubled signs. This concerns the signed array. The Born table of
+$W$ uses all positive signs.
+
+\newpage
+\heading{4. How fast can an aligned score cross?}
+\sub{Theorem 2.}
+For the unrestricted menus in Section 1 assume $a_j\ge0$ for every order.
+If $A_k\ge g>0$ then
+\[
+ \boxed{\displaystyle \frac{A_k-A_{k-1}}{A_k}=\frac{\mu_k}{k}<\frac1{50}.} \tag{7}
+\]
+In particular, at a first strict violation by this fixed test,
+$g<A_k<(50/49)g$. The increment refers to the average over which
+position is changed. The rate is relative to gain since the separable
+reference, not the total score.
+
+\sub{Proof.}
+By (3) and the sampling ratio in Section 1,
+$0\le u_{k,j}\le\tfrac65\binom kj(5/724)^j g$.
+Let $y=(1+15/724)^k$. The weights defining $J$ then give
+\[
+  3^{\mu_k}\le\E_k 3^J
+      =\frac{\sum_{j=1}^k3^j u_{k,j}}{A_k}
+      \le \frac65(y-1)\frac{g}{A_k}\le\frac65(y-1).
+\]
+The first inequality is Jensen's inequality. Omitting the constant term
+in the binomial sum is important. For every $y>1$,
+\[
+       (\tfrac65(y-1))^{15}<y^{16}.
+\]
+To see this, divide $\tfrac65(y-1)$ by $y$. For $1<y\le6$ the ratio
+is at most one. For $6<y\le16$ it is at most $9/8$, and for larger
+$y$ at most $6/5$. Use $(9/8)^{15}<6$ and $(6/5)^{15}<16$.
+Finally $(739/724)^{800}<3^{15}$ by integer arithmetic, so
+$y^{16}<3^{15k/50}$. This proves (7) and the overshoot bound follows
+by taking $A_{k-1}\le g$.
+
+\sub{How to read the restriction.}
+Any aligned test with mean interaction order at least $k/50$ at step
+$k$ still falls short of the ceiling, provided $g>0$. A large gain
+from one extra position relative to what has accumulated rules that
+test out. This condition does not itself imply that a slower test
+crosses. Nor does it bound the signed increment in the presence of
+cancellation. If $V_k=\sum_j|u_{k,j}|\ge g>0$, the proof instead gives
+$|A_k-A_{k-1}|<V_k/50$.
+
+\sub{An invariant of the chosen experiment.}
+The mean $\mu_k$ changes when the menus or the score change. A different
+test can have a different curve on the same state. The question for
+locality is whether any one test accumulates more than its own $g$.
+
+\newpage
+\heading{5. Why the two controls can cross}
+\sub{The twin has a multiplicative advantage.}
+Let $\Phi_d$ be the normalized maximally entangled projector. Use the
+isotropic line $T_z$ of fraction $\tr(\Phi_8 T_z)=(1+7z/181)/8$.
+Thus $T_1=(1-21/181)I/64+(21/181)\Phi_8$ and $T_0$ is separable.
+Writing $\Gamma$ for transpose on Bob, $T_z=(W_{-1-7z/181})^\Gamma$
+as an algebraic identity. The difference on $j$ sites is therefore
+$(7/181)^j(E_j^+-E_j^-)^\Gamma$. Conjugating Bob's lab preparations
+still gives two separable comparisons.
+
+For $D=8^N$ take the Khot--Vishnoi game with classical value $C\le K/D$
+and score $q\ge c/(\log D)^2$ on $\Phi_D$ [2], for absolute positive
+constants $K,c$ and sufficiently large $D$. Average the measurements by
+a common global $U\otimes\overline U$. This average can be implemented
+with finitely many labelled settings by compactness and Carath\'eodory's
+theorem. Matched labels are scored with their mixing weights. A deterministic
+sheet still has value at most $C$ and can attain it on each label.
+Write $b$ for the score at isotropic fraction zero, so $0\le b\le C$.
+The score on the two lines is exactly
+\[
+ G_T(z)=b+\frac{q-b}{D}(1+7z/181)^N,\qquad
+ G_W(z)=b+(q-b)\left(\frac{1-z/181}{72}\right)^N .                      \tag{8}
+\]
+Indeed $\Phi_D=\Phi_8^{\otimes N}$ after regrouping, and the twirl preserves
+its fraction. The raw game only uses nonnegative payoffs.
+
+For the twin, $q>b$ and all orders help. At $m=\lceil N/50\rceil$ the
+factor $\binom Nm(7/181)^m\ge(7N/(181m))^m$ grows exponentially.
+Hence the contribution of this one order eventually exceeds $K/D$,
+which bounds the gap. For $W$ the same score decreases from its reference.
+
+For this twin experiment $k$ active sites give a gain proportional to
+$(1+7/181)^k-1$. Thus for every $k\ge1$,
+\[
+ \frac{A_k-A_{k-1}}{A_k}
+   =\frac{7/188}{1-(181/188)^k}>\frac{7}{188}>\frac1{50}.
+\]
+This particular pattern of growth is ruled out for any aligned $W$
+test that reaches its gap. The value $7/188$ describes this game, not
+a minimum over all twin games.
+
+\sub{Proposition 9.9 uses a collision.}
+In [3] there are $2L-1$ blocks. Each question offers $L$ blocks with
+families of allowed words. An answer names a block and word. Colour a
+word blue on a block if Alice ever uses it. The spanning argument of
+[3] gives, on each block, either a family excluding every blue word for
+Alice or one excluding every red word for Bob. One case holds on $L$
+blocks. Asking those families forces an illegal answer or an answer
+that coincides with a possible answer of the other party. Thus every
+deterministic sheet loses on at least one question pair.
+
+\newpage
+\heading{6. A common class of incompatible questions}
+The singular parent in [3] uses four-letter words from its kernel pairs to make
+the total loss zero. Its noisy, full-rank descendants in the constructed
+open set retain total loss below one, summed over all question pairs.
+They need no exact forbidden event. Take such an $R$ and set
+$R_z=\sigma+z(R-\sigma)$ with $\sigma=I_{60}/60$.
+This is a different physical direction from the Werner phase change.
+It still has a signed preparation comparison. For small $c>0$ the
+matrices $\sigma\pm c(R-\sigma)$ are separable, since white noise is an
+interior point. For instance, use the convex hull of products of basis
+rays and both real and imaginary signed pair superpositions. They span
+and their uniform average is white noise. On $j$ sites the difference
+of the two uniform sign-parity mixtures is $2c^j(R-\sigma)^{\otimes j}$.
+
+\sub{The common restriction.}
+Embed all inputs in $\C^8\otimes\C^{10}$ using initial coordinates.
+On every site Alice dephases into $6+2$ coordinates, then uses arbitrary
+joint POVMs. Bob is unrestricted. Denote Alice's dephasing by $\pinch$.
+Define
+\[
+ X_W(z)=\pinch(W_{\tau z}),\qquad X_T(z)=\pinch(T_z),\qquad X_R(z)=R_z .
+\]
+The last input is unaffected. The twin after dephasing is distillable.
+On a matching coordinate plane its partial transpose has negative
+expectation on the antisymmetric two-letter vector because
+$8(21/181)>1-21/181$. This is a Schmidt-rank-two witness.
+By [4], a finite all-trials Bell experiment on powers of $X_T(1)$
+violates. In particular no successful branch is selected in the game.
+
+\sub{Where Werner symmetry enters.}
+The same dephasing makes $W_t$ separable for $0\le t\le2/47$.
+In unmatched sectors only identity remains. A matched sector of rank
+$s=2,6$ has a Werner block whose swap mean has the sign of
+$(8+t)-s(1+8t)\ge0$. Each such block is a common-unitary average of
+product rays. Sample all sector labels and rays before the questions,
+then sample all answers conditionally. This gives one law for all joint
+menus in the class at every length.
+
+Consequently $G_W(362/47)\le C$ in this class. If $a_j\ge0$ and
+$a_j=0$ below $r$, then
+\[
+           G_W(1)-G_W(0)\le (47/362)^r\,g .                               \tag{9}
+\]
+Indeed each term grows at least $(362/47)^r$ times at the stronger point.
+The fraction is below $13\%$ already at $r=1$. The controls violate inside
+this very class. Sections 7--9 produce one common score for them.
+
+\newpage
+\heading{7. Matching all three profiles with one score}
+\sub{Theorem 3.}
+Fix a state $R$ as above and a positive odd integer $r$.
+For some $N>r$ there are finite menus in the class of Section 6 and one
+Bell score with classical ceiling $C<1$. With $a=181/8$, $0<\beta<1$
+and sufficiently small $\epsilon>0$, the scores are
+\[
+ \begin{aligned}
+ p(z)&=z^r+\epsilon\sum_{j=r+1}^N z^j,\\
+ G_T(z)&=G_R(z)=p(z),\qquad G_W(z)=(1-\beta)p(-a)+\beta p(z).
+ \end{aligned}                                                            \tag{10}
+\]
+The option $\epsilon=0$ works too. A uniform relabelling over permutations
+of the sites makes each named term of order $j$ equal to its coefficient
+divided by $\binom Nj$. For $r=1$ and positive $\epsilon$, every sign helps
+on all three inputs. For $r=1$ the strict signs and violations persist on an open
+neighbourhood of $R$ by continuity of finitely many coefficients and
+scores. Exact agreement of the profiles need not persist.
+
+This is an existence construction. The calibrated score combines labelled
+subexperiments and a common correction question. It is fixed before the
+input is chosen. There is no assertion about the signs of the original
+unmodified game of [3]. Compression to the native dimensions preserves
+all probabilities. Each sheet answers every label. A common parent measurement on either side would
+give a local law for every input by conditioning on the parent. Hence the
+violations force incompatibility on both sides.
+
+\sub{Polynomial interpolation.}
+Alice uses a linearly independent, informationally complete POVM on the
+block diagonal algebra. Bob uses one on the full algebra. In each block
+take the projectors onto basis vectors, pair sums and pair sums with
+relative phase $i$, then conjugate by the inverse square root of their sum.
+They form a basis by inspection of off-diagonal entries. A joint report
+histogram $x$ in the full simplex reconstructs a trace-one Hermitian
+matrix $Z(x)$ in the pinched algebra. Its range $K$ is compact and can include
+matrices with negative eigenvalues. The reconstruction is linear in the histogram.
+
+The $W,T$ lines meet at $z=-a$ at the embedded eight-by-eight white noise.
+Their span has dimension three. Restriction to Alice's last plane and
+Bob's matching plane keeps $I,F,\Phi$ linearly independent, whereas
+the entire $R$ span vanishes there. Thus the two spans form a direct sum.
+On the first span take linear coordinates $s,t$ giving $(z+a,0)$ and
+$(0,z+a)$ on the $W,T$ lines. With $p(z)=z^r$, use
+\[
+ p(-a)+\beta[p(s-a)-p(-a)]+[p(t-a)-p(-a)].
+\]
+On the $R$ span add $p(u)-p(-a)\,v$, where $u(R_z)=z$ and $v(R_z)=1$
+are linear. Extend all coordinates by projection onto their own spans.
+The construction uses $p(0)=0$. On $R_z$ the first two increments
+vanish and $v=1$. On the other lines $u=v=0$. This proves the
+interpolation with $\epsilon=0$.
+
+\newpage
+\heading{8. Keeping the classical price below one}
+Since $p(-a)<0$, choose $\beta>0$ so small that $h_0<0$ on the $W$
+line inside $K$. On each of the other lines a game violates at $z=1$
+and by continuity just below it. Every $z>1$ can be detected by first
+replacing a site by the separable reference with probability $1-1/z$,
+independently at each site. Precisely, the linear map is $X\mapsto X/z+(1-1/z)\tr(X)X_i(0)$
+for the relevant input line $i$. Its tensor powers give the same
+identity on unphysical trace-one inputs. These local operations
+with shared randomness can be implemented by finite labelled questions.
+
+Choose $0<b_0<b<1$ so close to one that all points of the three lines in
+$K$ with $h_0\ge b_0$ are covered by these strict violations. Compactness
+gives a finite cover. First express each game using independent uniform
+questions, absorbing question weights into payoffs and rescaling affinely
+to $[0,1/2]$ with positive slope. More precisely, take the finite subcover
+from the open regions $q_i>v_i+\delta_i$ of these rescaled games, where
+$q_i(Z)$ is the polynomial score on identical inputs, $v_i$ the classical
+value and $0<\delta_i<1-v_i$. Subtract from $h_0$ a large
+positive multiple of the product of squared Euclidean distances to
+the three lines. The resulting polynomial $h$ agrees on all lines and
+satisfies $h<b_0$ outside the cover in $K$. Indeed on the compact uncovered
+set where $h_0\ge b_0$ that product has positive minimum, if the set exists.
+
+\sub{Amplification against arbitrary answer strings.}
+For a game of value $v$ take $v<w<v+\delta$ and even $\ell$. Repeat on
+$M=L\ell$ independent blocks. Pay the product of the payoffs on $\ell$
+uniform distinct coordinates sampled after both replies. On identical
+trace-one inputs with product play this gives $q^\ell$ exactly.
+Unused blocks contribute trace one, even on a signed input.
+For a fixed large
+integer $L$ the classical value is at most $w^\ell$.
+
+To prove this, fix deterministic full-string replies. Realize each payoff
+by a fresh success coin. Let $p_j$ be the probability that the first $j$
+positions in a uniform random order succeed. Suppose $p_\ell>w^\ell$.
+Condition on these $j$ successes for $j<\ell$ and reveal just their indices
+and records $(x,y,a,b)$. Given this information the two question strings
+remain independent. Each record imposes a constraint in each lab separately,
+and the coin probabilities are constant on that rectangle.
+
+The average relative entropy of the conditional strings from their
+original product law is at most $\log(1/p_j)+j\log B_0$, where $B_0$ is
+the record alphabet size. The reference for the strings is their
+unconditional product law. Conditioning costs $\log(1/p_j)$, retaining
+strings and indices can only reduce the cost, and revealing the records
+adds at most their entropy. Subadditivity bounds the expected marginal
+divergence at the next uniform unused index by this quantity over $M-j$.
+
+\newpage
+\heading{9. A correction valid on every fabricated answer}
+At that next index the replies are separate local channels conditional on
+the revealed record and index. With uniform questions the score is at most
+$v$. By Pinsker's inequality and averaging,
+\[
+ \frac{p_{j+1}}{p_j}\le v+
+ \sqrt{\frac{\log(1/w)+\log B_0}{2(L-1)}}<w
+\]
+if $L>1+(\log(1/w)+\log B_0)/(2(w-v)^2)$.
+Here $p_j\ge p_\ell>w^\ell$ and $M-j\ge (L-1)\ell$.
+For zero-probability conditional questions extend the local channels
+arbitrarily. Multiplication contradicts $p_\ell>w^\ell$. This is the
+sampled product form of the project's repetition argument [5].
+
+\sub{One penalty.}
+Choose $K_0>1+|b|+\max_K|h|$. Implement the sum
+\[
+ A=\sum_i K_0\left(\frac{q_i}{v_i+\delta_i}\right)^{\ell_i}
+\]
+with disjoint setting labels. Take the even powers large enough that
+its total classical upper bound $\eta$ satisfies $b+\eta<1$.
+The exponent $\ell_i$ and the number of blocks are fixed before
+choosing the final length. On all of $K$, $A\ge0$ by evenness and $A\ge K_0$ on the cover.
+Thus $H=A+b-h$ is strictly positive on the entire report simplex after
+substitution of $Z(x)$. A fake histogram may be nonphysical, which
+is why positivity is required there.
+
+Use one additional question per lab asking for the word of all $N$
+tomography outcomes. Pair the reports by position. For a monomial
+$x_{i_1}\cdots x_{i_d}$ in $H$, average the indicator of seeing those
+letters on a uniform ordered list of $d$ distinct positions. Extend by
+linearity to $H_N$. On identical inputs its expectation is $H$ exactly.
+For any fabricated pair of words its distance from $H$ on the empirical
+histogram is at most
+\[
+           \sum_{\text{monomials }\nu}|c_\nu|d_\nu(d_\nu-1)/(2N).
+\]
+Indeed the empirical monomial samples with replacement, and collisions
+are the only discrepancy. First fix $A$ and $H$. Then choose $N>r$
+large enough to fit their experiments and degrees and make this error
+less than half the positive minimum. Ignore extra sites when appropriate.
+
+The total game pays $A+b-H_N$. Its classical ceiling is at most
+$\eta+b<1$ and its score is $h$ on identical inputs. Now interpolate the
+tail $\sum_{j=r+1}^N z^j$ by the same coordinate formula with this same
+$\beta$. Its degree is at most $N$. Subtract $\epsilon$ times its word
+statistic from $H_N$. For word correction $T_N$ take
+$0<\epsilon\le\min_w H_N(w)/(1+|T_N(w)|)$.
+The minimum is strictly positive. Neither $N$ nor $\beta$ changes.
+This proves (10). Changing to uniform questions and applying a positive affine change
+to all payoffs preserves nonconstant coefficient signs and gap fractions. Equation (10) is
+before this change.
+
+\newpage
+\heading{10. The price of any polynomial on the Werner line}
+For $r=1$, $\epsilon=0$ in (10), all three gains are proportional to
+$k/N$. All relative increments in (2) are $1/k$, yet only the controls
+cross. The missing quantity is the scale of the gain relative to the
+initial gap.
+
+Let $z_*$ be the largest $z\in[0,181]$ for which every power of
+$W_{z/181}$ is local. These points form a closed initial interval by
+continuity, closedness of every finite local polytope and independent
+random replacement with $W_0$. The antisymmetric state is distillable
+by compression to a common plane, so $z_*<181$ by [4].
+
+For any real polynomial $p$ (including the zero polynomial), let $c_N(p)$ be the infimum classical
+ceiling among unrestricted finite real scores on $N$ sites with score
+exactly $p(z)$ on $W_{z/181}^{\otimes N}$. An empty infimum is
+$+\infty$. Ignoring extra sites makes the sequence nonincreasing.
+\[
+ \boxed{\displaystyle\lim_{N\to\infty}c_N(p)=
+             \max_{-181\le z\le z_*}p(z).}                              \tag{11}
+\]
+The endpoints are included. This extends the odd-order assertion in
+the original draft. The degree-one case follows from the project's
+average-swap argument [5].
+
+\sub{Lower bound.}
+For $-181\le z\le0$, average two product rays of squared overlap
+$-z/181$ under a common unitary. Their twirl is $W_{z/181}$.
+For $0\le z\le z_*$ use the definition. Every admissible score has
+ceiling at least $b_*=\max_{[-181,z_*]}p$.
+
+\sub{Detecting both sides of the interval.}
+A point $z>z_*$ is detected by choosing $z_*<t<\min(z,181)$ and
+retaining each site with probability $t/z$. The rest are replaced
+by $W_0$. For $z<-181$, choose $\max(z,-1448)<t<-181$.
+Again retain with probability $t/z$. Now $W_{t/181}^{\Gamma}$ is
+a physical isotropic state with fraction $-t/1448>1/8$. By [2]
+some power violates. Transpose each entire Bob POVM in that experiment
+to obtain exactly the same score on powers of $W_{t/181}$. Transposition
+here acts on the effects, so no physical partial-transpose channel is
+assumed. The argument is a polynomial identity on signed trace-one
+inputs. No Bell locality is attributed to a nonpositive matrix.
+
+\newpage
+\heading{10 continued. From an interval to a Bell operator}
+\sub{Upper bound.}
+Choose an arbitrary $b_*<b_0<b<b_1$. In the full informationally
+complete reconstruction of Section 7 set $h_0(Z)=p(-181\tr FZ)$.
+On the line this is $p(z)$. By the preceding argument every point of
+the line in $K$ with $h_0\ge b_0$ is detected by a strict game.
+Use Sections 8--9 with just this line, $K_0>1+|b|+\max_K|h|$
+and total amplified classical bound $\eta<b_1-b$. An empty cover
+needs no amplifier. This realizes $p$ with ceiling below $b_1$ at
+some finite length. Let $b_1$ decrease to $b_*$. There is no claim
+of attainment or a uniform rate in the degree.
+
+\sub{Exact operator form.}
+For $N\ge\deg p$ (take degree zero for $p=0$) write $p(z)=\sum_j p_j z^j$. One can impose the
+following Bell operator without changing the infimum at that length,
+\[
+     \sum_{j=0}^{\deg p}\frac{p_j(-181)^j}{\binom Nj}
+       \sum_{|S|=j}F_S,\qquad F_S=\prod_{i\in S}F_i .                    \tag{12}
+\]
+Indeed, independently twirl each pair by $U_i\otimes U_i$, then
+permute pairs jointly. These averages preserve the line. A finite
+convex combination implements the average by compactness and
+Carath\'eodory. Separate setting labels for each term keep the
+classical ceiling exactly unchanged. The twirl lies in the span
+of $F_S$ by the two-copy unitary commutant. The permutation average
+gives equal coefficients at each order. The normalized sums of
+$F_S$ have expectations $(-z/181)^j$, so polynomial uniqueness
+determines every coefficient. Conversely (12) gives exactly $p$.
+The equality concerns the averaged operator on the full space,
+including correlated inputs.
+
+\sub{Consequences.}
+The optimum limiting price of $z^r$ is $z_*^r$ for positive odd
+$r$ and $181^r$ for positive even $r$. Linear gain alone can violate
+at $z=1$ exactly when $z_*<1$. The same equivalence holds for any
+prescribed odd order, with a possibly different length. No even
+pure order can violate there. The classical lower bound of one for
+all linear implementations is still open.
+
+\newpage
+\heading{11. What survives a change of questions}
+\sub{An extensive order for the noisy 9.9 examples.}
+The common game (10) at $r=1$, $\epsilon=0$ can be shifted and scaled
+as in Section 8 to pay in $[0,1]$ on independent uniform questions.
+Write $u+vz$ for its score on both controls, $v>0$, and $c$ for
+its classical value. Take $u\le c<w<u+v$. Use the sampled product
+experiment of Section 8 with $L\ell$ blocks of $N$ sites. The two scores
+are $(u+vz)^\ell$, with common classical bound $w^\ell$. Set
+$\pi=v/(u+v)$. At a mode $j=\lfloor(\ell+1)\pi\rfloor$ of the binomial
+law (capped at $\ell$), the order-$j$ coefficient is at least
+$(u+v)^\ell/(\ell+1)$. This exceeds $w^\ell$ for large $\ell$,
+so one order beats the entire gap. Its fraction of all sites tends
+to $\pi/(LN)>0$. The proof gives no $2\%$ lower bound on this fraction.
+On $W$, the base intercept is nonnegative
+and the slope is positive, so the product experiment is still subject to (9).
+
+\sub{Changing Alice's sectors.}
+Here is a larger class for which (9) still holds. At each site Alice
+may choose a weighted resolution $\sum_i\lambda_i P_i=I$ by orthogonal
+projections of ranks $2$ through $6$, with $\lambda_i\ge0$.
+Their ranges may overlap. She uses the instrument with operators
+$\sqrt{\lambda_i}P_i$, then arbitrary joint POVMs on the retained
+spaces. Resolutions may depend on her question and earlier resolution
+labels at other sites. Bob is unrestricted throughout.
+
+Draw independent Haar unit vectors $u$ per site, common to every
+question. Bob uses $P_u=\ket u\langle u|$ and
+\[
+ W_t=\E K(u)\otimes P_u,\qquad
+ K(u)=\big((1+t)I-(1+8t)P_u\big)/7
+\]
+by the second Haar moment. For a rank-$s$ projection $P$, put
+$w=\|Pu\|^2$, $v=Pu/\sqrt w$ outside a null set, $A=1+t$, $D=1+8t$.
+Use the positive replacement for $PK(u)P$ given by
+\[
+ H_P(u)=f\left[ cP_v+\frac{1-c}{s-1}(P-P_v)\right],\quad
+ f=\frac{sA-Dw}{7},\quad c=\frac{9A-(s+1)D}{9sA-(s+1)D}.
+\]
+For $0\le t\le2/47$ one has $f\ge0$, $0\le c\le1$. The label
+probabilities $\lambda_i f_i$ sum to one since traces agree.
+Use $H_{P_i}/f_i$ on the retained space whenever the label has
+positive probability.
+
+\newpage
+\heading{12. Checking the common law and the inputs}
+\sub{Why the replacement is exact.}
+The averages of $H_P\otimes P_u$ and $PKP\otimes P_u$ are invariant
+under common block rotations preserving $P$. Cross blocks on Bob
+vanish by phases. On Bob's complementary block the trace determines
+the invariant average. On the matching block it suffices to check
+the trace and the swap. The traces agree pointwise, including after
+multiplying by $w$ or $1-w$. For the swap one needs
+\[
+ c(sA\E w-D\E w^2)=A\E w-D\E w^2,
+ \qquad \E w=s/8,\qquad \E w^2=s(s+1)/72 .
+\]
+This is exactly the chosen $c$. For a fixed path of instrument labels
+the projectors are fixed. Independence over sites therefore reproduces
+the whole joint distribution on this path, even for entangled final
+POVMs. Summing over paths gives the target marginals. Conditional on
+the same vectors, sample answers to all questions. This builds a
+single law including incompatible choices of resolutions.
+
+\sub{Scope of the comparison.}
+In (10) the two control violations need not use the same subexperiment.
+The referee may distinguish the labelled games. The claim is a single
+fixed Bell functional on one menu before choosing the state. It does
+not require that one unsplit collision game works on both states, nor
+that the classical ceiling on each subexperiment is attained by the
+same strategy on unlabelled questions. In (7), $k$ is a number of
+active sites inside a fixed experiment. Optimizing over new measurements
+at each length can change the curve.
+
+\newpage
+\heading{The block input to (5), checked at finite step size}
+Here is a direct verification of the part of Zhang--Chen [1, Eqs.~(4)--(10)]
+used above. It needs neither their converse nor any assertion about two
+independent critical pairs. Use one pair of dimension $d=8^j$.
+Refine each finite Alice POVM into effects $M_a=d p_a P_a$ of rank
+one, omitting zeros. Then $\sum_a p_a P_a=I/d$ and $\sum_a p_a=1$.
+
+\sub{The identity in law.}
+Let $Z$ have density $\pi^{-d}e^{-\|z\|^2}$ on $\C^d$. For $h>0$
+write $q=e^{-h}$. Fix a rank-one projection $P$. Split $Z$ in the
+range of $P$ and its orthogonal complement. Conditional on the latter,
+the phase is uniform and $X=\|PZ\|^2$ is exponential of mean one.
+For an independent fair sign $s$ let
+\[
+ T_{P,s}(z)=z+s i\sqrt h\,Pz/\|Pz\|.
+\]
+Define the update arbitrarily on its null singular set. It sends the
+Gaussian law $\gamma$ to $\gamma(\cdot\mid X\ge h)$, since it changes
+$X$ to $X+h$, shifts a uniform phase by a function of $X,s$, and
+leaves the complement fixed. If $K$ averages these updates with weights
+$p_a$ and $\nu$ mixes the low draws $\gamma(\cdot\mid X_a<h)$
+with the same weights, then $\gamma=(1-q)\nu+qK\gamma$.
+Iterating leaves a positive remainder of mass $q^n$ after $n$ steps.
+Consequently drawing a label once with weights $p_a$, taking its low
+draw, and performing $k$ independent updates with probability
+$(1-q)q^k$ gives exactly $\gamma$ after forgetting the label.
+Every intermediate law is absolutely continuous with respect to
+$\gamma$, by domination of each component and the update identity.
+
+\sub{The covariance.}
+Conditional on the initial label $a$, the low draw has covariance
+$I-c_h P_a$ with $c_h=h/(e^h-1)$, by integrating $xe^{-x}$ up to $h$.
+Averaging a fresh sign removes both cross terms in the outer product.
+The remaining increment is $hP$ because $P$ has rank one. The mean
+increment per update is therefore $hI/d$, independently of the
+current nonexceptional point. The mean number of updates is
+$q/(1-q)$. Thus
+\[
+  \E[ZZ^*\mid a]=I+c_h(I/d-P_a).
+\]
+The conditional law here is the final law given the initial label,
+not a new Gaussian conditioned on a small projection.
+
+\newpage
+\heading{From the Gaussian construction to the Bell comparison}
+Weight the common Gaussian marginal by $\|z\|^2/d$ and give Bob the
+state $zz^*/\|z\|^2$. This is a probability measure since the expected
+squared norm is $d$. The posterior of $a$ given $z$ exists by taking
+the Radon--Nikodym derivative of each labelled submeasure with respect
+to $\gamma$. For a finite menu, a single null set suffices. The posterior
+is unchanged by the common weight. Bob's unnormalized matrix for
+this answer is
+\[
+ \frac{p_a}{d}\,[I+c_h(I/d-P_a)].
+\]
+This is precisely the assemblage of $(1-c_h)I/d^2+c_h\rho_*$, where
+\[
+ \rho_*=\frac{(1+1/d)I-F_d}{d^2}.
+\]
+Indeed $\tr_A[(M_a\otimes I)F_d]=M_a$ in this convention.
+Sum the refined answers belonging to each original effect. At fixed
+$h$ and for each hidden point, independently sample every local
+answer from the corresponding posterior or Born law. This yields a
+law on complete sheets for all questions and a common prior regardless
+of the initial refinement.
+
+\sub{Taking the endpoint.}
+Since $0<c_h<1$ and $c_h\to1$ as $h\downarrow0$, the resulting
+finite table converges to that of $\rho_*$. The local polytope is
+closed. This avoids weak convergence of posteriors and does not
+exchange a limit with a supremum over menus. In [1] the corresponding
+weak-limit argument also works. The joint laws are tight by the fixed
+Gaussian marginal and finite label space. Truncating second moments
+by continuous radial cutoffs leaves a tail uniformly bounded by the
+Gaussian second-moment tail.
+
+\sub{Normalization and ancillas.}
+With $M_d=I/d^2$, $Q_d=F_d/d$,
+$\rho_*=(1+1/d)M_d-Q_d/d$. Its swap mean is
+$-1+1/d+1/d^2$. For each product component of a separable ancilla,
+compress the full POVMs by the local ancilla states. A pure ancilla
+gives an isometric compression, and a mixed ancilla gives a convex
+mixture of those compressions. These are genuine POVMs on the block.
+Average their complete tables over the separable decomposition.
+Multiplying the gap by $(8/9)^j$ yields exactly
+$(1+8^{-j})m_S-b_S\ge0$. The symmetric state analog gives
+$m_S+b_S\ge0$ after rescaling. Only this pair of inequalities feeds
+the induction. Steering of two critical pairs in [1, Thm.~2] is
+consistent with both comparisons.
+
+\newpage
+\heading{A direct proof of the Bell comparison}
+We give a second proof of the implication needed from [1]. This is
+the route checked in Lean. Only one random ray is needed for a whole
+menu. Write $R=zz^*$ for a uniform unit ray in $\C^d$ and $\tau=I/d$.
+For any fixed unit projector $P=xx^*$, $0<h<1$, and continuous
+nonnegative convex $f$ on matrices, we have
+\[
+   (1-h)^{d-1}\E f((1-h)R+hP)\ \le\ \E f(R).                    \tag{A}
+\]
+This bound refers to one direction at a time. The next page shows
+how averaging over the directions in a POVM ties the questions together.
+
+\sub{Proof of (A).}
+Integrate vectors $v$ against Lebesgue measure with radial weight
+$w(s)=(1-|s-2|)_+$, $s=\|v\|^2$. For $w(s)>0$ use $R_v=vv^*/s$.
+Each integral of $w(s)f(R_v)$ is the same positive constant times
+$\E f(R)$. Indeed, a unitary change of variables preserves the weight
+and volume, and averaging the rotation sends every unit vector to the
+same uniform law. One can replace $s$ in the denominator by
+$\max(1,s)$ to make the integrand continuous everywhere.
+
+Write $v=\sqrt r\,u x+y$ with $y\perp x$, $|u|=1$ and $r\ge0$.
+In the complex coordinate on $x$, area is $\pi\,dr$ times normalized
+angular measure. Put $t=\sqrt{1-h}$ and
+\[
+    v_\pm=(t\sqrt r\ \pm i\sqrt{hs})u x+t y,\qquad s=r+\|y\|^2 .
+\]
+Both new vectors have squared norm $s$. Their average projector is
+$(1-h)R_v+hP$, so convexity bounds its value by the mean of the
+two new values. For fixed $r,y$, each sign rotates a uniform phase.
+The new squared radius on $x$ is $r+h\|y\|^2$. Integrating in $r$
+therefore translates the half-line into itself, with no Jacobian
+factor. Nonnegativity permits extending it back to the full half-line.
+Finally $y\mapsto t y$ has real Jacobian $t^{2(d-1)}$. This gives (A).
+
+\sub{Where dimension enters.}
+The exponent is the complex dimension of the complement. The argument
+allows $d=1$ and never multiplies local models. Averaging all columns of a
+single Haar unitary gives $\E R=\tau$ by the basis identity.
+
+\newpage
+\heading{Why the maximizing answers fit one table}
+Fix one Alice question and split its effects as $w_i P_i$, keeping
+each original answer label. Thus $\sum_i w_iP_i=I$, $w_i\ge0$ and
+$\sum_iw_i=d$. For a Bell functional, let $L_i(T)$ be the score with
+this answer and Bob's given POVMs evaluated linearly on $T$.
+Write $F(T)=\max_i L_i(T)$, and set
+\[
+ g(s)=\sum_i w_i\E [F(R+s\tau)-L_i(R+s\tau)],\quad
+ C=\sum_iw_i[L_i(\tau)-L_i(P_i)] .
+\]
+The maximum includes every label, even when its weight vanishes.
+Apply (A) separately to each nonnegative convex loss
+$T\mapsto F(T+s\tau)-L_i(T+s\tau)$ with direction $P_i$. After
+summing, Jensen's inequality on the maximum and linearity on the
+individual terms give
+\[
+  g(s)\ \ge\ (1-h)^{d-1}
+    \left[(1-h)g\!\left(\frac{s+h}{1-h}\right)+hC\right].
+\]
+Indeed the weighted mean of the shifted inputs is
+$(1-h)R+(s+h)\tau$. The maximizing label at that one point is
+available in every summand. This is the only pooling step.
+
+Let $b=\inf_{s\in\R}g(s)\ge0$. Taking the infimum gives
+$[1-(1-h)^d]b\ge h(1-h)^{d-1} C$. The factor in brackets is at most
+$dh$. Sending $h$ to zero gives $dg(0)\ge C$, or
+\[
+ \sum_i w_i\big[(d+1)L_i(\tau)-L_i(P_i)\big]\le d^2 \E F(R).
+\]
+Dividing by $d^2$ gives exactly the row bound for $\rho_*$.
+For the white state the bound follows from $L_i\le F$. Thus it holds
+on the full segment between them.
+
+Now sum over Alice questions. The same $R$ feeds every row.
+For each $R$, Alice's maximizing answers and Bob's Born probabilities
+are local, so their total score is at most the classical ceiling.
+Finite separation gives locality of the entire table. The proof works
+in every finite dimension and uses no postselection. Applied to (5)
+it closes the high-order estimate at every length. At $m=1$, setting
+every multiplier to one recovers $W^{\otimes N}$ for $N\le50$.
+
+\newpage
+\heading{Checks and sources}
+\sub{Verification scope.}
+Theorems \lean{haar_shift}, \lean{critical_slack} and
+\lean{symBlock_nonneg} prove both block comparisons. The proof
+uses QuantumLib's unitary Haar measure, two-copy twirl and isometric
+POVM compression. \lean{Werner.Alignment.masked} applies them to
+arbitrary joint POVMs, proving locality with simultaneous multipliers
+of magnitude at most two. \lean{shared} proves (6), with the
+reference law chosen before the signs. \lean{decode_iff} spells
+out normalization and the marginals. \lean{endpoint_local} and
+\lean{local_fifty} state the critical and 50-copy conclusions with
+\texttt{QIT.Bell.IsLocal}.
+
+The all-order counterexample uses \lean{MaskLimit.allOrders_entry},
+\lean{MaskLimit.no_shared}, \lean{MaskLimit.doubled} and
+\lean{MaskLimit.unit_signs}.
+
+\lean{activeGain_eq} proves the sampling formula for $A_k$.
+\lean{step_of_alignment} proves the strict increment bound in (7)
+for joint POVMs. Only the aggregate signs through the current step are
+needed. For fixed coordinate sectors of size at most six,
+\lean{sector_endpoint} proves locality at $t=2/47$ for all powers.
+\lean{fixed_sector_gain} derives (9) for every such partition, with
+\lean{sector_gain} for the $6+2$ split.
+The Gaussian construction, the controls, amplification and polynomial
+realization in §§7--10, and the adaptive sectors in §11 are paper
+arguments. Run \texttt{make check} for Lean and the separate arithmetic
+checks. The value of $z_*$ is unknown.
+
+\sub{Sources.}
+[1] Y.-X. Zhang and J.-L. Chen,
+\href{https://arxiv.org/abs/2612.03902}{\emph{Exact POVM Steering Bound for
+High-Dimensional Werner States}}, Theorem 1, preprint.
+
+[2] D. Cavalcanti, A. Ac\'in, N. Brunner and T. V\'ertesi,
+\href{https://arxiv.org/abs/1207.5485}{\emph{All quantum states useful for
+teleportation are nonlocal resources}}, Khot--Vishnoi estimates.
+
+[3] Kuprel,
+\href{https://github.com/Kuprel/oqm-n12/blob/2b17c24e8891b3bb256cc34e1a9d1a6756acad6c/N12.tex}{\emph{Many-copy Bell nonlocality from the realignment criterion}},
+Proposition 9.9(2), label \texttt{beyond}, and the following proof of Huff's
+criterion in this repository revision.
+
+[4] Y.-X. Zhang, P. Wang and J.-L. Chen,
+\href{https://arxiv.org/abs/2612.26335}{\emph{Distillability Implies Many-Copy
+Bell Nonlocality}}, preprint.
+
+[5] Project archive, \emph{Swap Averages}, pp. 1--9 and 21--23, for
+the average-swap reduction, amplification and polynomial correction.
+\emph{BellStep}, pp. 4--5, for the phase identity. \emph{OneSheet},
+pp. 1--5, for the sector comparison and the two control families.
+\end{document}

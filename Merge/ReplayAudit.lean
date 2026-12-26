@@ -1,5 +1,8 @@
-import Merge.Finite
+module
 
+public import Merge.Finite
+
+@[expose] public section
 /-! Exact strength of Replay at positive lengths within the schedule.
 Slice stores equalities of means and a pointwise inequality. Nothing
 in its type requires a physical origin for those means. Singleton
@@ -51,7 +54,7 @@ theorem replay_iff {n : ℕ} (pos : 0 < n) (cap : n ≤ 725) (G B : ℝ) :
 
 theorem ray_proof_iff {n : ℕ} (pos : 0 < n) (cap : n ≤ 725)
     {Ω A : Type} [TopologicalSpace Ω] [Fintype A] [Nonempty A]
-    (F : Frame Ω n) (M : POVM n A) :
+    (F : Frame Ω n) (M : WordPOVM n A) :
     RayProof F M ↔ PairEstimate F M (error n) := by
   simp only [RayProof,PairEstimate,replay_iff pos cap]
 

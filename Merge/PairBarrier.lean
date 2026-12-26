@@ -1,5 +1,8 @@
-import Merge.ProbeTotals
+module
 
+public import Merge.ProbeTotals
+
+@[expose] public section
 /-! An obstruction in the full prior. It defeats the sufficient
 pairwise criterion for this representation. It is not a Bell violation. -/
 noncomputable section
@@ -37,8 +40,8 @@ theorem full_formula (hn : 0 < n) :
 difference of the first two Bob response functions. -/
 theorem probe_iff (hn : 0 < n) :
     let M := measurement hn
-    (law n).E (response (alice n) (M.op 0) * response (alice n) (M.op 1) *
-      |response (bob n) (M.op 0) - response (bob n) (M.op 1)|) < 0 ↔ 27 ≤ n := by
+    (law n).E (response (alice n) (M.effects 0) * response (alice n) (M.effects 1) *
+      |response (bob n) (M.effects 0) - response (bob n) (M.effects 1)|) < 0 ↔ 27 ≤ n := by
   change pairValue n < 0 ↔ _
   rw [full_formula hn,← edge]
   have hp : 0 < scale n^3 * (160/181:ℝ)^n := by unfold scale; positivity
@@ -52,14 +55,14 @@ theorem pair_failure (h : 27 ≤ n) : ¬ PairSafe n := by
   have hn : 0 < n := by omega
   let M := measurement hn
   have t := (probe_iff hn).mpr h
-  have e : response (bob n) (M.op 0) - response (bob n) (M.op 1) =
-      response (bob n) (M.op 0 - M.op 1) :=
+  have e : response (bob n) (M.effects 0) - response (bob n) (M.effects 1) =
+      response (bob n) (M.effects 0 - M.effects 1) :=
     (map_sub (testMap n) _ _).symm
   intro safe
-  have q : 0 ≤ (law n).E (response (alice n) (M.op 0) * response (alice n) (M.op 1) *
-      |response (bob n) (M.op 0) - response (bob n) (M.op 1)|) := by
+  have q : 0 ≤ (law n).E (response (alice n) (M.effects 0) * response (alice n) (M.effects 1) *
+      |response (bob n) (M.effects 0) - response (bob n) (M.effects 1)|) := by
     rw [e,pair_eq]
-    exact safe _ _ _ (M.positive 0) (M.positive 1)
+    exact safe _ _ _ (M.pos 0) (M.pos 1)
   exact not_lt.mpr q t
 
 end Werner.Merge.Lending.Probe

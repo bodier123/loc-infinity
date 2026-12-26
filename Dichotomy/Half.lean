@@ -1,5 +1,8 @@
-import Dichotomy.Reflection
+module
 
+public import Dichotomy.Reflection
+
+@[expose] public section
 /-! At the mean, the CDF of any bounded, nonconstant finite iid sum tends to 1/2.
 This proof handles atoms and uses no distributional convergence assumptions. -/
 noncomputable section
@@ -73,7 +76,7 @@ theorem center_error (n : ℕ) {r : ℝ} (hr : 0 < r) :
   have w : 0 ≤ L.W n (window (-2*r) (2*r)) := by
     rw [← L.Wc n 0]; apply L.Wmo; intro x; unfold window; split <;> norm_num
   rw [show 2*r - -2*r = 4*r by ring] at iw
-  apply le_trans _ (add_le_add_left (mul_le_mul_of_nonneg_left iw (by norm_num : (0:ℝ) ≤ 65)) _)
+  apply le_trans _ (add_le_add_right (mul_le_mul_of_nonneg_left iw (by norm_num : (0:ℝ) ≤ 65)) _)
   have hw := mul_nonneg (pow_nonneg hr.le 3) w
   have aa : |L.W n (spline r) - L.W n (fun x => spline r (-x))| ≤ 12*n*L.K^3 := L.spline_err n r
   rw [abs_le] at aa
@@ -83,9 +86,11 @@ theorem center_error (n : ℕ) {r : ℝ} (hr : 0 < r) :
   constructor
   · apply le_of_mul_le_mul_left _ (pow_pos hr 3)
     field_simp
+    rw [mul_comm r 2]
     linarith
   · apply le_of_mul_le_mul_left _ (pow_pos hr 3)
     field_simp
+    rw [mul_comm r 2]
     linarith
 
 
@@ -105,7 +110,7 @@ theorem half : Tendsto (fun n => L.F n 0) atTop (𝓝 (1/2)) := by
       (L.K^3 / (δ^3 * L.v)) / L.scale n := by
     apply (div_le_iff₀ (by positivity : 0 < (δ*L.scale n)^3)).mpr
     have eq : (L.K^3 / (δ^3 * L.v)) / L.scale n * (δ * L.scale n)^3 =
-        (L.K^3 / L.v) * L.scale n^2 := by field_simp; ring
+        (L.K^3 / L.v) * L.scale n^2 := by field_simp
     rw [eq,scale_sq]
     rw [← mul_assoc,div_mul_eq_mul_div,div_mul_cancel₀ _ hv.ne']
     nlinarith [pow_pos hk 3]
@@ -113,7 +118,7 @@ theorem half : Tendsto (fun n => L.F n 0) atTop (𝓝 (1/2)) := by
       65*((4*(δ*L.scale n)+2*L.K)/L.scale n) =
       (L.K^3/(δ^3 * L.v) + 130*L.K)/L.scale n + 260*δ := by
     field_simp; ring
-  apply lt_of_le_of_lt (add_le_add_right aux _)
+  apply lt_of_le_of_lt (add_le_add_left aux _)
   rw [eq]
   change (L.K^3/(δ^3 * L.v) + 130*L.K)/L.scale n < ε/2 at hn
   unfold δ at *

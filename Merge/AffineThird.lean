@@ -1,6 +1,9 @@
-import Merge.ThirdOutcome
-import Merge.Completion
+module
 
+public import Merge.ThirdOutcome
+public import Merge.Completion
+
+@[expose] public section
 /-! All affine choices of the third score in the three-outcome probe.
 The expectation is constant on the entire segment. Pointwise validity
 is stricter, with a sharp criterion proved below. -/
@@ -52,9 +55,8 @@ private theorem form (hn : 0 < n) (t : ℝ) (z : Seeds n) :
   have e : payout hn t z =
       2*|a-b| *(row hn z 0*row hn z 1 +
         row hn z 2*(row hn z 0*|t|+row hn z 1*|1-t|)) := by
-    simp only [payout, signedTotal, ContinuousMap.sum_apply, ContinuousMap.mul_apply,
-      ContinuousMap.abs_apply, ContinuousMap.sub_apply, Fin.sum_univ_three]
-    exact (by simpa only [Fin.sum_univ_three] using three (row hn z) a b t)
+    simp only [payout, signedTotal, Fin.sum_univ_three]
+    exact (by simpa only [Fin.sum_univ_three] using! three (row hn z) a b t)
   rw [e, d]
   by_cases h : ∀ i, active (z i) ≠ 0
   · have diag (v : Word n) : tensor (alice n) v v z = (scale n:ℂ) := by
@@ -91,7 +93,6 @@ private theorem centered_pay (hn : 0 < n) (t : ℝ) :
   apply mul_left_cancel₀ (two_ne_zero (α := ℝ))
   rw [two_mul]
   have e := congrArg₂ (· + ·) a b
-  dsimp only at e
   rw [← sum_add_distrib] at e
   rw [e, mul_sum]
   apply sum_congr rfl
@@ -162,7 +163,7 @@ private theorem lower (hn : 0 < n) (z : Seeds n) (t : ℝ) :
   apply add_le_add
   · apply mul_le_mul_of_nonneg_left _ (by unfold scale; positivity)
     apply sub_le_sub_left
-    simpa using pow_le_pow_left₀ (abs_nonneg _) d 2
+    simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) d 2
   · apply mul_le_mul_of_nonneg_left _ (small hn).le
     rw [sub_eq_add_neg]
     apply add_le_add le_rfl
@@ -349,20 +350,20 @@ theorem minimum_iff (hn : 0 < n) (t : ℝ) :
 /-- The positive response works simultaneously for all real matrix tests,
 including scores outside the affine family. -/
 theorem probe_admissible (hn : 0 < n) (a : Fin 3) :
-    Damped.Admissible ((measurement hn).op a) := by
+    Damped.Admissible ((measurement hn).effects a) := by
   apply Damped.Admissible.piece _ (fun _ k => if k=0 then 0 else 1)
-    ((measurement hn).positive a)
+    ((measurement hn).pos a)
   intro i j h s
   by_cases e : i=j
   · exact Or.inl (by rw [e])
   have u : i=lo n ∨ i=hi n := by
     by_contra! bad
     apply h
-    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,Matrix.one_apply,e]
+    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,e]
   have v : j=lo n ∨ j=hi n := by
     by_contra! bad
     apply h
-    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,Matrix.one_apply,e]
+    fin_cases a <;> simp [measurement,effect,dyad,bad.1,bad.2,e]
   rcases u with rfl|rfl <;> rcases v with rfl|rfl <;> simp [lo,hi]
 
 end Werner.Merge.Lending.Probe

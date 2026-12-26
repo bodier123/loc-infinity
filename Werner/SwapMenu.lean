@@ -1,5 +1,8 @@
-import Werner.GameCost
+module
 
+public import Werner.GameCost
+
+@[expose] public section
 /-!
 Page 5. All comparisons are at the score level. Inputs are a common law
 and bounds on the individual terms, with no joint optimizer assumed.

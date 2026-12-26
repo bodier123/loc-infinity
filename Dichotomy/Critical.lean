@@ -1,4 +1,8 @@
-import Dichotomy.Flat
+module
+
+public import Dichotomy.Flat
+
+@[expose] public section
 /-! Equivalence at the one fixed critical budget. -/
 noncomputable section
 open Filter Topology Real

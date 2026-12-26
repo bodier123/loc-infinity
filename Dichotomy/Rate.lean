@@ -1,4 +1,8 @@
-import Dichotomy.Amplify
+module
+
+public import Dichotomy.Amplify
+
+@[expose] public section
 /-! Finite bound uniform over centered thresholds, with a logarithmic prefix. -/
 noncomputable section
 open Real Filter Topology

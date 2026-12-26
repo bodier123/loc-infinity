@@ -1,4 +1,8 @@
-import Dichotomy.Controls
+module
+
+public import Dichotomy.Controls
+
+@[expose] public section
 /-! The eight-dimensional product row. Haar integration enters only
 through the ordinary first moment and the moment of the minimum rule. -/
 noncomputable section

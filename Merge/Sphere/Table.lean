@@ -1,7 +1,10 @@
-import Merge.Sphere.Rays
-import Merge.Sphere.Budget
-import Merge.PhaseSlice
+module
 
+public import Merge.Sphere.Rays
+public import Merge.Sphere.Budget
+public import Merge.PhaseSlice
+
+@[expose] public section
 /-! A joint measurement still depends affinely on one Bloch vector
 when the other sites are frozen. Flipping a bit negates this vector.
 The table can be unnormalized since the prior is uniform. -/
@@ -93,7 +96,7 @@ private theorem average {C : Type} [Fintype C] (s : Fin n) (F : (Fin n → C × 
     funext j
     by_cases t : j=s
     · subst j; simp [e,Equiv.piSplitAt_symm_apply]
-    · simp [Function.update_of_ne t,z,e,Equiv.piSplitAt_symm_apply,t]
+    · simp [z,e,Equiv.piSplitAt_symm_apply,t]
   simp only [eq]
   exact h z c
 
@@ -115,8 +118,8 @@ theorem table_loan (M N D : Op n) (hm : M.PosSemidef) (hn : N.PosSemidef) :
   intro f g s
   have u (v : Test) := average (C:=Layout) s (residual v M N D f g s) (sliced v M N D hm hn f g s)
   constructor
-  · simpa only [residual,excess,sum_sub_distrib,← mul_sum,sum_add_distrib,sub_nonpos] using u .forward
-  · simpa only [residual,excess,sum_sub_distrib,← mul_sum,sum_add_distrib,sub_nonpos] using u .reverse
+  · simpa only [table,residual,excess,sum_sub_distrib,← mul_sum,sum_add_distrib,sub_nonpos] using u .forward
+  · simpa only [table,residual,excess,sum_sub_distrib,← mul_sum,sum_add_distrib,sub_nonpos] using u .reverse
 
 theorem term_nn (M N D : Op n) (hm : M.PosSemidef) (hn : N.PosSemidef)
     (f g : Mask n) (z : Samples n) : 0 ≤ term M N D f g z :=

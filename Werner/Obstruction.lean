@@ -1,5 +1,8 @@
-import Werner.Recurrence
+module
 
+public import Werner.Recurrence
+
+@[expose] public section
 /-!
 The scalar end of the rank-one obstruction on p. 20. The input inequality
 is explicit. The geometry that yields it is separate. Neither conclusion is

@@ -1,9 +1,12 @@
-import Merge.Angular.Variation
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic.FinCases
+module
 
+public import Merge.Angular.Variation
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 /-!
 Seven real values suffice for the chosen test. The weight at zero is
 negative. Multiplication by x and rescaling produce a true probability.
@@ -44,7 +47,7 @@ theorem push_product {S T : Type} [Fintype S] [Fintype T]
         g ∘ Fin.consEquiv (fun _ : Fin (n+1) => U) (a,z) = Fin.cons (g a) (g ∘ z) :=
       Fin.comp_cons g a z
     simp only [cons, Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
-      Fin.comp_cons, mul_assoc, ← mul_sum]
+      mul_assoc, ← mul_sum]
     rw [h (fun a => ∑ z : Fin n → S, (∏ i, w (z i)) * F (Fin.cons a (x ∘ z)))]
     exact sum_congr rfl fun i _ => congrArg (v i * ·) (ih fun z => F (Fin.cons (t i) z))
 
@@ -110,7 +113,7 @@ private theorem stats :
     rw [h, offset]
     split
     next e => simp [e]
-    next e => field_simp; ring
+    next e => field_simp
   have s (i) : tilt scaled bin i * (offset (bin i) / bin i)^2 =
       4053/2 * (count i / bin i) - 3803 * (if bin i = 0 then 0 else count i) +
       (3803/2)^2 * tilt scaled bin i := by

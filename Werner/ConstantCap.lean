@@ -1,5 +1,8 @@
-import Werner.Amplification
+module
 
+public import Werner.Amplification
+
+@[expose] public section
 /-! No *uniformity in the fixed cap* is needed. A separate asymptotic
 estimate for each fixed block works by choosing that block before repeating. -/
 noncomputable section
@@ -9,9 +12,9 @@ def AtFixedCap (games : Games) (b : ℕ) : Prop :=
   ∃ F : ℕ → ℝ, Sublinear F ∧ Upper games (fun _ => b) F
 
 theorem fixed_cap_suffices {games : Games} {b : ℕ}
-    {X Y A B : Type} {P : Behavior X Y A B} (hb : 0 < b)
-    (h : AtFixedCap games b) (amp : ¬ IsLocal P → Amplifies games b) :
-    IsLocal P := by
+    {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B] {P : Behavior X Y A B} (hb : 0 < b)
+    (h : AtFixedCap games b) (amp : ¬ InLocalHull P → Amplifies games b) :
+    InLocalHull P := by
   obtain ⟨F,sub,up⟩ := h
   by_contra bad
   exact no_amplification hb (cap:=fun _ => b) (fun N => ⟨N,le_rfl,le_rfl⟩) sub up (amp bad)
@@ -31,11 +34,11 @@ theorem overhead {F : ℕ → ℝ} (sub : Sublinear F) (C : ℝ) (hC : 0 ≤ C) 
   apply (mul_le_mul_of_nonneg_left (hN n hn) hC).trans
   rw [← mul_assoc,mul_div_cancel₀ _ h.ne']
 
-theorem fixed_caps_all_lengths {games : Games} {X Y A B : Type}
+theorem fixed_caps_all_lengths {games : Games} {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
     (beh : ℕ → Behavior X Y A B)
-    (amp : ∀ b, 0 < b → ¬ IsLocal (beh b) → Amplifies games b)
+    (amp : ∀ b, 0 < b → ¬ InLocalHull (beh b) → Amplifies games b)
     (price : ∀ b, 0 < b → AtFixedCap games b) :
-    ∀ b, 0 < b → IsLocal (beh b) :=
+    ∀ b, 0 < b → InLocalHull (beh b) :=
   fun b hb => fixed_cap_suffices hb (price b hb) (amp b hb)
 
 /-- An existential argument for the contrapositive useful in a search

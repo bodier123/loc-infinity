@@ -1,7 +1,10 @@
-import Merge.Sphere.Planes
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic.FieldSimp
+module
 
+public import Merge.Sphere.Planes
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 /-! Nonnegative affine real functions on the unit sphere have slopes in
 the unit ball after normalization. Apply the plane calculation. -/
 
@@ -63,7 +66,7 @@ private theorem normalize {f : V ℝ → ℝ} (h : Aff f) (p : ∀ v, UnitV v �
     have l : d.dot (d.scale (-1/r)) = -r := by
       rw [show d.dot (d.scale (-1/r)) = (-1/r)*(d.dot d) by simp only [V.dot,V.scale]; ring,
         ← r2]
-      field_simp; ring
+      field_simp
     rw [e _ u,l] at v
     linarith
   have ha := hr.trans_le le

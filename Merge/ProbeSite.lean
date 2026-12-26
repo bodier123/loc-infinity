@@ -1,5 +1,8 @@
-import Merge.TwelfthRoots
+module
 
+public import Merge.TwelfthRoots
+
+@[expose] public section
 /-! The two coordinates of the probe and their moments under the
 entire prior, including the extra diagonal atoms. -/
 noncomputable section
@@ -84,7 +87,6 @@ theorem by_cut (f : SiteSeed → ℂ)
   have hn : (Fintype.card Six.Noise:ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   push_cast
   field_simp
-  ring
 
 theorem avg_active : avgC (fun s => (active s:ℂ)) = 160/181 := by
   rw [by_cut _ (by intros; simp [active]) (fun _ => 1) (by intros; simp [active,Hex,Six.Axis])]

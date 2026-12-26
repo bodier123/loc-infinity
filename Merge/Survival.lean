@@ -1,6 +1,9 @@
-import Merge.Binary
-import Werner.SwapBounds
+module
 
+public import Merge.Binary
+public import Werner.SwapBounds
+
+@[expose] public section
 /-! A weighted version of the page 22 signed-row argument. The r's can
 depend on the test and need not be positive. The ambient probability
 space may include auxiliary randomness. -/
@@ -16,8 +19,10 @@ variable {μ : Mean Ω} {n : ℕ} {p : ℝ} {h : ListFn Ω A}
 selected test will be used. The z coordinates are the hidden words. -/
 structure Sample (μ : Mean Ω) (n : ℕ) where
   Z : Type
+  /-- Measurable sets of the sampling space. -/
   [meas : MeasurableSpace Z]
   ν : Measure Z
+  /-- The joint draw has mass one. -/
   [prob : IsProbabilityMeasure ν]
   word : Z → Fin n → Ω
   integrable : ∀ f : C(Ω,ℝ), Integrable (fun z => ∏ i, f (word z i)) ν

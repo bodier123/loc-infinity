@@ -1,6 +1,9 @@
-import Merge.Angular
-import Merge.Matching
+module
 
+public import Merge.Angular
+public import Merge.Matching
+
+@[expose] public section
 /-! Both lists in the obstruction can be obtained from actual binary
 measurements. Bob uses a positive rescaling and a common shift. This is
 still a test of the signed criterion, without a Bell-inequality claim. -/
@@ -35,8 +38,8 @@ theorem score_hermitian (n : ℕ) : (scoreMatrix n).IsHermitian := by
 /-- The full ordered sum is negative with Bob's ordinary answer
 probabilities as the two scores (unit reward for a match). -/
 theorem negative_binary (hn : 4911135 ≤ n) :
-    ∃ D : POVM n Bool, (law n).E (signedTotal (signedRow (binary n))
-      (fun b => response (bob n) (D.op b))) < 0 := by
+    ∃ D : WordPOVM n Bool, (law n).E (signedTotal (signedRow (binary n))
+      (fun b => response (bob n) (D.effects b))) < 0 := by
   exact negative_matching (binary n) (scores n) (admissible n) (negative hn)
 
 end Werner.Merge.Lending.Angular

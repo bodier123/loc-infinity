@@ -1,5 +1,8 @@
-import Werner.SwapUniform
+module
 
+public import Werner.SwapUniform
+
+@[expose] public section
 /-!
 A quantitative route from approximate rows at arbitrarily late sizes to a
 fixed positive state parameter. The reduction identifying the game limit

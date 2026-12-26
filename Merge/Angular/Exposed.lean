@@ -1,6 +1,9 @@
-import Merge.Angular.Variation
-import Mathlib.Data.Real.Archimedean
+module
 
+public import Merge.Angular.Variation
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+
+@[expose] public section
 /-! A qualitative form of the finite product obstruction. A single
 negative level of the score is enough if it is exposed by x = 0 and
 every other level has a positive weight. The tilt is constructed here. -/
@@ -64,7 +67,7 @@ theorem exposed (w x : S → ℝ) (hn : ∀ s, 0 ≤ x s)
     unfold y
     split
     next h => simp [h]
-    next h => field_simp; ring
+    next h => field_simp
   have center : ∑ s, tilt v x s * (y s / x s) = 0 := by
     simp only [part,sum_sub_distrib,← mul_sum,one,mul_one]
     simp only [div_eq_mul_inv,← sum_mul]

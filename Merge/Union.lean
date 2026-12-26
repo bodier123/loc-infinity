@@ -1,8 +1,11 @@
-import Merge.Survival
-import Merge.Normalize
-import Werner.SwapLimit
-import Werner.SwapCutoff
+module
 
+public import Merge.Survival
+public import Merge.Normalize
+public import Werner.SwapLimit
+public import Werner.SwapCutoff
+
+@[expose] public section
 /-! All three routes refer to the very same one-block scores p and q.
 The prefix bound is used on a repeated verifier at the candidate value
 1/181. No limit of swap games is required on this route. -/
@@ -124,12 +127,12 @@ variable {m : ℕ} (F : Frame Ω m)
 
 /-- Research target for one measurement. h ranges over physical effect
 lists. The threshold parameters and block are fixed before n grows. -/
-def Repeated (M : POVM m A) : Prop :=
+def Repeated (M : WordPOVM m A) : Prop :=
   ∀ h : ListFn Ω A, IsEffectList F h →
     0 < ceiling F.μ h → value F.μ (signed F M) h < 1 →
     ∀ a b : ℝ, 0 < a → a ≤ b → Subexp F.μ (value F.μ (signed F M) h) h a b
 
-theorem repeated_exact (M : POVM m A) (test : Repeated F M) : Exact F M := by
+theorem repeated_exact (M : WordPOVM m A) (test : Repeated F M) : Exact F M := by
   by_contra bad
   obtain ⟨h,hE,hq,hp,gap⟩ := interior_separator F M bad
   obtain ⟨o⟩ := optimal_odds hq hp gap
@@ -137,7 +140,7 @@ theorem repeated_exact (M : POVM m A) (test : Repeated F M) : Exact F M := by
 
 /-- Failure forces ONE effect list and ONE pair of odds for which no
 switch among these certificates can avoid the same exponential decay. -/
-theorem obstruction (M : POVM m A) (bad : ¬ Exact F M) :
+theorem obstruction (M : WordPOVM m A) (bad : ¬ Exact F M) :
     ∃ (h : ListFn Ω A) (a b r : ℝ), IsEffectList F h ∧ 0 < a ∧ a ≤ b ∧
       0 < r ∧ r < 1 ∧ ∀ n credit,
         Evidence F.μ (value F.μ (signed F M) h) h a b n credit → credit ≤ 3*r^n := by

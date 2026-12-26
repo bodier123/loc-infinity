@@ -1,10 +1,14 @@
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 /-! Concrete complex matrix inequalities for the fixed scalar bank. -/
 noncomputable section
 open Matrix Finset
-open scoped Matrix ComplexOrder
+open scoped Matrix ComplexOrder MatrixOrder
 namespace Dichotomy.Mat
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -13,21 +17,14 @@ def eff (A : M ι) := A.PosSemidef ∧ (1-A).PosSemidef
 def tr (A : M ι) := A.trace.re
 def pay (A E : M ι) := tr (A*E)
 
+omit [DecidableEq ι] in
 theorem tr_pos {A : M ι} (h : A.PosSemidef) : 0 ≤ tr A := by
-  apply (Complex.nonneg_iff.mp (show 0 ≤ A.trace from ?_)).1
-  rw [Matrix.trace]
-  apply sum_nonneg
-  intro i _
-  have hs : star (Pi.single i (1:ℂ) : ι → ℂ) = Pi.single i (1:ℂ) := by
-    funext j
-    by_cases he : j=i <;> simp [Pi.single_apply,he]
-  have u := h.2 (Pi.single i 1)
-  rw [hs] at u
-  simpa using u
+  exact (Complex.nonneg_iff.mp h.trace_nonneg).1
 
 theorem pay_pos {A E : M ι} (ha : A.PosSemidef) (he : E.PosSemidef) :
     0 ≤ pay A E := by
-  obtain ⟨B,rfl⟩ := posSemidef_iff_eq_conjTranspose_mul_self.mp ha
+  obtain ⟨B,rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp ha.nonneg
+  rw [Matrix.star_eq_conjTranspose]
   unfold pay tr
   rw [trace_mul_comm,← Matrix.mul_assoc,trace_mul_cycle]
   exact tr_pos (he.mul_mul_conjTranspose_same B)
@@ -86,8 +83,7 @@ theorem loss {A E H : M ι} (ha : A.PosSemidef) (he : eff E) (hh : eff H)
       trace_add,trace_sub,trace_sub,id1]
   unfold pay tr at d k ⊢
   rw [eq] at k
-  simp only [Matrix.mul_sub,Matrix.mul_one,Matrix.sub_mul,trace_sub,trace_add,
-    Complex.sub_re,Complex.add_re] at d k
+  simp only [Matrix.mul_sub,Matrix.mul_one,Matrix.sub_mul,trace_sub,Complex.sub_re,Complex.add_re] at d k
   linarith
 
 /-- No commutation between response, target and separator is required.

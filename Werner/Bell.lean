@@ -1,7 +1,11 @@
-import Werner.Transfer
-import Mathlib.Analysis.NormedSpace.HahnBanach.Separation
-import Mathlib.Analysis.Convex.Topology
+module
 
+public import Werner.Transfer
+public import QuantumLib.LeanQIT.Nonlocality.Bell
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.Topology
+
+@[expose] public section
 /-!
 Finite Bell locality as membership in the convex hull of full deterministic
 tables. No table law is fixed in advance. Separation uses arbitrary real
@@ -11,35 +15,52 @@ noncomputable section
 open Finset
 namespace Werner
 
-abbrev Cells (X Y A B : Type) := X × A × Y × B
-abbrev Table (X Y A B : Type) := (X → A) × (Y → B)
+abbrev Cells := QIT.Bell.BellIndex.{0,0,0,0}
+abbrev Table := QIT.Bell.DeterministicStrategy.{0,0,0,0}
+/-- Signed arrays are needed for variations and for real Bell functionals. -/
 abbrev Behavior (X Y A B : Type) := Cells X Y A B → ℝ
 
-variable {X Y A B : Type}
+variable {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
 
 open Classical in
-def deterministic (f : Table X Y A B) : Behavior X Y A B :=
-  fun ⟨x,a,y,b⟩ => if a = f.1 x then (if b = f.2 y then 1 else 0) else 0
+abbrev deterministic (f : Table X Y A B) : Behavior X Y A B :=
+  (QIT.Bell.deterministicBehavior f).realTable
 
-def IsLocal (P : Behavior X Y A B) : Prop :=
-  P ∈ convexHull ℝ (Set.range (deterministic (X:=X) (Y:=Y) (A:=A) (B:=B)))
+open Classical in
+/-- QuantumLib's local polytope, also applicable before positivity is known. -/
+abbrev InLocalHull (P : Behavior X Y A B) : Prop :=
+  P ∈ convexHull ℝ QIT.Bell.deterministicTables
 
-variable [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+theorem deterministic_apply (f : Table X Y A B) (x : X) (a : A) (y : Y) (b : B)
+    [DecidableEq A] [DecidableEq B] :
+    deterministic f (a,b,x,y) = if a = f.1 x then (if b = f.2 y then 1 else 0) else 0 := by
+  simp only [deterministic, QIT.Bell.Behavior.realTable, QIT.Bell.deterministicBehavior]
+  split_ifs <;> simp_all
+
+theorem local_iff [dA : DecidableEq A] [dB : DecidableEq B] (p : QIT.Bell.Behavior X Y A B) :
+    InLocalHull p.realTable ↔ QIT.Bell.IsLocal p := by
+  rw [QIT.Bell.isLocal_iff_mem_convexHull]
+  unfold InLocalHull
+  have eq (d e : DecidableEq A) (f g : DecidableEq B) :
+      @QIT.Bell.deterministicTables X Y A B _ _ _ _ d f =
+      @QIT.Bell.deterministicTables X Y A B _ _ _ _ e g := by
+    rw [Subsingleton.elim d e, Subsingleton.elim f g]
+  exact iff_of_eq (congrArg (fun S => p.realTable ∈ convexHull ℝ S) (eq _ _ _ _))
 
 def rowScore (P g : Behavior X Y A B) (x : X) :=
-  ∑ a, ∑ y, ∑ b, P (x,a,y,b) * g (x,a,y,b)
+  ∑ a, ∑ y, ∑ b, P (a,b,x,y) * g (a,b,x,y)
 
 def score (P g : Behavior X Y A B) := ∑ x, rowScore P g x
 
 theorem score_det (f : Table X Y A B) (g : Behavior X Y A B) :
-    score (deterministic f) g = ∑ x, ∑ y, g (x,f.1 x,y,f.2 y) := by
+    score (deterministic f) g = ∑ x, ∑ y, g (f.1 x,f.2 y,x,y) := by
   classical
   unfold score rowScore
   apply sum_congr rfl
   intro x _
   rw [sum_eq_single (f.1 x)]
-  · simp [deterministic,ite_mul]
-  · intro a _ h; simp [deterministic,h]
+  · simp [deterministic_apply,ite_mul]
+  · intro a _ h; simp [deterministic_apply,h]
   · simp
 
 theorem score_linear (L : Behavior X Y A B →L[ℝ] ℝ) :
@@ -50,19 +71,23 @@ theorem score_linear (L : Behavior X Y A B →L[ℝ] ℝ) :
     ext c
     simp [Finset.sum_apply,Pi.single_apply]
   conv => lhs; rw [he]
-  simp only [map_sum,map_smul,smul_eq_mul,Fintype.sum_prod_type,score,rowScore]
+  simp only [map_sum, map_smul, smul_eq_mul]
+  let e : Cells X Y A B ≃ X × A × Y × B :=
+    ⟨fun ⟨a,b,x,y⟩ => (x,a,y,b), fun ⟨x,a,y,b⟩ => (a,b,x,y), fun _ => rfl, fun _ => rfl⟩
+  rw [← Equiv.sum_comp e.symm]
+  simp only [e, Equiv.coe_fn_symm_mk, Fintype.sum_prod_type, score, rowScore]
 
 /-- Quantifier exchange: a possibly different winning strategy for each
 linear test implies existence of one distribution for all tests. -/
 theorem local_of_tests (P : Behavior X Y A B)
     (h : ∀ (g : Behavior X Y A B) (u : ℝ),
       (∀ f : Table X Y A B, score (deterministic f) g ≤ u) → score P g ≤ u) :
-    IsLocal P := by
+    InLocalHull P := by
   classical
-  unfold IsLocal
+  change P ∈ convexHull ℝ (Set.range (deterministic (X:=X) (Y:=Y) (A:=A) (B:=B)))
   by_contra hn
   obtain ⟨L,u,hL,hP⟩ := geometric_hahn_banach_closed_point
-    (convex_convexHull ℝ _) ((Set.finite_range _).isCompact_convexHull.isClosed) hn
+    (convex_convexHull ℝ _) (((Set.finite_range _).isCompact_convexHull ℝ).isClosed) hn
   obtain ⟨g,hg⟩ := score_linear L
   rw [hg] at hP
   apply (not_le.mpr hP)
@@ -79,7 +104,7 @@ structure Bob (Ω Y B : Type) [TopologicalSpace Ω] [Fintype B] where
   norm : ∀ y z, ∑ b, p y b z = 1
 
 def answerScore (R : Bob Ω Y B) (g : Behavior X Y A B) (x : X) (a : A) : C(Ω,ℝ) :=
-  ∑ y, ∑ b, g (x,a,y,b) • R.p y b
+  ∑ y, ∑ b, g (a,b,x,y) • R.p y b
 
 variable [Nonempty A] [Nonempty B]
 
@@ -100,7 +125,7 @@ theorem best_le (R : Bob Ω Y B) (g : Behavior X Y A B) (u : ℝ)
     obtain ⟨a,_,h⟩ := exists_mem_eq_sup' (univ_nonempty (α:=A)) (fun a => answerScore R g x a z)
     exact ⟨a,h⟩
   choose s hs using ha
-  let v y b := ∑ x, g (x,s x,y,b)
+  let v y b := ∑ x, g (s x,b,x,y)
   have hb (y : Y) : ∃ b, ∀ c, v y c ≤ v y b := by
     obtain ⟨b,_,hb⟩ := exists_max_image univ (v y) univ_nonempty
     exact ⟨b,fun c => hb c (mem_univ _)⟩
@@ -113,7 +138,7 @@ theorem best_le (R : Bob Ω Y B) (g : Behavior X Y A B) (u : ℝ)
   apply sum_le_sum
   intro y _
   rw [sum_comm]
-  change (∑ b, ∑ x, g (x,s x,y,b) * R.p y b z) ≤ v y (t y)
+  change (∑ b, ∑ x, g (s x,b,x,y) * R.p y b z) ≤ v y (t y)
   calc
     _ ≤ ∑ b, v y (t y) * R.p y b z := by
       apply sum_le_sum
@@ -126,7 +151,7 @@ theorem best_le (R : Bob Ω Y B) (g : Behavior X Y A B) (u : ℝ)
 Bell locality, including a *single* joint law of the two full answer tables. -/
 theorem local_of_rows (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (h : ∀ (g : Behavior X Y A B) (x : X), rowScore P g x ≤ μ.E (best R g x)) :
-    IsLocal P := by
+    InLocalHull P := by
   apply local_of_tests
   intro g u hu
   apply (sum_le_sum (s:=univ) (fun x _ => h g x)).trans
@@ -143,7 +168,7 @@ theorem local_of_rows (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
 omit [Fintype X] [Nonempty A] [Nonempty B] in
 theorem score_identity (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (p : X → A → C(Ω,ℝ))
-    (h : ∀ x a y b, P (x,a,y,b) = μ.E (p x a * R.p y b))
+    (h : ∀ x a y b, P (a,b,x,y) = μ.E (p x a * R.p y b))
     (g : Behavior X Y A B) (x : X) :
     rowScore P g x = μ.E (∑ a, p x a * answerScore R g x a) := by
   simp only [rowScore,answerScore,mul_sum,mul_smul_comm,map_sum,map_smul,smul_eq_mul,h]
@@ -154,9 +179,9 @@ one-site analytic comparison witnesses must be supplied by a concrete model. -/
 theorem local_of_certificates (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (p : X → A → C(Ω,ℝ)) {n : ℕ} (hn : n ≤ 231)
     (norm : ∀ x z, ∑ a, p x a z = 1)
-    (repr : ∀ x a y b, P (x,a,y,b) = μ.E (p x a * R.p y b))
+    (repr : ∀ x a y b, P (a,b,x,y) = μ.E (p x a * R.p y b))
     (cert : ∀ (g : Behavior X Y A B) (x : X), PairData μ n (p x) (answerScore R g x)) :
-    IsLocal P := by
+    InLocalHull P := by
   apply local_of_rows P μ R
   intro g x
   rw [score_identity P μ R p repr g x]

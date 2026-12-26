@@ -1,7 +1,10 @@
-import Merge.Sphere.Table
-import Merge.Sphere.Site
-import Merge.Lending
+module
 
+public import Merge.Sphere.Table
+public import Merge.Sphere.Site
+public import Merge.Lending
+
+@[expose] public section
 /-! A second, independent finite representation of W. This follows the
 tensor expansion in PhaseLaw with a uniform prior and different rays
 and coefficients. The first signed criterion in Goal still uses Lending.law. -/
@@ -98,25 +101,25 @@ theorem pair_nonnegative (M N D : Op n) (hm : M.PosSemidef) (hn : N.PosSemidef)
 variable {A B Y : Type} [Fintype A] [Fintype B] [Fintype Y]
 def testMap (n : ℕ) : Op n →ₗ[ℝ] C(Samples n,ℝ) := responseMap (bob n)
 
-def answers (D : Y → POVM n B) : Bob (Samples n) Y B where
-  p y b := response (bob n) ((D y).op b)
-  nonneg y b := bob_nonnegative (raysB n) _ ((D y).positive b)
+def answers (D : Y → WordPOVM n B) : Bob (Samples n) Y B where
+  p y b := response (bob n) ((D y).effects b)
+  nonneg y b := bob_nonnegative (raysB n) _ ((D y).pos b)
   norm y := response_sum _ (D y) (fun _ _ => Q_unit _)
 
 def testSpace (n : ℕ) (A : Type) := matrixTests (testMap n) A
-def signedRow (M : POVM n A) : ListFn (Samples n) A := fun i => response (alice n) (M.op i)
+def signedRow (M : WordPOVM n A) : ListFn (Samples n) A := fun i => response (alice n) (M.effects i)
 
 variable [Nonempty A]
 
-theorem row_le (h : n ≤ 30) (M : POVM n A)
+theorem row_le (h : n ≤ 30) (M : WordPOVM n A)
     (r : ListFn (Samples n) A) (hr : r ∈ testSpace n A) :
     value (law n) (signedRow M) r ≤ ceiling (law n) r :=
   row_of_pairs _ _ (response_sum _ M (fun _ _ => K_unit _)) (testMap n)
-    (fun i j D => pair_nonnegative _ _ D (M.positive i) (M.positive j) h) r hr
+    (fun i j D => pair_nonnegative _ _ D (M.pos i) (M.pos j) h) r hr
 
 /-- The simultaneous solution retains 2/401 of the clipped probability
 row. This is an inequality of positive functionals on all test lists. -/
-theorem repair (h : n ≤ 30) (M : POVM n A) :
+theorem repair (h : n ≤ 30) (M : WordPOVM n A) :
     ∃ J : Joint (law n) A, (∀ r ∈ testSpace n A, J.law r = value (law n) (signedRow M) r) ∧
       ∀ r, (∀ i z, 0 ≤ r i z) → 2/401*value (law n)
         (clip (signedRow M) (response_sum _ M (fun _ _ => K_unit _))) r ≤ J.law r := by
@@ -124,9 +127,9 @@ theorem repair (h : n ≤ 30) (M : POVM n A) :
   apply matrix_repair (law n) (testMap n) (signedRow M) _ (by norm_num) (by norm_num)
   intro i j D
   rw [show 1-2*((399:ℝ)/800) = 1/400 by norm_num]
-  exact pair_margin _ _ D (M.positive i) (M.positive j) h
+  exact pair_margin _ _ D (M.pos i) (M.pos j) h
 
-theorem common_row (h : n ≤ 30) (M : POVM n A) :
+theorem common_row (h : n ≤ 30) (M : WordPOVM n A) :
     ∃ J : Joint (law n) A, ∀ r ∈ testSpace n A, J.law r = value (law n) (signedRow M) r := by
   obtain ⟨J,e,_⟩ := repair h M
   exact ⟨J,e⟩
@@ -134,8 +137,8 @@ theorem common_row (h : n ≤ 30) (M : POVM n A) :
 theorem of_pairs (h : n ≤ 30) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
   exact local_of_matrix_rows _ (law n) (answers D) (fun y => signedRow (M y)) (testMap n)
-    (fun x a y b => reproduce _ _ ((M x).positive a).isHermitian)
-    (fun y b => ⟨(D y).op b, rfl⟩) fun x => row_le h (M x)
+    (fun x a y b => reproduce _ _ ((M x).pos a).isHermitian)
+    (fun y b => ⟨(D y).effects b, rfl⟩) fun x => row_le h (M x)
 
 /-- No restrictions on the joint POVMs within either lab. -/
 theorem local_30 : AllMeasurementsLocal 30 := of_pairs le_rfl

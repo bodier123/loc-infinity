@@ -1,6 +1,9 @@
-import Merge.TwelvePool
-import Merge.Lending
+module
 
+public import Merge.TwelvePool
+public import Merge.Lending
+
+@[expose] public section
 /-! A negative term must have a mismatch between the two masks.
 For each site, combine the costs of the 10 and 01 children of a 00
 parent. If several sites differ, two half charges suffice. -/
@@ -77,7 +80,7 @@ theorem weighted_parity_bound {C : ℝ} (T : Mask n → Mask n → ℝ)
         sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun l _ _ => cp l f g)
       rw [sum_pair ne] at e
       linarith only [e,one i hi,one j hj]
-    push_neg at d
+    push Not at d
     have fg : toggle i f = g := by
       funext j
       by_cases ne : j = i

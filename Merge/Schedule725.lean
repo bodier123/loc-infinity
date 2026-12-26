@@ -1,5 +1,8 @@
-import Merge.ErrorSchedule
+module
 
+public import Merge.ErrorSchedule
+
+@[expose] public section
 /-!
 Independent scalar replay for the addendum to Correcting Werner probabilities.
 The one-ray inequality (7) is NOT proved here. This file checks its schedule.

@@ -1,7 +1,10 @@
-import Merge.Sphere.Numbers
-import Merge.Quadratic
-import Mathlib.Tactic.Positivity
+module
 
+public import Merge.Sphere.Numbers
+public import Merge.Quadratic
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 /-! A four-variable certificate for the bilinear inequality on two unit balls.
 Schur complementation leaves the same three pivots used for the disk. -/
 

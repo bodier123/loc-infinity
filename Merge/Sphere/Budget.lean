@@ -1,6 +1,9 @@
-import Merge.Charges
-import Mathlib.Tactic.FinCases
+module
 
+public import Merge.Charges
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 /-! The loss from one mismatch can also be charged to configurations
 with two mismatches. There is enough slack to
 retain a uniform part of the absolute mass through thirty copies.

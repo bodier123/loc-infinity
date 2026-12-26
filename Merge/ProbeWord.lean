@@ -1,5 +1,8 @@
-import Merge.ProbeSite
+module
 
+public import Merge.ProbeSite
+
+@[expose] public section
 /-! Evaluate the two signed responses and Bob's score difference
 on the full product space. -/
 noncomputable section
@@ -68,7 +71,7 @@ theorem live (z : Seeds n) (h : ∀ i, active (z i) ≠ 0) :
 
 theorem dead (z : Seeds n) (h : ¬∀ i, active (z i) ≠ 0) :
     R z = 0 ∧ G z = 0 ∧ Z z = 0 := by
-  push_neg at h
+  push Not at h
   obtain ⟨i,hi⟩ := h
   have k : gain (z i) = 0 ∧ phase (z i) = 0 := by
     revert hi

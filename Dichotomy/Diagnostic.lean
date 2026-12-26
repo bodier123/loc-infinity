@@ -1,4 +1,8 @@
-import Dichotomy.Critical
+module
+
+public import Dichotomy.Critical
+
+@[expose] public section
 /-! Turn a finite lower certificate for the frozen score into a bound on
 every normalized one-block separator. -/
 noncomputable section

@@ -1,6 +1,9 @@
-import Merge.Sphere.Rotations
-import Mathlib.Data.Fintype.Powerset
+module
 
+public import Merge.Sphere.Rotations
+public import Mathlib.Data.Fintype.Powerset
+
+@[expose] public section
 /-! Reduction of arbitrary affine tests to the checked planes. -/
 
 noncomputable section
@@ -122,7 +125,7 @@ theorem plane_bound (v : Test) {x y : V ℝ} (hx : Ball x) (hy : Ball y) (a : �
     have k := Lending.Twelve.distinct_knots (gap v x y) t i j ne (fun l => by
       simpa only [t, sub_neg_eq_add,line] using at_zero (t l) l (by simp [line,t])) a
     simpa only [t,line,sub_neg_eq_add] using k
-  push_neg at h
+  push Not at h
   have slope : 0 ≤ ∑ i, gap v x y i := by
     let e : V ℝ := ⟨1,0,0⟩
     let w := fun i => -e.dot (node i)

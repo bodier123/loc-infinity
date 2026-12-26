@@ -1,5 +1,8 @@
-import Merge.WordMeasure
+module
 
+public import Merge.WordMeasure
+
+@[expose] public section
 /-! On every flat draw, the signed amplitude is the unsigned amplitude
 multiplied by the same real number for every word. A single coordinate
 atom makes every score zero. -/
@@ -69,7 +72,7 @@ theorem alice_entry (x : Word n) (z : Seeds n) :
 
 theorem no_signal (z : Seeds n) (h : ¬∀ j, active (z j) ≠ 0) (a : Label n) :
     scores n a z = 0 := by
-  push_neg at h
+  push Not at h
   obtain ⟨j,hj⟩ := h
   have e (s : SiteSeed) (hs : active s = 0) (i : Letter) : localPhase s i = 0 := by
     rcases s with ⟨⟨c,r⟩|⟨x,y⟩,p⟩

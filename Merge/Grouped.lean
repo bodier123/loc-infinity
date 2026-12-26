@@ -1,6 +1,9 @@
-import Werner.Combine
-import Merge.HaarSchedule
+module
 
+public import Werner.Combine
+public import Merge.HaarSchedule
+
+@[expose] public section
 /-!
 An example combining both schedules. The analytic hypotheses are stated
 in terms of the actual signed functions. The application to physical

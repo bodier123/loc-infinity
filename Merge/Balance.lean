@@ -1,4 +1,8 @@
-import Merge.Orbit
+module
+
+public import Merge.Orbit
+
+@[expose] public section
 /-! A nonnegative response is obtained by changing only the three
 pair midpoints for each outcome. The half-differences stay fixed. -/
 noncomputable section
@@ -47,15 +51,15 @@ theorem row_room (M : Op 1) (hM : M.PosSemidef) (c : Cell) :
   linarith [pair_le M hM c 0,positive M hM (c,0,true),positive M hM (c,0,false)]
 
 variable {A : Type} [Fintype A]
-theorem column_room (M : POVM 1 A) (c : Cell) (k : Axis) :
-    ∑ i, |dev (M.op i) c k| < 1 := by
-  have total (t : Bool) : ∑ i, scoreAt (M.op i) (c,k,t) = 1 := by
+theorem column_room (M : WordPOVM 1 A) (c : Cell) (k : Axis) :
+    ∑ i, |dev (M.effects i) c k| < 1 := by
+  have total (t : Bool) : ∑ i, scoreAt (M.effects i) (c,k,t) = 1 := by
     simp only [scoreAt,← eval_proj]
     exact response_sum (projector rays) M frame.unit (c,k,t)
-  have e (i : A) : |dev (M.op i) c k| ≤
-      27/362*(scoreAt (M.op i) (c,k,true)+scoreAt (M.op i) (c,k,false)) := by
-    have hp := positive _ (M.positive i) (c,k,true)
-    have hn := positive _ (M.positive i) (c,k,false)
+  have e (i : A) : |dev (M.effects i) c k| ≤
+      27/362*(scoreAt (M.effects i) (c,k,true)+scoreAt (M.effects i) (c,k,false)) := by
+    have hp := positive _ (M.pos i) (c,k,true)
+    have hn := positive _ (M.pos i) (c,k,false)
     unfold dev
     apply abs_le.mpr
     constructor <;> linarith
@@ -63,16 +67,16 @@ theorem column_room (M : POVM 1 A) (c : Cell) (k : Axis) :
   rw [← mul_sum,sum_add_distrib,total,total]
   norm_num
 
-theorem center_sum (M : POVM 1 A) (c : Cell) : ∑ i, center (M.op i) c = 1 := by
+theorem center_sum (M : WordPOVM 1 A) (c : Cell) : ∑ i, center (M.effects i) c = 1 := by
   have p := response_sum (kernel rays) M frame.trace_kernel (c,0,true)
   have q := response_sum (kernel rays) M frame.trace_kernel (c,0,false)
-  simp_rw [fun i => (response_center (M.op i) c 0).1,sum_add_distrib] at p
-  simp_rw [fun i => (response_center (M.op i) c 0).2,sum_sub_distrib] at q
+  simp_rw [fun i => (response_center (M.effects i) c 0).1,sum_add_distrib] at p
+  simp_rw [fun i => (response_center (M.effects i) c 0).2,sum_sub_distrib] at q
   linarith
 
-theorem dev_sum (M : POVM 1 A) (c : Cell) (k : Axis) : ∑ i, dev (M.op i) c k = 0 := by
+theorem dev_sum (M : WordPOVM 1 A) (c : Cell) (k : Axis) : ∑ i, dev (M.effects i) c k = 0 := by
   have p := response_sum (kernel rays) M frame.trace_kernel (c,k,true)
-  simp_rw [fun i => (response_center (M.op i) c k).1,sum_add_distrib] at p
+  simp_rw [fun i => (response_center (M.effects i) c k).1,sum_add_distrib] at p
   linarith [center_sum M c]
 
 /-- Fill a rectangular array with lower bounds, prescribed row sums,
@@ -106,9 +110,9 @@ theorem fill (m : A → ℝ) (v : A → Axis → ℝ)
     unfold s
     ring
 
-theorem offsets (M : POVM 1 A) (c : Cell) :
-    ∃ b : A → Axis → ℝ, (∀ i k, |dev (M.op i) c k| ≤ b i k) ∧
-      (∀ i, ∑ k, b i k = 3*center (M.op i) c) ∧ (∀ k, ∑ i, b i k = 1) :=
-  fill _ _ (center_sum M c) (fun i => row_room _ (M.positive i) c) (column_room M c)
+theorem offsets (M : WordPOVM 1 A) (c : Cell) :
+    ∃ b : A → Axis → ℝ, (∀ i k, |dev (M.effects i) c k| ≤ b i k) ∧
+      (∀ i, ∑ k, b i k = 3*center (M.effects i) c) ∧ (∀ k, ∑ i, b i k = 1) :=
+  fill _ _ (center_sum M c) (fun i => row_room _ (M.pos i) c) (column_room M c)
 
 end Werner.Merge.Six

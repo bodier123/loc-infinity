@@ -1,12 +1,15 @@
-import Mathlib.Tactic.LinearCombination
-import Werner.Arithmetic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
 
+public import Mathlib.Tactic.LinearCombination
+public import Werner.Arithmetic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 /-! From integer certificates to the *real* coefficients of the one-site transfer. -/
 
 noncomputable section
@@ -75,7 +78,7 @@ private theorem transfer {i : ℕ} {r : Row} {x : Fr} (sp : Spec r) (hx : 0 < x.
     exact_mod_cast Nat.mul_pos hc hx
   have ha : x.val * (step r x).den = (r.c:ℝ)*x.num := by
     simp only [Fr.val,step,Nat.cast_mul]
-    field_simp; ring
+    field_simp
   have hb : (step r x).val * (step r x).den = ((step r x).num:ℝ) :=
     div_mul_cancel₀ _ hD.ne'
   refine ⟨⟨sp.large,?_,?_,?_,?_,?_⟩,?_,?_⟩

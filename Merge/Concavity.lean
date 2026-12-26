@@ -1,6 +1,9 @@
-import Merge.CutSum
-import Mathlib.Data.Fintype.BigOperators
+module
 
+public import Merge.CutSum
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 /-! Signed rows may be mixed as long as each one has total mass one.
 The ordered pooling sum is concave in these rows. The proof uses the
 same finite cut inequality as the normalized fifteen-copy estimate. -/
@@ -65,7 +68,7 @@ theorem recorded_average (perm : W → Equiv.Perm D) (p r : W × D → ℝ)
     simp [Fintype.sum_prod_type,f,hq]
   have avg (a : W × D) : ∑ d, f d a = Fintype.card D * p a := by
     obtain ⟨x,u⟩ := a
-    simp [f,Equiv.apply_eq_iff_eq_symm_apply,hm]
+    simp [f,← Equiv.eq_symm_apply,hm]
   refine le_trans (le_of_eq ?_) (concave_total f p r total hp avg)
   apply sum_congr rfl
   intro d _

@@ -1,7 +1,11 @@
-import Werner.Bell
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
 
+public import Werner.Bell
+public import QuantumLib.LeanQIT.Core.Measurement
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+
+@[expose] public section
 /-! Complex-valued matrices, POVMs and a normalized shared ray law.
 Only the single-site two-design moments and a product identity are inputs.
 The signed representation of W^n follows by a calculation, not an axiom. -/
@@ -14,6 +18,11 @@ abbrev Letter := Fin 8
 abbrev Word (n : ℕ) := Fin n → Letter
 abbrev Op (n : ℕ) := Matrix (Word n) (Word n) ℂ
 
+open scoped Matrix MatrixOrder in
+theorem psd_iff_gram {n : ℕ} {A : Op n} :
+    A.PosSemidef ↔ ∃ B : Op n, A = Bᴴ * B :=
+  Matrix.nonneg_iff_posSemidef.symm.trans CStarAlgebra.nonneg_iff_eq_star_mul_self
+
 def unitEntry (i j : Letter) : ℂ := if i = j then 1 else 0
 /-- Matrix entry (i,j),(k,l) of (23 I - 3 F)/1448. -/
 def W (i j k l : Letter) : ℂ :=
@@ -25,16 +34,14 @@ def Wpow {n : ℕ} (i j k l : Word n) : ℂ := ∏ s, W (i s) (j s) (k s) (l s)
 def born {n : ℕ} (M B : Op n) : ℝ :=
   (∑ i, ∑ k, ∑ j, ∑ l, M i k * B j l * Wpow k l i j).re
 
-structure POVM (n : ℕ) (A : Type) [Fintype A] where
-  op : A → Op n
-  positive : ∀ a, (op a).PosSemidef
-  total : ∑ a, op a = 1
+/-- QuantumLib measurements on n local registers. -/
+abbrev WordPOVM (n : ℕ) (A : Type) [Fintype A] := _root_.POVM A (Word n)
 
 variable {X Y A B Ω : Type} [TopologicalSpace Ω] {n : ℕ}
 variable [Fintype A] [Fintype B]
 
-def experiment (M : X → POVM n A) (D : Y → POVM n B) : Behavior X Y A B :=
-  fun ⟨x,a,y,b⟩ => born ((M x).op a) ((D y).op b)
+def experiment (M : X → WordPOVM n A) (D : Y → WordPOVM n B) : Behavior X Y A B :=
+  fun ⟨a,b,x,y⟩ => born ((M x).effects a) ((D y).effects b)
 
 def reC (f : C(Ω,ℂ)) : C(Ω,ℝ) :=
   ⟨fun z => (f z).re, Complex.continuous_re.comp f.continuous⟩
@@ -108,16 +115,16 @@ def evalC (H : Site Ω n) (M : Op n) : C(Ω,ℂ) :=
 
 def response (H : Site Ω n) (M : Op n) : C(Ω,ℝ) := reC (evalC H M)
 
-theorem response_sum (H : Site Ω n) (M : POVM n A)
+theorem response_sum (H : Site Ω n) (M : WordPOVM n A)
     (ht : ∀ s z, ∑ i, H s i i z = 1) (z : Ω) :
-    ∑ a, response H (M.op a) z = 1 := by
-  have he : ∑ a, evalC H (M.op a) = ∑ i : Word n, tensor H i i := by
+    ∑ a, response H (M.effects a) z = 1 := by
+  have he : ∑ a, evalC H (M.effects a) = ∑ i : Word n, tensor H i i := by
     unfold evalC
     rw [sum_comm]
     apply sum_congr rfl
     intro i _
     rw [sum_comm]
-    simp only [← Finset.sum_smul,← Matrix.sum_apply,M.total,Matrix.one_apply,ite_smul,
+    simp only [← Finset.sum_smul,← Matrix.sum_apply,M.sum_eq_one,Matrix.one_apply,ite_smul,
       one_smul,zero_smul]
     simp
   have hi : (∑ i : Word n, tensor H i i) z = 1 := by
@@ -156,7 +163,7 @@ theorem kernel_herm (v : Rays Ω n) (s : Fin n) (i j : Letter) (z : Ω) :
 theorem bob_nonnegative (v : Rays Ω n) (M : Op n) (h : M.PosSemidef) (z : Ω) :
     0 ≤ response (projector v) M z := by
   let u : Word n → ℂ := fun i => ∏ s, v s (i s) z
-  have hv := (Complex.nonneg_iff.mp (h.2 u)).1
+  have hv := (Complex.nonneg_iff.mp (h.dotProduct_mulVec_nonneg u)).1
   have he : evalC (projector v) M z = star u ⬝ᵥ M.mulVec u := by
     simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,
       tensor,ContinuousMap.prod_apply,dotProduct,Matrix.mulVec,Pi.star_apply,Complex.star_def,
@@ -172,9 +179,9 @@ theorem bob_nonnegative (v : Rays Ω n) (M : Op n) (h : M.PosSemidef) (z : Ω) :
     ring
   rw [response,reC_eval,he]; exact hv
 
-def bobResponse (F : Frame Ω n) (D : Y → POVM n B) : Bob Ω Y B where
-  p y b := response (projector F.v) ((D y).op b)
-  nonneg y b := bob_nonnegative _ _ ((D y).positive b)
+def bobResponse (F : Frame Ω n) (D : Y → WordPOVM n B) : Bob Ω Y B where
+  p y b := response (projector F.v) ((D y).effects b)
+  nonneg y b := bob_nonnegative _ _ ((D y).pos b)
   norm y := response_sum _ (D y) F.unit
 
 
@@ -185,9 +192,7 @@ def responseMap (L : Site Ω n) : Op n →ₗ[ℝ] C(Ω,ℝ) where
     simp [response,evalC,add_smul,sum_add_distrib]
   map_smul' c H := by
     ext z
-    simp only [response,reC_eval,evalC,Matrix.smul_apply,smul_assoc,← Finset.smul_sum,
-      ContinuousMap.smul_apply, RingHom.id_apply, Complex.real_smul,Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im,zero_mul,sub_zero, smul_eq_mul]
+    simp only [response,reC_eval,evalC,Matrix.smul_apply,ContinuousMap.smul_apply, RingHom.id_apply, Complex.real_smul,smul_eq_mul]
     simp only [mul_smul, ← Finset.smul_sum, ContinuousMap.smul_apply, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
 theorem reproduce_of_moments (μ : Mean Ω) (L R : Site Ω n)
@@ -219,13 +224,13 @@ theorem signed_identity (F : Frame Ω n) (M D : Op n) (hM : M.IsHermitian) :
 /-- Fully specified concrete target. This definition itself asserts no result. -/
 def AllMeasurementsLocal (n : ℕ) : Prop :=
   ∀ {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
-    [Nonempty A] [Nonempty B] (M : X → POVM n A) (D : Y → POVM n B),
-    IsLocal (experiment M D)
+    [Nonempty A] [Nonempty B] (M : X → WordPOVM n A) (D : Y → WordPOVM n B),
+    InLocalHull (experiment M D)
 
 /-- This interface singles out the remaining analytic obligation: one ordered
 pair of effects against an arbitrary array of real score differences. -/
 def WeightedPairs (F : Frame Ω n) : Prop :=
-  ∀ {Y B : Type} [Fintype Y] [Fintype B] (D : Y → POVM n B)
+  ∀ {Y B : Type} [Fintype Y] [Fintype B] (D : Y → WordPOVM n B)
     (M N : Op n), M.PosSemidef → N.PosSemidef →
     ∀ g : Y → B → ℝ,
       Certified F.μ n (response (kernel F.v) M)
@@ -234,16 +239,16 @@ def WeightedPairs (F : Frame Ω n) : Prop :=
 theorem local_W_of_weighted_pairs (F : Frame Ω n) (hn : n ≤ 231)
     (analysis : WeightedPairs F) : AllMeasurementsLocal n := by
   intro X Y A B _ _ _ _ _ _ M D
-  let p x a := response (kernel F.v) ((M x).op a)
+  let p x a := response (kernel F.v) ((M x).effects a)
   apply local_of_certificates (experiment M D) F.μ (bobResponse F D) p hn
   · exact fun x => response_sum _ (M x) F.trace_kernel
-  · exact fun x a y b => signed_identity F _ _ ((M x).positive a).isHermitian
+  · exact fun x a y b => signed_identity F _ _ ((M x).pos a).isHermitian
   · intro g x i j
     have he : answerScore (bobResponse F D) g x i - answerScore (bobResponse F D) g x j =
-        ∑ y, ∑ b, (g (x,i,y,b) - g (x,j,y,b)) • (bobResponse F D).p y b := by
+        ∑ y, ∑ b, (g (i,b,x,y) - g (j,b,x,y)) • (bobResponse F D).p y b := by
       simp only [answerScore,sub_smul,sum_sub_distrib]
     rw [he]
-    exact analysis D _ _ ((M x).positive i) ((M x).positive j)
-      (fun y b => g (x,i,y,b)-g (x,j,y,b))
+    exact analysis D _ _ ((M x).pos i) ((M x).pos j)
+      (fun y b => g (i,b,x,y)-g (j,b,x,y))
 
 end Werner

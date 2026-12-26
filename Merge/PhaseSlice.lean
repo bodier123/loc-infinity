@@ -1,5 +1,8 @@
-import Merge.PhaseBase
+module
 
+public import Merge.PhaseBase
+
+@[expose] public section
 /-! Freeze all coordinates but one. Arbitrary joint effects on the full
 word space give affine functions of that single phase. -/
 noncomputable section

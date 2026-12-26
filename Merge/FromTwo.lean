@@ -1,13 +1,16 @@
-import Merge.Current
-import Merge.OneCopy
-import Merge.Samples
+module
 
+public import Merge.Current
+public import Merge.OneCopy
+public import Merge.Samples
+
+@[expose] public section
 /-! The one-copy construction closes the first block of the merged
 program. The finite-frame obstruction below needs no supplied frame. -/
 noncomputable section
 namespace Werner.Merge
 
-theorem one_majority {A : Type} [Fintype A] [Nonempty A] (M : POVM 1 A) :
+theorem one_majority {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM 1 A) :
     Majority Six.frame M := (majority_iff _ Six.frame_sampling M).mpr (Six.one_exact M)
 
 theorem one_block : Block 1 :=
@@ -15,7 +18,7 @@ theorem one_block : Block 1 :=
 
 /-- Both the entanglement and arbitrary one-copy Bell locality are closed. -/
 theorem one_verified :
-    density candidate ∧ ¬ separable candidate ∧ AllMeasurementsLocal 1 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ AllMeasurementsLocal 1 :=
   ⟨witness.1,witness.2.2,Six.one_copy⟩
 
 def Remaining : Prop := ∀ m : ℕ, 2 ≤ m → Block m
@@ -30,12 +33,12 @@ theorem remaining_iff : Remaining ↔ OpenInput := by
 
 /-- The all-copy conclusion still takes its remaining premises. -/
 theorem current_from_two (later : Remaining) :
-    density candidate ∧ ¬ separable candidate ∧ localPowers candidate ∧ ¬ LocEqSep8 :=
+    wernerState.m = candidate ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState ∧ localPowers wernerState ∧ ¬ LocEqSep8 :=
   current (remaining_iff.mp later)
 
 theorem failure_test {m : ℕ} (hm : 0 < m) (bad : ¬ AllMeasurementsLocal m) :
     2 ≤ m ∧
-    ∃ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : POVM m A),
+    ∃ (A : Type) (_ : Fintype A) (_ : Nonempty A) (M : WordPOVM m A),
       let F := Six.finiteFrame m
       ¬ Exact F M ∧ (m ≤ 725 → ¬ RayProof F M) ∧
       ∃ h : ListFn (Six.BlockSeed m) A, Centered F M h ∧
@@ -50,7 +53,7 @@ theorem failure_test {m : ℕ} (hm : 0 < m) (bad : ¬ AllMeasurementsLocal m) :
 /-- For the explicit product prior at any length the exact-law
 criterion has both directions. Neither direction assumes Bell failure. -/
 theorem product_majority_iff {A : Type} [Fintype A] [Nonempty A] {m : ℕ}
-    (M : POVM m A) : Majority (Six.finiteFrame m) M ↔ Exact (Six.finiteFrame m) M :=
+    (M : WordPOVM m A) : Majority (Six.finiteFrame m) M ↔ Exact (Six.finiteFrame m) M :=
   majority_iff _ (Six.words_sampling m) M
 
 end Werner.Merge

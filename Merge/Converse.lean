@@ -1,5 +1,8 @@
-import Merge.Union
+module
 
+public import Merge.Union
+
+@[expose] public section
 /-! Converse. If there are ordinary samples realizing product moments,
 one exact dual row yields a positive signed-test certificate with weight
 one. This needs no inverse theorem for measures. Optimize one binary list
@@ -115,9 +118,9 @@ theorem accept_integral {s : Sample μ n} (full : Full s) (x : C(Ω,ℝ)) (a b :
     by_cases hv : 1 ≤ bet a b v
     · simpa only [g,if_pos hv,mass] using (mom v).1
     · simp [g,hv]
-  refine ⟨integrable_finset_sum _ hg,?_⟩
+  refine ⟨integrable_finsetSum _ hg,?_⟩
   change (∫ z, ∑ v, g v z ∂s.ν) = _
-  rw [integral_finset_sum _ hg]
+  rw [integral_finsetSum _ hg]
   apply sum_congr rfl
   intro v _
   by_cases hv : 1 ≤ bet a b v
@@ -142,10 +145,11 @@ theorem full_weight {s : Sample μ n} (full : Full s)
   have ig : Integrable (fun z => 1-S z) s.ν := (integrable_const _).sub mom.1
   have ig2 : Integrable (fun z => (1-S z)^2) s.ν := by
     simp only [sq]
-    apply ig.bdd_mul ig.aestronglyMeasurable
-    exact ⟨1,fun z => by
-      rw [Real.norm_of_nonneg (sub_nonneg.mpr (good z).2)]
-      exact sub_le_self _ (good z).1⟩
+    apply ig.bdd_mul (c := 1) ig.aestronglyMeasurable
+    apply Eventually.of_forall
+    intro z
+    rw [Real.norm_of_nonneg (sub_nonneg.mpr (good z).2)]
+    exact sub_le_self _ (good z).1
   refine ⟨⟨s,R,fun _ => 1,Eventually.of_forall (fun z => prodRow_mass r _ hn),
     Eventually.of_forall (fun _ => ⟨zero_le_one,le_rfl⟩),?_,integrable_const _,?_,?_,?_⟩⟩
   · apply Eventually.of_forall
@@ -166,7 +170,7 @@ theorem full_weight {s : Sample μ n} (full : Full s)
   · simpa using hc
 
 variable {m : ℕ} (F : Frame Ω m)
-theorem repeated_iff (sample : Sampling F.μ) (M : POVM m A) :
+theorem repeated_iff (sample : Sampling F.μ) (M : WordPOVM m A) :
     Repeated F M ↔ Exact F M := by
   refine ⟨repeated_exact F M,?_⟩
   rintro ⟨J,matchJ⟩ h hE _ _ a b _ _ ε hε

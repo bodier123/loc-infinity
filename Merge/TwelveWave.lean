@@ -1,6 +1,9 @@
-import Merge.TwelveChord
-import Merge.JointWave
+module
 
+public import Merge.TwelveChord
+public import Merge.JointWave
+
+@[expose] public section
 /-! The second reduction to knots, followed by a two-dimensional
 identity. We use the same argument for a pair and for the normalized row. -/
 noncomputable section
@@ -152,7 +155,7 @@ theorem price_linear (p : ℂ) (c : ℝ) (v w : ℂ) (r : ℝ) :
   apply sum_congr rfl
   intro d _
   simp only [diff,bonus,mul_left_comm (tick d) (r:ℂ),Complex.mul_re,Complex.ofReal_re,
-    Complex.ofReal_im,zero_mul,sub_zero,mul_neg,Complex.neg_re,Complex.neg_im,Complex.mul_im,zero_add]
+    Complex.ofReal_im,zero_mul,sub_zero,mul_neg,Complex.neg_re,Complex.neg_im,Complex.mul_im]
   ring
 
 theorem price_symm (p : ℂ) (c : ℝ) (v u : ℂ) : price P p c v u = price P p c u v := by

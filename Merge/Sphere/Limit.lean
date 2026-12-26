@@ -1,6 +1,9 @@
-import Merge.PhaseLimit
-import Merge.Sphere.Budget
+module
 
+public import Merge.PhaseLimit
+public import Merge.Sphere.Budget
+
+@[expose] public section
 /-! The two scalar comparisons suffice through 30. At every larger length
 they admit an abstract negative table, even with the forward constant
 strengthened to 6.18. -/
@@ -18,7 +21,7 @@ private theorem mass_abs (n : ℕ) : ∑ f : Mask n, |amp f| = (183/181:ℝ)^n :
   simp only [amp,abs_prod]
   rw [← Fintype.prod_sum (fun (_ : Fin n) b => |coeff b|)]
   norm_num [Fintype.sum_bool,coeff]
-  norm_num [abs_of_pos (by norm_num : (0:ℝ)<1/181),abs_of_pos (by norm_num : (0:ℝ)<182/181)]
+  norm_num [abs_of_pos (by norm_num : (0:ℝ)<1/181),abs_of_pos (by norm_num : (0:ℝ)<182/181),div_pow]
 
 theorem loan_limit {n : ℕ} (hn : 31 ≤ n) :
     ∃ T : Mask n → Mask n → ℝ, (∀ f g, 0 ≤ T f g) ∧ Loan T ∧

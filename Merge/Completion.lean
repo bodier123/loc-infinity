@@ -1,6 +1,9 @@
-import Merge.Damped
-import Mathlib.Data.Fintype.Pigeonhole
+module
 
+public import Merge.Damped
+public import Mathlib.Data.Fintype.Pigeonhole
+
+@[expose] public section
 /-!
 An all-length class of local experiments. At a site we may identify any two
 letters whose off-diagonal entries are never tested. Each positive summand
@@ -32,7 +35,7 @@ private theorem gram (a b : Color) :
   norm_num [Color]
   by_cases u : a=b
   · subst b; simp; linarith
-  · simp [u,Ne.symm u]; linarith
+  · simp [u]; linarith
 
 private def component (c : Letter → Color) (j : Color) (s : SiteSeed) : Vec :=
   match s.1 with
@@ -141,7 +144,7 @@ theorem Admissible.smul {M : Op n} (h : Admissible M) {t : ℝ} (ht : 0 ≤ t) :
     Admissible (t • M) := by
   induction h with
   | piece M c hm hc =>
-    refine .piece _ c (psd_scale hm ht) ?_
+    refine .piece _ c (Matrix.PosSemidef.smul hm ht) ?_
     intro i k h
     exact hc i k (by intro e; exact h (by simp [e]))
   | add _ _ a b =>
@@ -172,12 +175,12 @@ theorem Admissible.nonneg {M : Op n} (h : Admissible M) (z : Seeds n) :
 
 variable {A B X Y : Type} [Fintype A] [Fintype B] [Fintype X] [Fintype Y]
 
-def probabilities (M : POVM n A) : ListFn (Seeds n) A := fun a => response (field n) (M.op a)
+def probabilities (M : WordPOVM n A) : ListFn (Seeds n) A := fun a => response (field n) (M.effects a)
 
-theorem probabilities_sum (M : POVM n A) (z : Seeds n) : ∑ a, probabilities M a z = 1 :=
+theorem probabilities_sum (M : WordPOVM n A) (z : Seeds n) : ∑ a, probabilities M a z = 1 :=
   response_sum _ M (fun i y => normalized (y i)) z
 
-theorem same_value (M : POVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
+theorem same_value (M : WordPOVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
     value (law n) (probabilities M) r = value (law n) (signedRow M) r := by
   change (law n).E (∑ a, probabilities M a * r a) = (law n).E (∑ a, signedRow M a * r a)
   rw [map_sum,map_sum]
@@ -185,28 +188,28 @@ theorem same_value (M : POVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace
   intro a _
   obtain ⟨D,e⟩ : r a ∈ LinearMap.range (testMap n) := hr a (Set.mem_univ _)
   rw [← e]
-  exact (reproduce _ D (M.positive a).isHermitian).symm.trans
-    (Lending.reproduce _ D (M.positive a).isHermitian)
+  exact (reproduce _ D (M.pos a).isHermitian).symm.trans
+    (Lending.reproduce _ D (M.pos a).isHermitian)
 
 variable [Nonempty A]
 
-theorem below_ceiling (M : POVM n A) (hm : ∀ a, Admissible (M.op a))
+theorem below_ceiling (M : WordPOVM n A) (hm : ∀ a, Admissible (M.effects a))
     (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
     value (law n) (signedRow M) r ≤ ceiling (law n) r := by
   rw [← same_value M r hr]
   exact prob_le (fun a => (hm a).nonneg) (probabilities_sum M) r
 
-theorem simulated (M : POVM n A) (hm : ∀ a, Admissible (M.op a)) :
+theorem simulated (M : WordPOVM n A) (hm : ∀ a, Admissible (M.effects a)) :
     ∃ J : Joint (law n) A, ∀ r ∈ testSpace n A,
       J.law r = value (law n) (signedRow M) r :=
   ⟨Joint.of_le _ (value (law n) (probabilities M))
     (prob_le (fun a => (hm a).nonneg) (probabilities_sum M)), same_value M⟩
 
 /-- Arbitrarily many copies and settings, with unrestricted joint POVMs for Bob. -/
-theorem local_of_admissible [Nonempty B] (M : X → POVM n A) (D : Y → POVM n B)
-    (hm : ∀ x a, Admissible ((M x).op a)) : IsLocal (experiment M D) := by
+theorem local_of_admissible [Nonempty B] (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (hm : ∀ x a, Admissible ((M x).effects a)) : InLocalHull (experiment M D) := by
   exact local_of_matrix_rows _ (law n) (answers D) (fun y => signedRow (M y)) (testMap n)
-    (fun x a y b => Lending.reproduce _ _ ((M x).positive a).isHermitian)
-    (fun y b => ⟨(D y).op b, rfl⟩) fun x => below_ceiling _ (hm x)
+    (fun x a y b => Lending.reproduce _ _ ((M x).pos a).isHermitian)
+    (fun y b => ⟨(D y).effects b, rfl⟩) fun x => below_ceiling _ (hm x)
 
 end Werner.Merge.Lending.Damped

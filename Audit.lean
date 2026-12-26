@@ -19,44 +19,64 @@ run_cmd do
 -- Check all theorems, including generated ones, and safe definitions.
 run_cmd do
   let env ← getEnv
-  let mut roots : Array Name := #[]
-  let mut thms := 0
+  -- Generated declarations may be shared by multiple modules.
+  let mut roots : NameSet := ∅
+  let mut thms : Nat := 0
   let libs := [`Werner, `Dichotomy, `Merge, `Goal]
-  for (name, info) in env.constants do
-    if let some idx := env.getModuleIdxFor? name then
-      let mod := env.header.moduleNames[idx.toNat]!
-      if libs.any (·.isPrefixOf mod) then
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    if libs.any (·.isPrefixOf mod) then
+      for info in data.constants do
+        let name := info.name
         match info with
         | .axiomInfo a => unless a.isUnsafe do throwError "Project axiom {name}"
         | .thmInfo _ =>
-          thms := thms + 1
-          roots := roots.push name
+          unless roots.contains name do thms := thms + 1
+          roots := roots.insert name
         | .defnInfo _ | .opaqueInfo _ =>
-          unless info.isUnsafe do roots := roots.push name
+          unless info.isUnsafe do roots := roots.insert name
         | _ => pure ()
-  let check : CollectAxioms.M Unit := roots.forM CollectAxioms.collect
-  let (_, report) := (check.run env).run {}
-  for a in report.axioms do
-    unless [`propext, `Classical.choice, `Quot.sound].contains a do
-      throwError "Unexpected transitive axiom {a}"
-  logInfo m!"Checked {thms} theorem declarations. Axioms {report.axioms}"
+  let mut used : NameSet := ∅
+  for n in roots do
+    unless (env.toKernelEnv.find? n).isSome do
+      throwError "Missing project declaration {n}"
+    for a in ← collectAxioms n do
+      unless [`propext, `Classical.choice, `Quot.sound].contains a do
+        throwError "Unexpected transitive axiom {a} in {n}"
+      used := used.insert a
+  logInfo m!"Checked {thms} theorem declarations. Axioms {used.toList}"
 
--- In the paper use full Werner names or names relative to Werner.Merge.
+-- Resolve full names and the namespace local to each note.
 run_cmd do
   let env ← getEnv
-  let paper ← IO.FS.readFile "paper/main.tex"
-  let refs := (paper.splitOn "\\lean{").drop 1
-  if refs.isEmpty then throwError "No Lean references in paper/main.tex"
-  for ref in refs do
-    let raw := ref.takeWhile (· != '}')
-    let name := (if raw.startsWith "Werner." then raw else "Werner.Merge." ++ raw).toName
-    unless env.contains name do throwError "Unknown declaration in paper/main.tex: {name}"
-  logInfo m!"Checked {refs.length} references in the paper"
+  for (path, ns) in [("paper/main.tex", "Werner.Merge."),
+                     ("paper/pairs.tex", "Werner.Merge."),
+                     ("paper/Alignment.tex", "Werner.Alignment.")] do
+    let paper ← IO.FS.readFile path
+    let refs := (paper.splitOn "\\lean{").drop 1
+    if refs.isEmpty then throwError "No Lean references in {path}"
+    for ref in refs do
+      let raw := ref.takeWhile (· != '}')
+      let name := (if raw.startsWith "Werner." then raw else ns ++ raw).toName
+      unless env.contains name do throwError "Unknown declaration in {path}: {name}"
+    logInfo m!"Checked {refs.length} references in {path}"
 
 -- Check types as well as names. Extra hypotheses would break these examples.
 open Werner Werner.Merge
 
-example : density candidate ∧ swapMean candidate = -1/181 ∧ ¬ separable candidate := witness
+example : wernerState.m = candidate ∧ swapMean candidate = -1/181 ∧ ¬ QIT.IsSeparable.{0,0,0} wernerState := witness
+example : ¬ MState.IsSeparable wernerState := entangled_physlib
+
+-- Check the original conjecture and the finite reduction on raw matrices.
+open scoped ComplexOrder Kronecker in
+example : LocEqSep8 ↔ ∀ R : PairMatrix, R.PosSemidef ∧ R.trace = 1 →
+    (matrixLocalPowers R ↔ R ∈ convexHull ℝ
+      {T | ∃ P Q : Single, (P.PosSemidef ∧ P.trace = 1) ∧
+        (Q.PosSemidef ∧ Q.trace = 1) ∧ T = P ⊗ₖ Q}) := locEqSep8_iff_matrices
+example (t : ℝ) (lo : 0 ≤ t) (hi : t ≤ 1) :
+    localParameter t ↔ matrixLocalPowers (family t) := localParameter_iff_matrices lo hi
+example : matrixLocalPowers candidate ↔ ∀ n, 120 ≤ n → AllMeasurementsLocal n := by
+  rw [← wernerState_matrix, matrixLocalPowers_iff, Lending.from_120_iff]
+
 example (n : ℕ) (hn : n ≤ 5) : AllMeasurementsLocal n := Lending.through_five hn
 example (n : ℕ) (hn : n ≤ 5) : Lending.Pooled n := Lending.pooled_through_five hn
 example (n : ℕ) (hn : 27 ≤ n) : ¬ Lending.PairSafe n := Lending.Probe.pair_failure hn
@@ -69,11 +89,32 @@ example (n : ℕ) (hn : 0 < n) (z : Lending.Seeds n) :
 example (h : ∀ n, 6 ≤ n → Lending.Pooled n) : ¬ LocEqSep8 :=
   (Lending.via_pooling h).2.2.2
 
+-- Pin the physical target, rate, endpoints and the independent direct route.
+section
+open Werner.AllN Filter
+example (s : ℕ → ℝ) : Scaling s ↔ (∀ n, 0 < n → Safe n (s n)) ∧
+    ∀ C : ℝ, ∃ n : ℕ, 0 < n ∧ C ≤ (n:ℝ)*s n := Iff.rfl
+example (s : ℕ → ℝ) : SomeWerner s ↔ Certified s ∧ 0 < limsup s atTop := Iff.rfl
+example (s : ℕ → ℝ) : FixedW s ↔ Certified s ∧ 1 ≤ limsup s atTop := Iff.rfl
+example : (∃ s, SomeWerner s) ↔ ∃ t ∈ Set.Ioc (0:ℝ) 1, localParameter t := someWerner_iff
+example : (∃ s, FixedW s) ↔ localPowers wernerState := fixedW_iff
+example : localPowers wernerState ↔
+    ∀ t ∈ Set.Ioo (0:ℝ) (1/181), ∀ m : ℕ, 120 ≤ m → ∃ n ≥ m, LocalAt n t :=
+  cofinal_below_iff
+example {s : ℕ → ℝ} (h : SomeWerner s) : ¬ LocEqSep8 := h.refutes
+example {ρ : MState Pair} (h : localPowers ρ) (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep8 :=
+  refute_of_state h e
+example {ρ : MState (Fin 9 × Fin 17)} (h : localPowersOn ρ)
+    (e : ¬ QIT.IsSeparable.{0,0,0} ρ) : ¬ LocEqSep := refute_any h e
+example : (¬ LocEqSep8) → ¬ LocEqSep := refute_of_eight
+example (ρ : MState Pair) : localPowersOn ρ ↔ localPowers ρ := Iff.rfl
+end
+
 -- Pin the quantifiers and the actual prior, including the complete ordered sum.
 open Werner.Merge.Lending
 
 example (n : ℕ) : Pooled n ↔
-    ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A)
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM n A)
       (r : ListFn (Seeds n) A), r ∈ testSpace n A →
         0 ≤ (law n).E (signedTotal (signedRow M) r) := Iff.rfl
 example (n : ℕ) (hn : n ≤ 11) : PairSafe n := safe_eleven hn
@@ -83,8 +124,8 @@ example (n : ℕ) (hn : n ≤ 14) : Pooled n := pooled_through_fourteen hn
 example (n : ℕ) (hn : n ≤ 15) : Pooled n := pooled_through_fifteen hn
 example (n : ℕ) (hn : n ≤ 15) : AllMeasurementsLocal n := through_fifteen hn
 example (n : ℕ) : Pooled n ↔
-    ∀ {A : Type} [Fintype A] [Nonempty A] (M D : POVM n A),
-      0 ≤ (law n).E (signedTotal (signedRow M) (fun i => response (bob n) (D.op i))) :=
+    ∀ {A : Type} [Fintype A] [Nonempty A] (M D : WordPOVM n A),
+      0 ≤ (law n).E (signedTotal (signedRow M) (fun i => response (bob n) (D.effects i))) :=
   pooled_iff_matching
 example (n : ℕ) : Wheel.fullValue n < 0 ↔ 76 ≤ n := Wheel.full_iff n
 example (n : ℕ) (hn : 76 ≤ n) : ¬ Pooled n := pooled_failure hn
@@ -93,14 +134,14 @@ example (n : ℕ) (r : ListFn (Seeds n) (Wheel.Label n)) (hr : r ∈ testSpace n
   Wheel.below_ceiling r hr
 example (n : ℕ) :
     (law n).E (signedTotal (signedRow (Wheel.measure n))
-      (fun x => response (bob n) ((Wheel.measure n).op x))) =
+      (fun x => response (bob n) ((Wheel.measure n).effects x))) =
       (1/12:ℝ)*Wheel.fullValue n := Wheel.recorded_matching n
 example (n : ℕ) (hn : 76 ≤ n) (i : Fin n) :
     ∃ d, (law n).E (signedTotal (signedRow (Wheel.basis i d))
-      (fun x => response (bob n) ((Wheel.basis i d).op x))) < 0 :=
+      (fun x => response (bob n) ((Wheel.basis i d).effects x))) < 0 :=
   Wheel.same_basis_failure hn i
 example {n : ℕ} (i : Fin n) (d : Wheel.Dial) (x : Word n) :
-    let E := (Wheel.basis i d).op x
+    let E := (Wheel.basis i d).effects x
     E * E = E ∧ E.trace = 1 ∧ Damped.Admissible E :=
   ⟨Wheel.projective i d x,Wheel.trace_basis i d x,Wheel.basis_admissible i d x⟩
 example (n : ℕ) (hn : 4911135 ≤ n) : ¬ Pooled n := binary_failure hn
@@ -111,8 +152,8 @@ example (n : ℕ) (hn : 4911135 ≤ n) :
     (law n).E (signedTotal (signedRow (Angular.binary n)) (Angular.scores n)) < 0 :=
   ⟨Angular.admissible n, Angular.negative hn⟩
 example (n : ℕ) (hn : 4911135 ≤ n) :
-    ∃ D : POVM n Bool, (law n).E (signedTotal (signedRow (Angular.binary n))
-      (fun b => response (bob n) (D.op b))) < 0 := Angular.negative_binary hn
+    ∃ D : WordPOVM n Bool, (law n).E (signedTotal (signedRow (Angular.binary n))
+      (fun b => response (bob n) (D.effects b))) < 0 := Angular.negative_binary hn
 example (n : ℕ) :
     ∃ J : Joint (law n) Bool, ∀ r ∈ testSpace n Bool,
       J.law r = value (law n) (signedRow (Angular.binary n)) r := Angular.simulated n
@@ -133,19 +174,22 @@ example (n : ℕ) (hn : 0 < n) (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1) :
 
 -- Keep the statements about the state separate from statements about a prior.
 example (n : ℕ) (hn : n ≤ 30) : AllMeasurementsLocal n := through_thirty hn
-example : ¬ PairSafe 27 ∧ AllMeasurementsLocal 27 :=
-  pair_failure_with_locality le_rfl (by decide)
-example : localPowers candidate ↔ ∀ n, 31 ≤ n → AllMeasurementsLocal n :=
-  from_thirty_one_iff
-example : localPowers candidate ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
+example (n : ℕ) (lo : 27 ≤ n) (hi : n ≤ 119) : ¬ PairSafe n ∧ AllMeasurementsLocal n :=
+  pair_failure_with_locality lo hi
+example (n : ℕ) (lo : 76 ≤ n) (hi : n ≤ 119) : ¬ Pooled n ∧ AllMeasurementsLocal n :=
+  pooled_failure_with_locality lo hi
+example (n : ℕ) (hn : n ≤ 119) : AllMeasurementsLocal n := Pairs.through_119 hn
+example : localPowers wernerState ↔ ∀ n, 120 ≤ n → AllMeasurementsLocal n :=
+  from_120_iff
+example : localPowers wernerState ↔ ∀ m, ∃ n, m ≤ n ∧ AllMeasurementsLocal n :=
   cofinal_iff
 
-example : ¬ localPowers candidate ↔
-    ∃ k, 31 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := violation_iff
+example : ¬ localPowers wernerState ↔
+    ∃ k, 120 ≤ k ∧ ∀ n, AllMeasurementsLocal n ↔ n < k := violation_iff
 
 section
 local instance : TopologicalSpace Sphere.Seed := ⊥
-example {n : ℕ} {A : Type} [Fintype A] [Nonempty A] (M : POVM n A) (h : n ≤ 30) :
+example {n : ℕ} {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM n A) (h : n ≤ 30) :
     ∃ J : Joint (Sphere.law n) A, (∀ r ∈ Sphere.testSpace n A,
       J.law r = value (Sphere.law n) (Sphere.signedRow M) r) ∧
       ∀ r, (∀ i z, 0 ≤ r i z) → 2/401*value (Sphere.law n)
@@ -154,18 +198,18 @@ example {n : ℕ} {A : Type} [Fintype A] [Nonempty A] (M : POVM n A) (h : n ≤ 
 end
 
 example {n : ℕ} {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
-    [Nonempty A] [Nonempty B] (M : X → POVM n A) (D : Y → POVM n B)
-    (hm : ∀ x a, Damped.Admissible ((M x).op a)) : IsLocal (experiment M D) :=
+    [Nonempty A] [Nonempty B] (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (hm : ∀ x a, Damped.Admissible ((M x).effects a)) : InLocalHull (experiment M D) :=
   Damped.local_of_admissible M D hm
 
 example {n : ℕ} {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
-    [Nonempty A] [Nonempty B] (M : X → POVM n A) (D : Y → POVM n B)
-    (h : ∀ x, Fresh.Protocol 30 (M x)) : IsLocal (experiment M D) :=
+    [Nonempty A] [Nonempty B] (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (h : ∀ x, Fresh.Protocol 30 (M x)) : InLocalHull (experiment M D) :=
   Sphere.local_protocol M D h
 
 -- The larger bound in Lean has an analytic premise.
 example {n : ℕ} {Ω : Type} [TopologicalSpace Ω] (F : Frame Ω n) (h : n ≤ 1026)
-    (est : ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A),
+    (est : ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM n A),
       PairEstimate F M (Haar.error n)) : AllMeasurementsLocal n :=
   Haar.local_of_estimates F h est
 example {n : ℕ} (h : n ≤ 1026) : 178/1000 < retained (Haar.error n) := Haar.retention1026 h
@@ -176,18 +220,169 @@ example {n : ℕ} (hn : 0 < n) (h : n ≤ 725) : Haar.error n < WernerAudit725.e
 -- These obstructions concern the older frame construction.
 example {Ω : Type} [TopologicalSpace Ω] [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
     (F : Frame Ω 1) (size : Fintype.card Ω ≤ 5950000000) :
-    ¬ WeightedPairs F ∧ ∃ M : POVM 1 Bool, ¬ RayProof F M :=
+    ¬ WeightedPairs F ∧ ∃ M : WordPOVM 1 Bool, ¬ RayProof F M :=
   HeavyAtom.small_support F size
 example {Ω : Type} [TopologicalSpace Ω] [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
     (F : Frame Ω 1) (size : Fintype.card Ω ≤ 9720000000) :
-    ∃ M : POVM 1 Bool, ¬ RayProof F M := HeavyAtom.small_725 F size
+    ∃ M : WordPOVM 1 Bool, ¬ RayProof F M := HeavyAtom.small_725 F size
 example {Ω : Type} [TopologicalSpace Ω] [Fintype Ω] [Nonempty Ω] [DiscreteTopology Ω]
     (F : Frame Ω 1) (size : Fintype.card Ω ≤ 22380000000) :
-    ∃ M : POVM 1 Bool, ¬ PairEstimate F M (Haar.error 1) := HeavyAtom.small_haar F size
+    ∃ M : WordPOVM 1 Bool, ¬ PairEstimate F M (Haar.error 1) := HeavyAtom.small_haar F size
 example (z : Six.Seed) : ¬ WeightedPairs Six.frame ∧
     ¬ RayProof Six.frame (HeavyAtom.binary Six.frame z) ∧
     Exact Six.frame (HeavyAtom.binary Six.frame z) := HeavyAtom.six_failure z
-example : ∃ N : ℕ, ∀ n ≥ N, ∃ (M : POVM n Bool) (r : ListFn (Six.BlockSeed n) Bool),
+example : ∃ N : ℕ, ∀ n ≥ N, ∃ (M : WordPOVM n Bool) (r : ListFn (Six.BlockSeed n) Bool),
     r ∈ tests (Six.finiteFrame n) Bool ∧
     (Six.prior n).E (signedTotal (signed (Six.finiteFrame n) M) r) < 0 :=
   FiniteObstruction.six_eventual
+
+-- Intermediate scalar lemmas. The unconditional quantum statements follow below.
+example {M G : ℝ} (step : ∀ h : ℝ, 0 < h → h < 1 →
+    0 ≤ (1-Werner.Alignment.coeffZC h)*M + Werner.Alignment.coeffZC h*G) : 0 ≤ G :=
+  Werner.Alignment.endpointZC step
+
+example {ι : Type} [DecidableEq ι] {b : Finset ι → ℝ}
+    (hb : Werner.Alignment.Tests b) (s : Finset ι) (m : ℕ) (hm : 1 ≤ m)
+    (hn : s.card ≤ 50*m) :
+    (∑ t ∈ s.powerset with m ≤ t.card, |Werner.Alignment.term b t|) ≤ b ∅/2 :=
+  Werner.Alignment.half_gap hb s m hm hn
+
+-- The typed Bell statement for the original state, including all joint POVMs.
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
+    {n : ℕ} (hu : n ≤ 30)
+    (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)) :
+    QIT.Bell.IsLocal (measured (onWords wernerState n) M D) := by
+  rw [← local_iff, ← experiment_eq]
+  exact through_thirty hu M D
+
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
+    {n : ℕ} (hn : n ≤ 50)
+    (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)) :
+    QIT.Bell.IsLocal (measured (onWords wernerState n) M D) :=
+  Alignment.local_fifty hn M D
+
+-- No alignment, sector, analytic or pooling hypothesis is allowed here.
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] [DecidableEq A] [DecidableEq B]
+    {n : ℕ} (hn : n ≤ 119)
+    (M : X → POVM A (Word n)) (D : Y → POVM B (Word n)) :
+    QIT.Bell.IsLocal (measured (onWords wernerState n) M D) :=
+  Pairs.local_119 hn M D
+
+open Classical Finset in
+open scoped ComplexOrder in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (hn : n ≤ 119)
+    (M : X → A → Op n) (D : Y → B → Op n)
+    (hm : ∀ x a, (M x a).PosSemidef) (hd : ∀ y b, (D y b).PosSemidef)
+    (sm : ∀ x, ∑ a, M x a = 1) (sd : ∀ y, ∑ b, D y b = 1) :
+    ∃ p : ((X → A) × (Y → B)) → ℝ, (∀ t, 0 ≤ p t) ∧ (∑ t, p t = 1) ∧
+      ∀ x a y b, born (M x a) (D y b) =
+        ∑ t, p t * if a = t.1 x then (if b = t.2 y then 1 else 0) else 0 :=
+  Pairs.raw_119 hn M D hm hd sm sd
+
+example : (∀ i : Fin 120, 0 < Pairs.g i.val) ∧ Pairs.g 120 < 0 := Pairs.signs
+example {n : ℕ} (hn : n ≤ 119) : (3/400:ℝ) < (Pairs.g n:ℝ) / (55 * 1448^n) :=
+  Pairs.margin hn
+
+open Werner.Alignment Finset in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (hn : n ≤ 119) (m : ℕ) (hm : 1 ≤ m) (hk : n ≤ 50*m)
+    (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
+    InLocalHull (experiment M D + ((Pairs.g n:ℝ) / (55 * 1448^n)) •
+      ∑ S ∈ univ.powerset with m ≤ S.card,
+        ξ S • readout M D (patch S (candidate - family 0) (family 0))) :=
+  Pairs.perturb M D hn m hm hk ξ hξ
+
+-- The base law precedes every choice of multipliers, even at W itself.
+open Werner.Alignment Finset in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (hn : n ≤ 119) (m : ℕ) (hm : 1 ≤ m) (hk : n ≤ 50*m) :
+    let δ := fun S : Finset (Fin n) => readout M D (patch S (candidate - family 0) (family 0))
+    let H := (univ : Finset (Fin n)).powerset.filter fun S => m ≤ S.card
+    let c := (Pairs.g n:ℝ) / (55 * 1448^n)
+    ∃ p : Table X Y A B → ℝ, 0 ≤ p ∧ decode p = (1,experiment M D) ∧
+      ∀ ξ : Finset (Fin n) → ℝ, (∀ S ∈ H, |ξ S| ≤ 1) → ∃ q : Table X Y A B → ℝ,
+        0 ≤ q ∧ decode q = (1,experiment M D + c • ∑ S ∈ H, ξ S • δ S) ∧
+        ∀ t, p t/2 ≤ q t ∧ q t ≤ 3*p t/2 :=
+  Pairs.shared M D hn m hm hk
+
+open Werner.Alignment Finset in
+example {ι : Type} [DecidableEq ι] {b : Finset ι → ℝ}
+    (s : Finset ι) (hs : s.card = 104) (h : Tests b) :
+    b ∅ / 500 ≤ ∑ t ∈ s.powerset, (-1/161:ℝ)^t.card * b t :=
+  Fixed.fixed_gap s hs h
+
+open Werner.Alignment Finset in
+example : ∃ b : Finset (Fin 105) → ℝ, Tests b ∧ b ∅ = 1 ∧
+    (∑ t ∈ (univ : Finset (Fin 105)).powerset, (-1/161:ℝ)^t.card * b t) < 0 :=
+  Obstruction.obstruction_105
+
+open Werner.Alignment in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → POVM A (Word n)) (D : Y → POVM B (Word n))
+    (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m)
+    (ξ : Finset (Fin n) → ℝ) (hξ : ∀ S, |ξ S| ≤ 2) :
+    InLocalHull (readout M D (patch ∅ scaledFlip (family 0)) +
+      ∑ S ∈ Finset.univ.powerset with m ≤ S.card,
+        ξ S • readout M D (patch S (candidate - family 0) (family 0))) :=
+  masked M D m hm hn ξ hξ
+
+example {ι X Y A B : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    [Fintype X] [Fintype Y] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
+    [DecidableEq A] [DecidableEq B] (M : X → POVM A ι) (D : Y → POVM B ι) :
+    QIT.Bell.IsLocal (measured (Alignment.endpoint ι) M D) :=
+  Alignment.endpoint_local M D
+
+-- In (6) the reference distribution precedes the choice of all the signs.
+open Werner.Alignment Finset Classical in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (m : ℕ) (hm : 1 ≤ m) (hn : n ≤ 50*m) :
+    let P := readout M D (patch ∅ scaledFlip (family 0))
+    let δ := fun S : Finset (Fin n) => readout M D (patch S (candidate - family 0) (family 0))
+    let H := (univ : Finset (Fin n)).powerset.filter fun S => m ≤ S.card
+    ∃ p : Table X Y A B → ℝ, 0 ≤ p ∧ decode p = (1,P) ∧
+      ∀ ξ : Finset (Fin n) → ℝ, (∀ S ∈ H, |ξ S| ≤ 1) → ∃ q : Table X Y A B → ℝ,
+        0 ≤ q ∧ decode q = (1,P + ∑ S ∈ H, ξ S • δ S) ∧
+        ∀ t, p t/2 ≤ q t ∧ q t ≤ 3*p t/2 :=
+  shared M D m hm hn
+
+open Werner.Alignment Finset in
+example {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (f : Behavior X Y A B) (u : ℝ) (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u)
+    (k : ℕ) (hk : k+1 ≤ n)
+    (aligned : ∀ j, 1 ≤ j → j ≤ k+1 →
+      0 ≤ ∑ T ∈ powersetCard j univ, changeScore M D f T)
+    (pos : 0 < u - baseline M D f) (hit : u - baseline M D f ≤ activeGain M D f (k+1)) :
+    activeGain M D f (k+1) - activeGain M D f k < activeGain M D f (k+1)/50 :=
+  step_of_alignment M D f u hu k hk aligned pos hit
+
+open Werner.Alignment Finset in
+example {X Y A B C : Type} [Fintype C] [DecidableEq C] [Fintype X] [Fintype Y] [Fintype A] [Fintype B]
+    [Nonempty A] [Nonempty B] {n : ℕ} (M : X → WordPOVM n A) (D : Y → WordPOVM n B)
+    (f : Behavior X Y A B) (c : Letter → C) (r : Letter → Fin 6)
+    (inj : Function.Injective (fun i => (c i,r i))) (hM : respects c M)
+    (u : ℝ) (hu : ∀ t : Table X Y A B, score (deterministic t) f ≤ u)
+    (m : ℕ) (low : ∀ j ∈ range (n+1), orderScore M D f j ≠ 0 → m ≤ j)
+    (pos : ∀ j ∈ range (n+1), 0 ≤ orderScore M D f j) :
+    score (experiment M D) f - baseline M D f ≤ (47/362)^m * (u - baseline M D f) :=
+  fixed_sector_gain M D f c r inj hM u hu m low pos
+
+-- Removing the order cutoff would make the common-law guarantee false.
+open Werner.Alignment Werner.Alignment.MaskLimit in
+example {n : ℕ} (hn : 74 ≤ n) :
+    ¬ ∃ p q : Table Unit Unit (Word n) (Word n) → ℝ,
+      decode p = (1, base n) ∧ decode q = (1, allOrders n 1) ∧
+      ∀ t, p t / 2 ≤ q t := no_shared hn
+
+open Werner.Alignment.MaskLimit in
+example {n : ℕ} (hn : 74 ≤ n) : ¬ InLocalHull (allOrders n 2) := doubled hn
+
+open Werner.Alignment.MaskLimit in
+example {n : ℕ} (hn : 126 ≤ n) : ¬ InLocalHull (allOrders n 1) := unit_signs hn

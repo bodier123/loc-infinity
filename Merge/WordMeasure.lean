@@ -1,5 +1,8 @@
-import Merge.Dial
+module
 
+public import Merge.Dial
+
+@[expose] public section
 /-! Pair each word with the word obtained by flipping the low bit at
 every position. We keep both orders of each pair and all twelve phases.
 The factor 1/24 pays for both conventions and normalizes the POVM. -/
@@ -27,20 +30,19 @@ def piece (x y : Word n) (u : ℂ) : Op n := (1/24:ℝ) •
   (dyad x x + dyad y y + off x y u + off y x (conj u))
 
 theorem positive (x y : Word n) (d : Dial) : (piece x y (tick d)).PosSemidef := by
-  let v : Matrix (Word n) Unit ℂ := fun i _ =>
+  let v : Matrix (Word n) Unit ℂ := Matrix.of fun i _ =>
     (if i=x then 1 else 0) + (if i=y then conj (tick d) else 0)
   have e : piece x y (tick d) = (1/24:ℝ) • (v * vᴴ) := by
     unfold piece
     congr 1
     ext i j
     simp only [off,dyad,Matrix.add_apply,Matrix.smul_apply,smul_eq_mul,Matrix.mul_apply,
-      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,v,map_add,
-      map_one,map_zero,starRingEnd_self_apply]
+      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,v,Matrix.of_apply,map_add]
     have h := unit_tick d
     split_ifs <;> simp only [map_zero,map_one,starRingEnd_self_apply] <;>
       first | ring1 | linear_combination -h
   rw [e]
-  exact psd_scale (posSemidef_self_mul_conjTranspose _) (by norm_num)
+  exact Matrix.PosSemidef.smul (posSemidef_self_mul_conjTranspose _) (by norm_num)
 
 theorem sum_piece (x y : Word n) :
     ∑ d, piece x y (tick d) = (1/2:ℝ) • (dyad x x + dyad y y) := by
@@ -49,7 +51,7 @@ theorem sum_piece (x y : Word n) :
     ← map_sum,zero_ticks,map_zero,zero_smul,add_zero,sum_const,card_univ,c]
   ext i j
   simp only [Matrix.add_apply,Matrix.smul_apply]
-  simp only [Complex.real_smul,nsmul_eq_mul,smul_eq_mul]
+  simp only [Complex.real_smul,nsmul_eq_mul]
   push_cast
   ring
 
@@ -57,16 +59,16 @@ theorem sum_dyad (n : ℕ) : ∑ x : Word n, dyad x x = 1 := by
   ext i j
   simp [Matrix.sum_apply,dyad,Matrix.one_apply,eq_comm]
 
-def measure (n : ℕ) : POVM n (Label n) where
-  op a := piece a.1 (other a.1) (tick a.2)
-  positive _ := positive _ _ _
-  total := by
-    have e : ∑ x : Word n, dyad (other x) (other x) = 1 :=
-      (Equiv.sum_comp (flipWords n) (fun x => dyad x x)).trans (sum_dyad n)
-    rw [Fintype.sum_prod_type]
-    simp only [sum_piece,← Finset.smul_sum,sum_add_distrib,e,sum_dyad]
-    rw [← two_smul ℝ (1:Op n),smul_smul]
-    norm_num
+def measure (n : ℕ) : WordPOVM n (Label n) :=
+  POVM.ofMatrices (fun a => piece a.1 (other a.1) (tick a.2))
+    (fun _ => positive _ _ _)
+    (by
+      have e : ∑ x : Word n, dyad (other x) (other x) = 1 :=
+        (Equiv.sum_comp (flipWords n) (fun x => dyad x x)).trans (sum_dyad n)
+      rw [Fintype.sum_prod_type]
+      simp only [sum_piece,← Finset.smul_sum,sum_add_distrib,e,sum_dyad]
+      rw [← two_smul ℝ (1:Op n),smul_smul]
+      norm_num)
 
 def scores (n : ℕ) : ListFn (Seeds n) (Label n) :=
   fun a => testMap n (off a.1 (other a.1) (tick a.2))

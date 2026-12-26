@@ -1,5 +1,8 @@
-import Merge.Lending
+module
 
+public import Merge.Lending
+
+@[expose] public section
 /-! A genuine three-outcome measurement for testing the cost of
 conditioning on a single cut and fixed coordinate phases. -/
 noncomputable section
@@ -22,7 +25,7 @@ theorem distinct (hn : 0 < n) : lo n ≠ hi n := by
   exact zero_ne_one e
 
 theorem positive (hn : 0 < n) (b : ℝ) (hb : b^2 = 1) : (effect n b).PosSemidef := by
-  let v : Matrix (Word n) Unit ℂ := fun x _ =>
+  let v : Matrix (Word n) Unit ℂ := Matrix.of fun x _ =>
     if x=lo n then 1 else if x=hi n then b*Complex.I else 0
   have bn : (b:ℂ)^2 = 1 := by exact_mod_cast hb
   have mul : (b:ℂ)*Complex.I*conj ((b:ℂ)*Complex.I) = 1 := by
@@ -33,13 +36,13 @@ theorem positive (hn : 0 < n) (b : ℝ) (hb : b^2 = 1) : (effect n b).PosSemidef
     congr 1
     ext x y
     simp only [Matrix.add_apply,Matrix.smul_apply,Matrix.sub_apply,Matrix.mul_apply,
-      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,smul_eq_mul,v,dyad]
+      Matrix.conjTranspose_apply,Complex.star_def,Fintype.sum_unique,smul_eq_mul,v,Matrix.of_apply,dyad]
     split_ifs <;> simp only [mul,map_one,map_zero,zero_mul,mul_zero,mul_one,one_mul,
       sub_zero,add_zero,zero_add] <;>
       first | rfl | (exfalso; have := distinct hn; subst_vars; simp_all; done) |
         (rw [map_mul,Complex.conj_ofReal,Complex.conj_I]; ring)
   rw [e]
-  exact psd_scale (posSemidef_self_mul_conjTranspose _) (by norm_num)
+  exact Matrix.PosSemidef.smul (posSemidef_self_mul_conjTranspose _) (by norm_num)
 
 theorem residual (hn : 0 < n) :
     ((1:Op n) - effect n 1 - effect n (-1)).PosSemidef := by
@@ -53,19 +56,19 @@ theorem residual (hn : 0 < n) :
   rw [h,posSemidef_diagonal_iff]
   intro x; unfold d; split <;> norm_num
 
-def measurement (hn : 0 < n) : POVM n (Fin 3) where
-  op := ![effect n 1,effect n (-1),1-effect n 1-effect n (-1)]
-  positive := by
-    intro i
-    fin_cases i
-    · exact positive hn 1 (by norm_num)
-    · exact positive hn (-1) (by norm_num)
-    · exact residual hn
-  total := by rw [Fin.sum_univ_three]; simp
+def measurement (hn : 0 < n) : WordPOVM n (Fin 3) :=
+  POVM.ofMatrices (![effect n 1,effect n (-1),1-effect n 1-effect n (-1)])
+    (by
+      intro i
+      fin_cases i
+      · exact positive hn 1 (by norm_num)
+      · exact positive hn (-1) (by norm_num)
+      · exact residual hn)
+    (by rw [Fin.sum_univ_three]; simp)
 
 theorem dyad_eval {Ω : Type} [TopologicalSpace Ω] (R : Site Ω n)
     (i j : Word n) (z : Ω) : evalC R (dyad i j) z = tensor R j i z := by
-  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,dyad,ite_mul,zero_mul,one_mul,sum_ite_eq',mem_univ,ite_true]
+  simp only [evalC,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul,dyad,ite_mul,zero_mul,one_mul]
   simp
 
 theorem effect_eval {Ω : Type} [TopologicalSpace Ω] (R : Site Ω n) (z : Ω)

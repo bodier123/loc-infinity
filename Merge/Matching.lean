@@ -1,6 +1,9 @@
-import Merge.Normalize
-import Merge.Lending
+module
 
+public import Merge.Normalize
+public import Merge.Lending
+
+@[expose] public section
 /-!
 Every list of allowed scores has the same pair differences as the
 probabilities of a single Bob POVM up to a common positive factor.
@@ -14,8 +17,8 @@ namespace Werner.Merge
 variable {n : ℕ} {A : Type} [Fintype A] [Nonempty A]
 
 theorem matching_povm (H : A → Op n) (hh : ∀ i, (H i).IsHermitian) :
-    ∃ (D : POVM n A) (c : ℝ), 0 < c ∧
-      ∀ i j, D.op i - D.op j = c • (H i - H j) := by
+    ∃ (D : WordPOVM n A) (c : ℝ), 0 < c ∧
+      ∀ i j, D.effects i - D.effects j = c • (H i - H j) := by
   let m : ℝ := Fintype.card A
   have hm : 0 < m := by unfold m; positivity
   let avg := m⁻¹ • (∑ i, H i)
@@ -35,10 +38,10 @@ theorem matching_povm (H : A → Op n) (hh : ∀ i, (H i).IsHermitian) :
   have hk : 0 < K := by unfold K; positivity
   let t := 1/(2*K)
   have ht : 0 < t := by unfold t; positivity
-  have tk : t*K = 1/2 := by unfold t; field_simp; ring
+  have tk : t*K = 1/2 := by unfold t; field_simp
   let op (i) : Op n := (2/m) • ((1/2:ℝ) • (1 : Op n) + t • B i)
   have pos (i : A) : (op i).PosSemidef := by
-    apply psd_scale _ (show 0 ≤ 2/m by positivity)
+    apply Matrix.PosSemidef.smul _ (show 0 ≤ 2/m by positivity)
     apply shifted_positive (herm i)
     intro k
     have absle : |(herm i).eigenvalues k| ≤ K := by
@@ -56,7 +59,7 @@ theorem matching_povm (H : A → Op n) (hh : ∀ i, (H i).IsHermitian) :
       card_univ,← Nat.cast_smul_eq_nsmul ℝ,smul_smul,smul_smul]
     change (2/m * m * (1/2)) • (1:Op n) = 1
     rw [show 2/m * m * (1/2) = 1 by field_simp,one_smul]
-  refine ⟨⟨op,pos,total⟩,(2/m)*t,by positivity,?_⟩
+  refine ⟨POVM.ofMatrices op pos total,(2/m)*t,by positivity,?_⟩
   intro i j
   change op i - op j = _
   simp only [op,← smul_sub,add_sub_add_left_eq_sub, B, sub_sub_sub_cancel_right,smul_smul]
@@ -81,16 +84,16 @@ theorem signedTotal_scale {Ω B : Type} [TopologicalSpace Ω] [Fintype B]
   · simp [b]
   rw [h _ _ _ a b,abs_mul,abs_of_nonneg hc,mul_left_comm]
 
-theorem matching_total (M : POVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
-    ∃ (D : POVM n A) (c : ℝ), 0 < c ∧
-      (law n).E (signedTotal (signedRow M) (fun i => response (bob n) (D.op i))) =
+theorem matching_total (M : WordPOVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A) :
+    ∃ (D : WordPOVM n A) (c : ℝ), 0 < c ∧
+      (law n).E (signedTotal (signedRow M) (fun i => response (bob n) (D.effects i))) =
         c * (law n).E (signedTotal (signedRow M) r) := by
   obtain ⟨H,hh,hH⟩ := ray_hermitian_list (raysB n) (h:=r) (fun i => hr i (Set.mem_univ _))
   obtain ⟨D,c,hc,hD⟩ := matching_povm H hh
   refine ⟨D,c,hc,?_⟩
-  let g := fun i => testMap n (D.op i)
+  let g := fun i => testMap n (D.effects i)
   have diff (i j) : g i - g j = c • (r i-r j) := by
-    change testMap n (D.op i) - testMap n (D.op j) = _
+    change testMap n (D.effects i) - testMap n (D.effects j) = _
     rw [← map_sub,hD,map_smul,map_sub]
     exact congrArg (fun x => c • x) (congrArg₂ (· - ·) (hH i) (hH j))
   have e : signedTotal (signedRow M) g = c • signedTotal (signedRow M) r := by
@@ -100,10 +103,10 @@ theorem matching_total (M : POVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testS
   change (law n).E (signedTotal _ g) = _
   rw [e,map_smul,smul_eq_mul]
 
-theorem negative_matching (M : POVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A)
+theorem negative_matching (M : WordPOVM n A) (r : ListFn (Seeds n) A) (hr : r ∈ testSpace n A)
     (neg : (law n).E (signedTotal (signedRow M) r) < 0) :
-    ∃ D : POVM n A, (law n).E (signedTotal (signedRow M)
-      (fun i => response (bob n) (D.op i))) < 0 := by
+    ∃ D : WordPOVM n A, (law n).E (signedTotal (signedRow M)
+      (fun i => response (bob n) (D.effects i))) < 0 := by
   obtain ⟨D,c,hc,hd⟩ := matching_total M r hr
   exact ⟨D, hd.trans_lt (mul_neg_of_pos_of_neg hc neg)⟩
 

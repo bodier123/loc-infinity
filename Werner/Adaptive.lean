@@ -1,5 +1,8 @@
-import Werner.Bell
+module
 
+public import Werner.Bell
+
+@[expose] public section
 /-!
 Fresh adaptive blocks. This is a score-level composition theorem.
 Every split must disintegrate the *same* root prior. A branch's signed
@@ -77,14 +80,14 @@ variable [Fintype X] [Fintype Y] [Fintype A] [Fintype B] [Nonempty A] [Nonempty 
 theorem adaptive_local {cap : ℕ} (ok : Handles cap)
     (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (tree : ∀ (g : Behavior X Y A B) (x : X),
-      Play cap μ (rowScore P g x) (best R g x)) : IsLocal P :=
+      Play cap μ (rowScore P g x) (best R g x)) : InLocalHull P :=
   local_of_rows P μ R fun g x => (tree g x).sound ok
 
 /-- No depth or total-site bound. The input is a derivation for each reward
 and row. Physical realization of these derivations is an additional obligation. -/
 theorem adaptive231 (P : Behavior X Y A B) (μ : Mean Ω) (R : Bob Ω Y B)
     (tree : ∀ (g : Behavior X Y A B) (x : X),
-      Play 231 μ (rowScore P g x) (best R g x)) : IsLocal P :=
+      Play 231 μ (rowScore P g x) (best R g x)) : InLocalHull P :=
   adaptive_local handles231 P μ R tree
 
 end Werner

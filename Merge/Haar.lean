@@ -1,7 +1,10 @@
-import Merge.HaarSchedule
-import Merge.ReplayAudit
-import Merge.Current
+module
 
+public import Merge.HaarSchedule
+public import Merge.ReplayAudit
+public import Merge.Current
+
+@[expose] public section
 /-! The schedule is a theorem. The estimate for the physical Haar frame is
 an input here. Its proof, including the integer certificates, is in paper/haar.tex. -/
 
@@ -11,7 +14,7 @@ variable {n : ℕ} {Ω A : Type} [TopologicalSpace Ω] [Fintype A] [Nonempty A]
 
 /-- Quantifier order matters. A single frame must work for all Alice settings. -/
 def Estimates (F : Frame Ω n) : Prop :=
-  ∀ {A : Type} [Fintype A] [Nonempty A] (M : POVM n A), PairEstimate F M (error n)
+  ∀ {A : Type} [Fintype A] [Nonempty A] (M : WordPOVM n A), PairEstimate F M (error n)
 
 theorem retention1024 (hn : n ≤ 1024) : 29/100 < retained (error n) := by
   have t := (errors hn).2
@@ -24,14 +27,14 @@ theorem retention1026 (hn : n ≤ 1026) : 178/1000 < retained (error n) := by
 
 variable (F : Frame Ω n)
 
-theorem repair (M : POVM n A) (hn : n ≤ 1026) (h : PairEstimate F M (error n)) :
+theorem repair (M : WordPOVM n A) (hn : n ≤ 1026) (h : PairEstimate F M (error n)) :
     ∃ J : Joint F.μ A, (∀ r ∈ tests F A, J.law r = value F.μ (signed F M) r) ∧
       ∀ r, (∀ i z, 0 ≤ r i z) →
         retained (error n)*value F.μ
           (clip (signed F M) (response_sum _ M F.trace_kernel)) r ≤ J.law r :=
   pair_repair F M (extended_errors hn).1 (extended_errors hn).2 h
 
-theorem exact_row (M : POVM n A) (hn : n ≤ 1026) (h : PairEstimate F M (error n)) :
+theorem exact_row (M : WordPOVM n A) (hn : n ≤ 1026) (h : PairEstimate F M (error n)) :
     Exact F M := by
   obtain ⟨J,he,_⟩ := repair F M hn h
   exact ⟨J,he⟩

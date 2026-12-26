@@ -1,5 +1,8 @@
-import Merge.Angular.Operators
+module
 
+public import Merge.Angular.Operators
+
+@[expose] public section
 /-! Independent one-site measurements can be coarse-grained to the event
 that every site answered true. These lemmas use an arbitrary finite seed
 type, so they also apply to the older Frame construction. -/
@@ -15,8 +18,8 @@ def wordOp (M : Fin n → Op 1) : Op n :=
 
 theorem word_pos (M : Fin n → Op 1) (h : ∀ k, (M k).PosSemidef) :
     (wordOp M).PosSemidef := by
-  choose B e using fun k => posSemidef_iff_eq_conjTranspose_mul_self.mp (h k)
-  apply posSemidef_iff_eq_conjTranspose_mul_self.mpr
+  choose B e using fun k => psd_iff_gram.mp (h k)
+  apply psd_iff_gram.mpr
   refine ⟨wordOp B,?_⟩
   ext i j : 1
   have p (k : Fin n) : M k (fun _ => i k) (fun _ => j k) =
@@ -31,13 +34,13 @@ theorem word_pos (M : Fin n → Op 1) (h : ∀ k, (M k).PosSemidef) :
   rw [Matrix.mul_apply]
   simp only [wordOp,p,Fintype.prod_sum,Matrix.conjTranspose_apply,star_prod,prod_mul_distrib]
 
-private theorem word_sum (M : POVM 1 Bool) (n : ℕ) :
-    ∑ f : Fin n → Bool, wordOp (fun k => M.op (f k)) = 1 := by
+private theorem word_sum (M : WordPOVM 1 Bool) (n : ℕ) :
+    ∑ f : Fin n → Bool, wordOp (fun k => M.effects (f k)) = 1 := by
   ext i j : 1
   simp only [Matrix.sum_apply,wordOp]
-  rw [← Fintype.prod_sum (fun k b => M.op b (fun _ => i k) (fun _ => j k)), Matrix.one_apply]
-  have e (a b : Letter) : (∑ t, M.op t (fun _ => a) (fun _ => b)) = if a=b then 1 else 0 := by
-    rw [← Matrix.sum_apply,M.total,Matrix.one_apply]
+  rw [← Fintype.prod_sum (fun k b => M.effects b (fun _ => i k) (fun _ => j k)), Matrix.one_apply]
+  have e (a b : Letter) : (∑ t, M.effects t (fun _ => a) (fun _ => b)) = if a=b then 1 else 0 := by
+    rw [← Matrix.sum_apply,M.sum_eq_one,Matrix.one_apply]
     simp only [show ((fun _ : Fin 1 => a) = fun _ => b) ↔ a = b from
       ⟨fun h => congrFun h 0, fun h => by rw [h]⟩]
   simp only [e]
@@ -47,27 +50,20 @@ private theorem word_sum (M : POVM 1 Bool) (n : ℕ) :
     rw [if_neg t]
     exact prod_eq_zero (mem_univ k) (if_neg h)
 
-private theorem psd_sum {ι : Type} (s : Finset ι) (f : ι → Op n) (h : ∀ i, (f i).PosSemidef) :
-    (∑ i ∈ s, f i).PosSemidef := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [sum_empty]; exact PosSemidef.zero
-  | @insert i s hi ih => rw [sum_insert hi]; exact (h i).add ih
-
-def allYes (M : POVM 1 Bool) (n : ℕ) : POVM n Bool where
-  op b := if b then wordOp (n:=n) (fun _ => M.op true) else 1 - wordOp (n:=n) (fun _ => M.op true)
-  positive := by
-    intro b
-    cases b
-    · let f := fun _ : Fin n => true
-      let Q := fun g : Fin n → Bool => wordOp (fun k => M.op (g k))
-      have e : (∑ g ∈ univ.erase f, Q g) + Q f = 1 :=
-        (sum_erase_add _ _ (mem_univ f)).trans (word_sum M n)
-      change (1 - Q f).PosSemidef
-      rw [← eq_sub_of_add_eq e]
-      exact psd_sum _ Q fun g => word_pos _ fun k => M.positive (g k)
-    · exact word_pos _ fun _ => M.positive true
-  total := by simp [Fintype.sum_bool]
+def allYes (M : WordPOVM 1 Bool) (n : ℕ) : WordPOVM n Bool :=
+  POVM.ofMatrices (fun b => if b then wordOp (n:=n) (fun _ => M.effects true) else 1 - wordOp (n:=n) (fun _ => M.effects true))
+    (by
+      intro b
+      cases b
+      · let f := fun _ : Fin n => true
+        let Q := fun g : Fin n → Bool => wordOp (fun k => M.effects (g k))
+        have e : (∑ g ∈ univ.erase f, Q g) + Q f = 1 :=
+          (sum_erase_add _ _ (mem_univ f)).trans (word_sum M n)
+        change (1 - Q f).PosSemidef
+        rw [← eq_sub_of_add_eq e]
+        exact Matrix.posSemidef_sum _ fun g _ => word_pos _ fun k => M.pos (g k)
+      · exact word_pos _ fun _ => M.pos true)
+    (by simp)
 
 variable {S : Type} [TopologicalSpace S]
 

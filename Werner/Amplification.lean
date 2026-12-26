@@ -1,6 +1,9 @@
-import Werner.Bell
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
 
+public import Werner.Bell
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 /-!
 Asymptotic bookkeeping, with every physical and repetition hypothesis visible.
 The unbounded-cap theorem needs only arbitrarily late large caps if a block
@@ -70,9 +73,9 @@ theorem no_amplification {games : Games} {cap : ℕ → ℕ} {F : ℕ → ℝ} {
 /-- Conditional locality corollary. The input 'amp' is the physical
 amplification implication, not a theorem supplied by the arithmetic module. -/
 theorem growing_cap {games : Games} {cap : ℕ → ℕ} {F : ℕ → ℝ}
-    {X Y A B : Type} {P : Behavior X Y A B} {b : ℕ}
+    {X Y A B : Type} [Fintype X] [Fintype Y] [Fintype A] [Fintype B] {P : Behavior X Y A B} {b : ℕ}
     (hb : 0 < b) (reach : Reaches cap) (sub : Sublinear F)
-    (up : Upper games cap F) (amp : ¬ IsLocal P → Amplifies games b) : IsLocal P := by
+    (up : Upper games cap F) (amp : ¬ InLocalHull P → Amplifies games b) : InLocalHull P := by
   by_contra h
   exact no_amplification hb (reach b) sub up (amp h)
 

@@ -1,4 +1,8 @@
-import Dichotomy.Game
+module
+
+public import Dichotomy.Game
+
+@[expose] public section
 /-! Explicit two-outcome amplification with no threshold theorem as input. -/
 noncomputable section
 open Real Filter Topology
@@ -89,7 +93,7 @@ theorem amplifyOdds (e : G.T 1) {a b r : ℝ}
       change G.P u - ((1-p)*G.P x + p*G.P y) ≤ r^m*r/s
       calc
         _ ≤ (1-p)*(r^m/(s*a)) + p*(r^m/(s*b)) := by linarith
-        _ = r^m/s*((1-p)/a+p/b) := by field_simp; ring
+        _ = r^m/s*((1-p)/a+p/b) := by field_simp
         _ ≤ r^m/s*r := mul_le_mul_of_nonneg_left iv (div_nonneg rm hs.le)
         _ = _ := by ring
     · apply (wh _ _ xh yh (by gcongr)).trans
