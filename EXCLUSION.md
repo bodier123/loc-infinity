@@ -1,6 +1,6 @@
 # A Bell violation from one-sided exclusions
 
-**Lean result.** [Program.blocks](Solution/Blocked.lean) shows that some finite power fails the full local-table test below. The two laboratories can have different dimensions. The proof allows a different law on tables for every number of copies and every pair of menus. The result applies even if the available sets of vectors are arbitrarily ill-conditioned.
+**Lean result.** [Program.blocks](Solution/Blocked.lean) shows that some finite power fails the full local-table test below. [Program.nonlocal](Solution/ExclusionBell.lean) proves the corresponding negation of `localPowersOn` for a QuantumLib state. The two laboratories can have different dimensions. The proof allows a different law on tables for every number of copies and every pair of menus. The result applies even if the available sets of vectors are arbitrarily ill-conditioned.
 
 ## Criterion
 
