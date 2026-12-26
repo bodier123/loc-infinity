@@ -51,7 +51,7 @@ private theorem polar (u v : Vec ι) :
   apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im] <;> ring
 
 omit [Fintype ι] in
-private theorem complete_eval {V : Finset (Vec ι)} (hv : Complete V)
+theorem complete_eval {V : Finset (Vec ι)} (hv : Complete V)
     (L : Mat ι →ₗ[ℂ] ℂ) (h : ∀ v ∈ V, L (proj v) = 0) (i j : ι) :
     L (Matrix.single i j 1) = 0 := by
   have e := congrArg L (polar (basis i) (basis j))

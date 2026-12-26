@@ -145,7 +145,7 @@ theorem dist_avg (hw : ∀ u, 0 ≤ w u) (hm : mass w = 1) {δ ε b : ℝ}
   linarith
 
 omit [Nonempty X] in
-private theorem slow_block (hw : ∀ u, 0 ≤ w u) (hm : mass w = 1)
+theorem slow_block (hw : ∀ u, 0 ≤ w u) (hm : mass w = 1)
     {b : ℝ} {M : ℕ} (hb : 1 < M * b) (n : ℕ) :
     ∃ s : ℕ, s+n ≤ M*n ∧
       D.walk (s+n) D.energy w ≤ D.walk s D.energy w + b := by
@@ -162,7 +162,7 @@ private theorem slow_block (hw : ∀ u, 0 ≤ w u) (hm : mass w = 1)
     _ hw).trans_eq ((D.walk_mass _ w).trans hm)))
 
 omit [Nonempty X] [Nonempty Y] in
-private theorem cost_le {F : (Fin n → X × Y) → ℝ} {C : ℝ}
+theorem cost_le {F : (Fin n → X × Y) → ℝ} {C : ℝ}
     (hF : ∀ z, |F z| ≤ C) (v : Ω → ℝ) :
     (∑ z, D.word v z * F z) ≤ mass v *
       (∑ z, iid (recordLaw (D.predict v)) z * F z) + D.dist v v n * C := by

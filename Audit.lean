@@ -6,7 +6,7 @@ import Solution.SpinSeparation
 import Solution.SpinTail
 import Solution.Matching.Spin
 import Solution.Repetition.Powers
-import Solution.Steering.Switch
+import Solution.Steering.Negative
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -539,3 +539,13 @@ example {H K : Type} [Fintype H] [DecidableEq H] [Fintype K] [DecidableEq K]
     {ρ : MState (H × K)} (loc : Merge.localPowersOn ρ) (h : ¬ Simple ρ.m) :
     HasNegative :=
   switch_lab loc h
+
+-- The two cases together apply to unrestricted local models.
+-- The first conclusion is an auxiliary Hermitian matrix.
+example (h : ¬ Merge.LocEqSep) : Steering.HasNegative :=
+  Steering.negative_of_counterexample h
+
+example {H K : Type} [Fintype H] [DecidableEq H] [Fintype K] [DecidableEq K]
+    {ρ : MState (H × K)} (s : Repetition.SlowPowers ρ)
+    (he : ¬ QIT.IsSeparable.{0,0,0} ρ) : Steering.HasNegative :=
+  Steering.negative_of_slow s he

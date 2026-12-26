@@ -82,17 +82,15 @@ $$
 $$
 Define $R$ by $\operatorname{Tr}[X R(Y)]=\operatorname{Tr}[W(X\otimes Y)]$. It is a positive map from matrices on $B$ to matrices on $A$. Put $Z=(\mathrm{id}\otimes R)(\rho)$ on $A\otimes A$. The product refinement makes (1) immediate by applying $R$ to each factor of every hidden operator. No positivity on entangled inputs to $R^{\otimes n}$ is needed. Since $\operatorname{Tr}[F(X\otimes R(Y))]=\operatorname{Tr}[X R(Y)]$, linearity gives (2).
 
+**Lean.** [Simple.stable](Solution/Steering/Refinement.lean) proves the product refinement in dual form. [random_psd](Solution/Steering/RandomMarginal.lean) uses a finite informationally complete measurement and a squared prediction error in place of entropy. The list length is uniform over all hidden states and all choices from the fixed test family at each placement. [Stable.post_map](Solution/Steering/Post.lean) applies the positive map to product factors. [negative_of_slow and negative_of_counterexample](Solution/Steering/Negative.lean) combine the two cases to prove the negative-swap conclusion directly from the slow-overlap hypothesis on an entangled state or from `¬ Merge.LocEqSep`.
+
 ## Turning the auxiliary operator into a physical Werner state
 
-Assume (1) and (2), in dimension $d$ on each side. The dimension is at least two since (1) implies nonnegative trace. The operator
-$$
- Z_0=dI-F
-$$
-is positive definite, separable and has zero swap expectation. Indeed its normalization is the average of orthogonal pairs of pure states rotated together. Hence $Z+\lambda Z_0$ is positive definite for large $\lambda$, with strictly negative swap expectation.
+Assume (1) and (2), in dimension $d$ on each side. The dimension is at least two since (1) implies nonnegative trace, which equals the swap expectation in dimension one.
 
-Adding separable noise keeps (1) at **every** power. Expand the power as a sum over the positions of the noise and a product decomposition of the noise at those positions. On each noise input insert its normalized local state in the joint POVM and trace out those wires. This gives a whole POVM on the remaining input wires, since each substitution is positive on the joint effects and unital. Use (1) there, then tensor the hidden outputs with the noise output states, absorbing scalar weights in the terms. When all wires are noise the untrusted side just uses the resulting scalar probabilities. Adding the lists gives one list for the original menu.
+A mixture of local unitary conjugates preserves (1). For a power of the mixture fix the whole word of conjugations, rotate the input measurements, and rotate the factors of the resulting hidden list on the output. Thus we can average over $U\otimes U$. This average can be taken as a finite convex combination by compactness.
 
-Likewise a mixture of local unitary conjugates preserves (1). For a power of the mixture fix the whole word of conjugations, rotate the input measurements, and rotate the factors of the resulting hidden list on the output. Thus after normalizing $Z+\lambda Z_0$ we can average over $U\otimes U$. This average can be taken as a finite convex combination by compactness. It is the Werner state with the same strictly negative swap expectation. The identity $F^\Gamma=|\Omega\rangle\langle\Omega|$ for $\Omega=\sum_i |ii\rangle$ proves NPT. This proves statement 3.
+**No separable noise is required.** The average is Hermitian of the form $aI+bF$, and the swap expectation $d a+d^2 b$ is unchanged and strictly negative. By (1) at one copy, every product input has nonnegative expectation. Orthogonal vectors give $a\ge0$, and identical vectors give $a+b\ge0$. Thus $b<0$, and the two eigenvalues $a+b$ and $a-b$ are nonnegative. The trace is strictly positive. Normalizing now gives a physical Werner state with exactly the original ratio of swap expectation to trace. The identity $F^\Gamma=|\Omega\rangle\langle\Omega|$ for $\Omega=\sum_i |ii\rangle$ proves NPT. This proves statement 3.
 
 A further consequence is that the dimension can be increased arbitrarily **while keeping the swap expectation fixed**. Embed both labs by the same isometry and twirl again. The input compressions are unital on the embedded space, and the output embeddings preserve product hidden states. Writing $p=-\operatorname{Tr}(F\rho)>0$, the normalized Werner state in dimension $d$ is proportional to
 $$
