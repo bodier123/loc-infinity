@@ -115,3 +115,5 @@ $$
 At a smaller nonnegative $t$, mix this matrix with $I/2$ to scale its first moments by $t/t_{\rm orb}$ without increasing the norm past one. The left side of (4) is exactly the integrated trace pairing of the matrix polynomial with the tensor product of the resulting matrices. Cauchy–Schwarz proves (4) at **every length**, without a product restriction on the coefficients. At the minimizer the displayed product choice attains equality, and at larger $t$ it reverses (4) strictly.
 
 This last argument only bounds a method of estimating the maximum in a random measurement. The matrix $V$ has a negative eigenvalue when $s_* R>1$. Its norm bound cannot be used as a stochastic response in the gap between $1/4$ and (1).
+
+[Arbitrary filters before the random basis](FILTERS.md) lead to a matrix comparison. There is an explicit obstruction to lowering its threshold to $1/5$ by filtering one site at a time, including filters using all five axes.
