@@ -1,5 +1,9 @@
-import Goal
-import Solution.Bell
+module
+
+public import Goal
+public import Solution.Bell
+
+@[expose] public section
 
 open Werner Werner.Merge
 namespace AllCopies
@@ -19,7 +23,7 @@ theorem scale : ∀ C : ℝ, ∃ n : ℕ, 0 < n ∧ ∃ t ∈ Set.Icc (0:ℝ) 1,
   have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
   have lo := div_nonneg hB hn'.le
   let ρ := MState.ofMatrix (family (B/n)) (family_pos lo ht) (family_trace _)
-  have eq : ρ.m = family (B/n) := by rw [ρ,MState.matrix_ofMatrix]
+  have eq : ρ.m = family (B/n) := MState.matrix_ofMatrix _ _ _
   exact ⟨n,hn,B/n,⟨lo,ht⟩,(le_max_left _ _).trans (mul_div_cancel₀ B hn'.ne').ge,
     ρ,eq,(AllN.at_iff eq).mp hl⟩
 

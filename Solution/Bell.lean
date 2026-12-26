@@ -13,7 +13,7 @@ POVM effects over sites is assumed.
 -/
 @[expose] public noncomputable section
 open Finset
-open scoped ComplexConjugate Kronecker
+open scoped ComplexConjugate Kronecker ComplexOrder
 namespace Werner.Triad
 open Werner.Merge Werner.Alignment
 
@@ -61,8 +61,8 @@ theorem local_law {Ω : Type} [Fintype Ω] {d : Draw Ω Single IsRay} (h : Actua
     (e : ℕ → ℝ) (he : 0 ≤ e 0) (last : e n ≤ 1)
     {c : ℝ} (cmp : ∀ k < n, d.Compare (e k) (e (k+1)) c) (hc : 0 ≤ c) :
     AllN.LocalAt n t := by
-  letI : TopologicalSpace Ω := ⊥
-  letI : DiscreteTopology Ω := ⟨rfl⟩
+  let _ : TopologicalSpace Ω := ⊥
+  let _ : DiscreteTopology Ω := ⟨rfl⟩
   intro X Y A B _ _ _ _ _ _ M D
   let p (x : X) (a : A) := response (site n d.K) ((M x).effects a)
   let r : Bob (Sample Ω n) Y B := {
@@ -70,13 +70,14 @@ theorem local_law {Ω : Type} [Fintype Ω] {d : Draw Ω Single IsRay} (h : Actua
     nonneg := by
       intro y b z
       rw [response_eq]
-      exact positive ((D y).pos b) _ (fun i => d.pure _)
-    norm := fun y => response_sum _ (D y) (fun _ z => h.rightTrace _) }
+      exact positive ((D y).pos b) _ (fun i => d.pure (z i))
+    norm := fun y => response_sum (site n d.Q) (D y) (fun s z => h.rightTrace (z s)) }
   refine local_of_matrix_rows _ (lawMean d n) r p (responseMap (site n d.Q))
-    (fun x a y b => exact_readout h _ _ ((M x).pos a).isHermitian)
+    (fun x a y b => exact_readout h ((M x).effects a) ((D y).effects b) ((M x).pos a).isHermitian)
     (fun y b => ⟨(D y).effects b,rfl⟩) ?_
   intro x
-  exact row_of_pairs _ _ (response_sum _ (M x) (fun _ z => h.leftTrace _)) _
+  exact row_of_pairs (lawMean d n) (p x)
+    (response_sum (site n d.K) (M x) (fun s z => h.leftTrace (z s))) (responseMap (site n d.Q))
     (fun i j H => mult_test d H ((M x).pos i) ((M x).pos j) e he last cmp hc)
 
 theorem local_of_schedule (hm : 0 < m) (s : Schedule m n t) : AllN.LocalAt n t := by
