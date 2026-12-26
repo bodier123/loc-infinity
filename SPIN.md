@@ -93,7 +93,7 @@ I used L-BFGS on $D\,\mathrm{mean}_\omega\log\sum_a \exp((BH)_{\omega a})-\langl
 
 ## What the overlap test changes
 
-**Paper.** Page 2 of *Can we restore the pairing?* (Checkpoint 30, 20 December 2026) allows a common mass $\exp(-o(N))$ with a local law for repeated fixed experiments. Uniform independent questions suffice. For the product-ensemble tilt with the Born rule on Bob there is a useful limitation, even with arbitrary interaction terms across repetitions.
+**Paper.** Fix an experiment and repeat it $N$ times with independent uniform questions. Write $P_N$ for the target joint law of questions and answers and $L_N$ for a local law with the same question distribution. The overlap is $\sum_\omega\min(P_N(\omega),L_N(\omega))$. Consider the relaxation that asks for overlap at least $\exp(-o(N))$ for each fixed experiment. Each local response may use the whole question string on its side. For the product-ensemble tilt with the Born rule on Bob, a one-block gap already forces exponentially small overlap, even with arbitrary interaction terms across repetitions.
 
 Fix a block measurement on Alice. If its conditional Bob matrices cannot be realized by any stochastic rule with the specified product prior, a finite-dimensional separating functional $H_a$ gives a strict gap
 $\sum_a\mathrm{Tr}(H_a T_a)>\mathbb E_z\max_a\mathrm{Tr}(H_a Q_z)$,
@@ -203,7 +203,7 @@ In particular the positive-moment test on the sphere is an obligation even for a
 
 ### The overlap test with arbitrary quantum states on Bob
 
-The same limit holds if the models only aim at the overlap on page 2, provided Bob still measures the prescribed POVMs on a hidden density matrix. Here that matrix can be entangled across all repetitions. Only a single fixed informationally complete measurement on each block is needed.
+The same limit holds if the models only aim at the [subexponential overlap above](#what-the-overlap-test-changes), provided Bob still measures the prescribed POVMs on a hidden density matrix. Here that matrix can be entangled across all repetitions. Only a single fixed informationally complete measurement on each block is needed.
 
 Indeed suppose a finite Alice assemblage on one block has no local hidden state model. The available assemblages form the convex hull of a compact set of deterministic Alice tables and Bob states. Separate strictly and write the separating matrices as real linear combinations of the effects of Bob's informationally complete POVM. With uniform Alice questions $\pi$, this yields a bounded score $g(x,a,b)$ with mean $\mu$ on the target and mean at most $\omega<\mu$ for every deterministic Alice response and every Bob state.
 

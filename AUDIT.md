@@ -2,6 +2,24 @@
 
 **Open.** For $W=(23I-3F)/1448$, every finite Bell experiment with arbitrary joint POVMs is local through **119 copies in Lean** and **1,026 copies on paper**. The state is entangled. No argument here establishes locality at every length or exhibits a Bell violation.
 
+## All-copy and spin branch review
+
+The base for this review was [main after #7 and #8](https://github.com/bodier123/loc-infinity/tree/b74a426d5f036de969a073e69fd979979aae15fc). There were three published research branches and no open pull requests. None changed the [five questions](checks/judge/Challenge.lean), their [pinned dependencies](checks/judge/project.tree) or the [Comparator workflow](.github/workflows/comparator.yml).
+
+| Reviewed head | Disposition |
+| --- | --- |
+| [`research/all-copy-locality`](https://github.com/bodier123/loc-infinity/tree/a2087f701ad650ffd95620cfac595dcdd1b4ea29) | All 21 Lean files are identical in the spin branch. The spin branch carries that history once, including the signed-response obstruction and the proof of `scale`. |
+| [`research/scale-precheck`](https://github.com/bodier123/loc-infinity/tree/8f2e27f451b99cd57ede203a58138e5335237bb7) | The only additional change is a temporary Makefile target. Its check now runs in [the standard all-copy client](checks/AllN.lean). The separate recipe rewrote a copy of that client and left a second Lake configuration behind. |
+| [`research/spin-tilt`](https://github.com/bodier123/loc-infinity/tree/bdb7ba03af56bbf4878a86c0751e8577671a39a4) | Includes the first branch, [one-sided exclusion](EXCLUSION.md), the spin proofs, exact checks, numerical searches and the [research log](RESEARCH.md). The local `research/one-sided-exclusion` patch is already present as [`ec92942`](https://github.com/bodier123/loc-infinity/commit/ec9294228ed8cd9ceb3e844999d482f80c08d109). |
+
+**Lean and Comparator.** [`AllCopies.scale`](Solution.lean) passed the [trusted run](https://github.com/bodier123/loc-infinity/actions/runs/51882542479/job/160405081595) at `a2087f7`. For each fixed $C\ge0$, [`Triad.eventually_local`](Solution/Bell.lean) gives unrestricted locality at $t=C/n$ for every sufficiently large $n$. The starting length depends on $C$. The other four gates and N12 remain open.
+
+**Different conclusions for the same table.** [Lean](Solution/SpinSeparation.lean) proves that for $1/\sqrt{15}<t\le1/3$ the finite sign experiments are Bell local at every length, while their moments eventually exclude every mixture of honest product responses. A Bell strategy can answer a setting without measuring a hidden quantum state. The [paper bound](LIMIT.md) on the latter approach improves on [GHZ](HONEST.md) using different measurements. Neither obstruction reaches the fixed candidate $t=21/100$.
+
+**Exact checks and numerical diagnostics.** The [rational replay](scripts/spin_replay.py) verifies 184 components for Pauli stabilizer bases through four registers at $1/3$. The [continuous-sphere argument](HONEST.md#certificate-at-one-third-for-the-whole-stabilizer-scan) is on paper. The apparent $0.326$ crossing outside that family was a sampling artifact. [Fresh signs and a held-out retest](HONEST.md#search-outside-stabilizer-bases) removed it. No general four-register conclusion follows from either result.
+
+**Build coverage.** [#9](https://github.com/bodier123/loc-infinity/pull/9) extends `make build` to every `Solution` module, even helpers outside the root import graph. [Audit.lean](Audit.lean) checks reachability and transitive axioms. [Replay.lean](checks/Replay.lean) reads the private proof bodies, including the research independent of `scale`. The [earlier verification counts](#verification-on-the-reviewed-heads) below describe the pre-research trees.
+
 ## Pull request review
 
 **Correction required in the inputs.** A claim labeled open in four branches has a [counterexample](#the-all-order-counterexample). The corrected [paper](paper/Alignment.tex) and [Lean proof](Merge/MaskLimit.lean) retain the order cutoff.
@@ -50,7 +68,7 @@ $$
 | Lean | $n s(n)$ unbounded on a certified schedule | Equivalent, over schedules, to arbitrarily large $nt$ with a physical local model at length $n$. As a scalar rate, unbounded total strength allows a zero limsup. |
 | Lean | $\limsup s(n)>0$ on a certified schedule | Equivalent, over schedules, to all-power locality for some fixed entangled Werner state in this family. This would refute `LocEqSep8`. |
 | Lean | $\limsup s(n)\ge1$ on a certified schedule | Equivalent, over schedules, to all-power locality of $W$ itself. A schedule can approach one from below. |
-| Open | Produce such a certificate, or directly prove $\neg\mathrm{LocEqSep8}$ | A direct refutation can use any state in the dimension-eight conjecture. |
+| Open | Produce a certificate with positive limsup, or directly prove $\neg\mathrm{LocEqSep8}$ | A direct refutation can use any state in the dimension-eight conjecture. |
 
 **Lean, combining #5 and #6.** [`cofinal_below_iff`](Merge/AllN/Criteria.lean) avoids schedules entirely. It suffices that for each fixed $0<t<1/181$ and each $m\ge120$ some $n\ge m$ works at that $t$. The successful lengths may depend on $t$. Use #5 through 119, discard to $m$ above that, then use closedness at $1/181$. Conversely, locality of $W$ implies this criterion by dilution. **Open.** There is no proof here of the required cofinal sets.
 
@@ -91,7 +109,7 @@ In #2, 133 of the excluded entries were compiler-generated unsafe axioms. The ot
 
 Each proof tree passed the local Lean build, the axiom audit and kernel replay. The combined tree passed `make full`, including both meshes of the 721, 725 and 1,026 calculations. The seven TeX notes built with no unresolved references. Regeneration reproduced `Werner/Tail.lean` byte for byte. A separate client checked the raw joint Born table. A comparison of printed types preserved all 3,138 distinct public names from #5. Of 3,137 from #6, 3,134 matched, including every new all-copy declaration. The three changes in [Goal](Goal.lean) strengthen prior results. `pair_failure_with_locality` now goes to 119 instead of 30, `from_120_iff` replaces `from_fifty_one_iff`, and `violation_iff` raises the first possible failure from 51 to 120. A separate Lean client derived all three old statements from this tree. The kernel checked the proof bodies separately.
 
-The [all-copy checker](checks/AllN.lean) rejected the 119-copy theorem and the inverse-length locality theorem when submitted as proofs for W at every length. It also rejected a conditional proof, an admitted proof, an unsafe declaration, an extra axiom and the equivalence theorems themselves. The [submission loader](checks/judge/stage.py) staged nested modules from an exact Git commit in isolation. It rejected a missing entry file, abbreviated revision, non-commit object, conflicting destination, symbolic link and compiled input. This tests source selection only. No unconditional all-copy solution was submitted to Comparator.
+The [all-copy checker](checks/AllN.lean) rejected the 119-copy theorem and the inverse-length locality theorem when submitted as proofs for W at every length. It also rejected a conditional proof, an admitted proof, an unsafe declaration, an extra axiom and the equivalence theorems themselves. The [submission loader](checks/judge/stage.py) staged nested modules from an exact Git commit in isolation. It rejected a missing entry file, abbreviated revision, non-commit object, conflicting destination, symbolic link and compiled input. This tested source selection only. No unconditional all-copy solution was submitted in that review. The later [accepted rate result](#all-copy-and-spin-branch-review) allows the state to vary.
 
 For the **stand-alone #4 port**, the additional `lake check --paranoid` run reported acceptance by Lean paranoid, lean4lean, nanoda, con-leche, con-ron and the default Lean kernel. The independent checkers have different export and axiom handling. These results apply only to that port.
 

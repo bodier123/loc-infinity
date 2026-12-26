@@ -1,6 +1,6 @@
 # Trying to construct the joint response at $t=21/100$
 
-I use the [moment formulation](HONEST.md#what-is-being-optimized). Alice sees her whole POVM. The labels are uniform independent $z_i\in S^4$. For a product of Bob states $Q_{z_i}=(I+z_i\cdot\Gamma)/4$ it suffices to reproduce the moments against all spin words, including the identity at any subset of sites.
+**Paper analysis.** An exact response for arbitrary joint measurements at this strength remains open. I use the [moment formulation](HONEST.md#what-is-being-optimized). Alice sees her whole POVM. The labels are uniform independent $z_i\in S^4$. For a product of Bob states $Q_{z_i}=(I+z_i\cdot\Gamma)/4$ it suffices to reproduce the moments against all spin words, including the identity at any subset of sites.
 
 ## How far a matrix estimate would go
 

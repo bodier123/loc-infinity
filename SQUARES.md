@@ -1,6 +1,6 @@
 # Turning a sum of squares into one failing score
 
-**Paper.** The construction uses arbitrary lengths. It gives a binary measurement with scores zero and $-g$, $g\ge0$, above $1/(1+2\sqrt2)=0.261203\ldots$ by the [complex argument](#complex-coefficients-give-a-stronger-test). This is a different obstruction from [the stronger numerical bound using many answers](LIMIT.md). Here even the image of a **single nonnegative multiaffine function** acquires a negative eigenvalue. The real linear construction below has an exact limit of $1/\sqrt{13}$ regardless of how many registers it couples.
+**Paper.** The construction uses arbitrary lengths. It gives a binary measurement with scores zero and $-g$, $g\ge0$, above $1/(1+2\sqrt2)=0.261203\ldots$ by the [complex argument](#complex-coefficients-give-a-stronger-test). This is a different obstruction from [the sharper paper bound using many answers](LIMIT.md). Here even the image of a **single nonnegative multiaffine function** acquires a negative eigenvalue. The real linear construction below has an exact limit of $1/\sqrt{13}$ regardless of how many registers it couples.
 
 ## Amplification
 

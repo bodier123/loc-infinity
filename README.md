@@ -1,10 +1,34 @@
-# Can this Werner state stay Bell local at every tensor power?
+# Can an entangled state stay Bell local at every tensor power?
 
-**Open.** For $W=(23I-3F)/1448$ on $\mathbb C^8\otimes\mathbb C^8$, where $F$ swaps the factors, the current bounds for **unrestricted** Bell experiments are **119 copies in Lean** and **1,026 copies on paper**. No Bell violation is known here. The swap expectation $-1/181$ proves [entanglement](Merge/State.lean).
+**[N12](https://openquantumproblems.com/p/N12) is open.** The missing counterexample is one **fixed entangled state** that stays Bell local for every positive number of copies and every finite choice of joint measurements. No such state has been proved to work here.
 
-Each laboratory can use any finite collection of joint POVMs on all its copies. Local means the entire table of probabilities is a mixture of deterministic local response tables. The [matrix equivalence](Merge/Compatibility.lean) relates the original Born rule and deterministic tables to [QuantumLib](Werner/Physical.lean) for every state. See [the target](Goal.lean) and the [review of PRs 2–6](AUDIT.md#pull-request-review). Ignoring extra sites is allowed. Locality at unbounded lengths would suffice to answer yes.
+Each lab chooses a setting from a finite menu and can measure all its copies together. Bell locality means shared randomness can reproduce the whole probability table, with each lab answering only its own setting. The shared law can change with the number of copies and both menus. Within one experiment the same law must cover every setting pair and every outcome, including failure outcomes.
 
-## Results for the state
+## What is proved
+
+| Evidence | Result | What remains open |
+| --- | --- | --- |
+| **Lean and trusted judge** | [`AllCopies.scale`](Solution.lean) gives arbitrarily large $nt$ with an $8\times8$ Werner state $W_t$ local at length $n$ for all joint measurements. | The state can change with $n$. |
+| **Lean** | For every fixed $C\ge0$, [`Triad.eventually_local`](Solution/Bell.lean) gives this locality at $t=C/n$ for **every sufficiently large** $n$. | The starting length depends on $C$. For each fixed $C$, $C/n$ still tends to zero. |
+| **Lean** and **paper**, separately | For the fixed entangled state $W=W_{1/181}$, unrestricted locality holds through **119 copies in Lean** and **1,026 on paper**. [Details below](#the-fixed-werner-state) | No violation is known here. Neither finite bound settles every length. |
+| **Lean** | The [$4\times4$ spin state](Solution/SpinQIT.lean) at $t=21/100$ is entangled with positive partial transpose (PPT). [Locality at every length](Solution/SpinBell.lean) holds with unrestricted Bob when Alice's measurements admit a [correlated expansion](SPIN.md#a-finite-correction-for-correlated-perturbations). | Arbitrary joint measurements on Alice remain open. This $t$ is a spin correlation, distinct from the Werner parameter. |
+
+The [trusted Comparator verdict](https://github.com/bodier123/loc-infinity/actions/runs/51882542479/job/160405081595) covers **`scale` only**. A fixed positive $t$ working for all lengths would solve the Werner case. The [judge](checks/judge/Challenge.lean) calls a refutation in dimension $8\times8$ `n12` (`¬ LocEqSep8`) and one in [any finite dimensions](Merge/AllN/Dimensions.lean) `any` (`¬ LocEqSep`). Both remain open.
+
+## What the spin tests establish
+
+“Honest Bob” uses the Born rule on a hidden quantum state. A Bell strategy can choose answers for a whole measurement without such a state. This difference matters even for the same observed table.
+
+* **Lean.** For $1/\sqrt{15}<t\le1/3$, [specific finite menus](Solution/SpinSeparation.lean) give Bell-local tables at every length. At every sufficiently large length the same tables rule out mixtures of hidden **product** states on Bob. The proof allows arbitrary correlations among the product labels.
+* **Paper.** A [different measurement family](LIMIT.md) breaks the sphere model for every physical $t>0.25478075484$, improving on [GHZ](HONEST.md). The [decimal bound](scripts/spin_limit.py) uses rational inequalities. The [reduction from general hidden quantum states](SPIN.md#can-correlated-hidden-quantum-states-avoid-the-product-prior) is also on paper. These obstructions leave $0.21$ open.
+* **Exact computation outside Lean.** The [certificate replay](scripts/spin_replay.py) and [paper argument](HONEST.md#certificate-at-one-third-for-the-whole-stabilizer-scan) cover all Pauli stabilizer bases through four registers at $1/3$.
+* **Numerical only.** The [tilt fits](SPIN.md#other-tests-at-the-same-strength) and [logical measurement searches](HONEST.md#search-outside-stabilizer-bases) are diagnostics. The apparent crossing near $0.326$ disappeared on retest.
+
+See the [research handoff](RESEARCH.md#handoff-at-the-end-of-the-spin-search) for the last two failed attempts and the next proposed test, [the response analysis](RESPONSE.md) for the missing estimates, and [the branch review](AUDIT.md#all-copy-and-spin-branch-review) for the evidence behind each claim.
+
+## The fixed Werner state
+
+The [Werner family](Merge/State.lean) is $W_t=((8+t)I-(1+8t)F)/504$ on $\mathbb C^8\otimes\mathbb C^8$, where $F$ swaps the factors. Its swap expectation is $-t$, so every $t>0$ in the physical interval gives an entangled state. Here $W=W_{1/181}=(23I-3F)/1448$. The [matrix equivalence](Merge/Compatibility.lean) relates the original Born rule and deterministic tables to [QuantumLib](Werner/Physical.lean). [Goal.lean](Goal.lean) collects the main statements for $W$. Ignoring extra copies is allowed, so locality at unbounded lengths would suffice.
 
 | Status | Claim | Proof |
 | --- | --- | --- |
@@ -19,7 +43,7 @@ Each laboratory can use any finite collection of joint POVMs on all its copies. 
 | Paper | Fresh blocks through size 1,026 at any length. Separate bounds for sums of products on crossing partitions, including 9,355,792,691 sites for blocks of size at most two. | [Weighted estimates §§6–10](paper/weighted.tex) |
 | Open | All joint POVMs at every length. A first violation would have to occur at 120 or later by Lean, at 1,027 or later by the paper proof. | [`from_120_iff`, `cofinal_iff`, `violation_iff`](Goal.lean) |
 
-Bob's measurements are unrestricted in each row. **Lean** denotes a kernel-checked statement including its displayed hypotheses. **Paper** denotes a mathematical proof outside the kernel, sometimes with exact finite computations. **Open** means unresolved here. Numerical controls are diagnostics only.
+Bob's measurements are unrestricted in each row of the Werner table. **Lean** denotes a kernel-checked statement including its displayed hypotheses. **Paper** denotes a mathematical proof outside the kernel, sometimes with exact finite computations. **Open** means unresolved here. Numerical controls are diagnostics only.
 
 The [119-copy argument](AUDIT.md#paired-comparison) uses a separable average on two sites. Under $1\le m$ and $n\le 50m$, it also transfers the [high-order changes](Merge/Masked.lean) to the actual $W$ experiment at scale $g_n/(55\cdot1448^n)$. For multipliers in $[-1,1]$, [one law](Merge/Pairs/Shared.lean) works as the starting point for every choice of signs. Each complete table keeps between half and one and a half times its original weight. The separate sphere result gives the one-sided response needed for fresh blocks.
 
@@ -27,13 +51,15 @@ The [119-copy argument](AUDIT.md#paired-comparison) uses a separable average on 
 
 **Paper.** On the line $W_{z/181}$, the limiting classical cost of implementing a real polynomial $p(z)$ is its maximum on $[-181,z_*]$ ([Alignment §10](paper/Alignment.tex)). **Open.** The endpoint $z_*$ is unknown. Deciding whether $z_*\ge1$ is the original all-copy problem.
 
-## What would settle it?
+## What would settle the Werner case?
 
 **Lean.** [Combining the two-copy comparison and closedness](Merge/AllN/Criteria.lean), $W$ is local at every length if and only if for each fixed $0<t<1/181$ there are arbitrarily large lengths at which $W_t$ is local. The lengths can depend on $t$. Discard copies down to the desired length and take the limit in its local polytope.
 
-**Open.** The required unbounded sets of lengths remain unknown. A [certified strength schedule](Merge/AllN/Test.lean) with positive limsup would give some fixed entangled Werner state. Limsup at least one suffices for $W$. The [example](Merge/AllN/Baseline.lean) at $t=50/(181n)$ works for every positive $n$, but it approaches separability and even $nt$ stays bounded. See [the criteria and failed inferences](AUDIT.md#what-would-settle-the-all-copy-problem).
+**Open.** The required unbounded sets of lengths remain unknown. A [certified strength schedule](Merge/AllN/Test.lean) with positive limsup would give some fixed entangled Werner state. Limsup at least one suffices for $W$. The [example](Merge/AllN/Baseline.lean) at $t=50/(181n)$ works for every positive $n$, but it approaches separability and even $nt$ stays bounded. The [new proof of `scale`](RESEARCH.md#three-rays-and-two-grids) removes the bound on $nt$. A positive limiting strength is still missing. See [the criteria and failed inferences](AUDIT.md#what-would-settle-the-all-copy-problem).
 
 ## What failed
+
+**Lean.** For any entangled state, [the signed variation bound](Solution/Barrier.lean) forces exponential cost if both response arrays obey the stated linear relations on every one-site slice. Ordinary Bell strategies can violate those relations. [One-sided exclusion](Solution/ExclusionBell.lean) proves nonlocality under explicit kernel and probability hypotheses. Its [application to long chains of PPT channels](EXCLUSION.md#application-to-long-chains-of-ppt-channels) is on paper. The test needs exact zeros, which the full-rank spin candidate lacks.
 
 **Lean.** The [all-order extension of equation (6)](AUDIT.md#the-all-order-counterexample) is false. With alternating signs, a single computational-basis event drops below half its reference probability at 74 copies and becomes negative at 126. [The proof](Merge/MaskLimit.lean) concerns signed perturbations. The high-order result and the 119-copy theorem keep their stated hypotheses.
 
@@ -52,10 +78,14 @@ Read the [referee report](AUDIT.md) for the source comparison, the repaired roun
 
 ```sh
 lake exe cache get   # optional if building mathlib from source
-make check           # Lean, types, axioms, arithmetic, paper references and all-copy regressions
+make check           # builds Goal and all Solution modules, checks axioms, types and regressions
+make alln CERT=AllCopies.scale GATE=scale  # local precheck of the rate theorem
 make replay          # second kernel pass over safe project declarations
-make full            # includes both certificate meshes and numerical controls, needs NumPy and SciPy
+make full            # includes both Werner meshes and numerical controls, needs NumPy and SciPy
+python3 scripts/spin_replay.py  # separate exact check, needs igraph==1.0.0 and texttable==1.7.6
 make paper           # LaTeX sources in paper/ to build/ using pdfLaTeX or Tectonic
 ```
+
+Use `make build` for a Lean-only build. The pinned `lake build` targets just `Goal`. The Makefile adds `Solution` using a temporary configuration. Only the separate Comparator workflow can certify a judge submission.
 
 [All-copy test](CONTRIBUTING.md#all-copy-test) · [Separate Comparator verdict](CONTRIBUTING.md#independent-comparator-check) · [Working on a proof](CONTRIBUTING.md) · [Type checks](Audit.lean) · [Continuous integration](.github/workflows/check.yml)

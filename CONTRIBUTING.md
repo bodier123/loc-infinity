@@ -1,6 +1,8 @@
 # Working on the all-copy question
 
-Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target is `localPowers wernerState`. Its Lean reduction `from_120_iff` starts at 120. The [paper proof](paper/haar.tex) covers the next 907 lengths. Any cofinal set of lengths suffices by `cofinal_iff`.
+Start with the [referee report](AUDIT.md) and the [research handoff](RESEARCH.md#handoff-at-the-end-of-the-spin-search). N12 remains open. For a counterexample to [`LocEqSep`](Merge/AllN/Dimensions.lean), pick any single finite-dimensional entangled state and prove locality for all positive tensor powers. The hidden law can depend on the length and both finite menus. The [accepted scale proof](Solution.lean) allows the state to change with length.
+
+For the particular Werner state $W$, [Goal.lean](Goal.lean) reduces `localPowers wernerState` to lengths starting at 120 by `from_120_iff`. The [paper proof](paper/haar.tex) covers the next 907 lengths. Any cofinal set of lengths suffices by `cofinal_iff`.
 
 ## Questions worth pursuing
 
@@ -13,7 +15,7 @@ Start with [Goal.lean](Goal.lean) and the [referee report](AUDIT.md). The target
 
 **Only the trusted Comparator run can certify a submission.** The [five statements](checks/judge/Challenge.lean) use the pinned [state definitions](Merge/State.lean) and their [finite-dimensional extension](Merge/AllN/Dimensions.lean). The holes in that isolated file are Comparator questions. Nothing in `Goal` imports it.
 
-Use `make alln` for regressions. For a local precheck, import the proposed theorem through `Goal` and run `make alln CERT=MyBranch.result GATE=scale`. Omitting `GATE` reports its strongest recognized type.
+Use `make alln` for regressions and the local check of `AllCopies.scale`. For a named test, expose the proposed theorem through `Solution.lean` and run `make alln CERT=MyBranch.result GATE=any` with the appropriate gate. For a working example use `make alln CERT=AllCopies.scale GATE=scale`. Omitting `GATE` reports the strongest recognized type.
 
 | Gate | Local precheck | What it proves |
 | --- | --- | --- |
@@ -39,8 +41,8 @@ The named local test also recognizes the physical `scale` and `werner` conclusio
 
 The [Comparator workflow](.github/workflows/comparator.yml) reports separately from the repository build. Its [trusted snapshot](checks/judge/project.tree) contains the reviewed combined library, including the 119-copy proof and the all-copy criteria. Put any additional lemmas under `Solution/`.
 
-1. Start `Solution.lean` with `import Goal` and `open Werner Werner.Merge`. Copy the selected statement under its exact name, e.g. `AllCopies.n12`. Commit it at the root of a branch. Put helpers in `Solution/*.lean` or subdirectories and import them, e.g. `import Solution.Bounds`. No helper needs to land on main first.
-2. Once the workflow is on the default branch, run [Comparator](https://github.com/bodier123/loc-infinity/actions/workflows/comparator.yml) from Actions with the gate and the full submission commit SHA. It reads regular Lean sources under `Solution/` and `Solution.lean` from that commit. The [launcher](checks/judge/verify.sh) reconstructs the pinned tree, checks the challenge hash, checks the Landlock write boundary and verifies that systemd blocks Unix, IPv4 and IPv6 stream and datagram sockets before running Comparator with both Lean and Nanoda. Both kernels must accept. Only the selected theorem is compared.
+1. Keep the accepted `AllCopies.scale` in [Solution.lean](Solution.lean). Add a proof of the selected statement under its exact name, e.g. `AllCopies.n12`. Put helpers in `Solution/*.lean` or subdirectories and import them through the root. Commit the sources on your branch. The pinned `Goal` tree and the judge questions stay unchanged.
+2. Run [Comparator](https://github.com/bodier123/loc-infinity/actions/workflows/comparator.yml) from Actions with the gate and the full submission commit SHA. It reads regular Lean sources under `Solution/` and `Solution.lean` from that commit. The [launcher](checks/judge/verify.sh) reconstructs the pinned tree, checks the challenge hash, checks the Landlock write boundary and verifies that systemd blocks Unix, IPv4 and IPv6 stream and datagram sockets before running Comparator with both Lean and Nanoda. Both kernels must accept. Only the selected theorem is compared.
 3. Check the exit status of **Verify the requested theorem**. The PR controls test a two-file, 9-by-17 conditional theorem and reject both an unfinished N12 proof and a proof of a substituted statement. A green controls job, a skipped step, a missing sandbox or a local precheck certifies no research claim.
 
 The trusted inputs include the statement and its imports, verifier, pinned dependencies, kernels and runner. Review changes to them separately. [The snapshot](checks/judge/project.tree) records the Git objects for just the Lean sources and build inputs. To refresh after review, run `git ls-tree HEAD -- {Dichotomy,Merge,Werner}{,.lean} Goal.lean lakefile.toml lake-manifest.json lean-toolchain > checks/judge/project.tree` in Bash. The standalone Comparator matches this branch's Lean 4.33 toolchain. See [Lean's validation guide](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
@@ -49,14 +51,14 @@ The trusted inputs include the statement and its imports, verifier, pinned depen
 
 Use one branch per claim. Give the exact statement, its hypotheses and the step that uses it. Record failed approaches with a counterexample or the precise gap.
 
-* Label results **Lean**, **paper** or **open**. State whether the claim concerns the state, a particular law, or a conditional estimate. Report numerical tests separately.
-* Put proofs beside their dependencies. Import them through the library roots so that `Goal` reaches them. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms out of all proofs. The standalone Comparator questions are excluded from the library.
+* Label results **Lean**, **paper** or **open**. State whether the claim concerns the state, a particular law, or a conditional estimate. Distinguish exact computer-assisted checks from numerical searches. Only the selected theorem receives a Comparator verdict.
+* Put new proofs under `Solution/`. For research independent of the submitted proof, add an import to [Audit.lean](Audit.lean) so the axiom audit reaches every file. Expose missing estimates as propositions or hypotheses. Keep `sorry` and new axioms out of all proofs. The standalone Comparator questions are excluded from the library.
 * For a change in scope add an explicit type check in [Audit.lean](Audit.lean). Use `\lean{...}` in the proof guides. Names are relative to `Werner.Merge` in [main](paper/main.tex) and [pairs](paper/pairs.tex), and to `Werner.Alignment` in [Alignment](paper/Alignment.tex). Fully qualified `Werner.` names work in all three. Resolution checks names only.
 * For a computational bound give exact inputs, directed-rounding arguments and a reproducible checker. Test limiting cases. Keep the pinned original checker and its hash intact when extending a schedule. Commit TeX sources only, leaving generated files under `build/`.
 
 ## Checks
 
-Use [Lean 4.33.0](lean-toolchain) and the Mathlib, Physlib and QuantumLib revisions in [lake-manifest.json](lake-manifest.json). Run `lake exe cache get` if available. A build from source also works. Use `lake build Merge.Sphere` to build one import tree.
+Use [Lean 4.33.0](lean-toolchain) and the Mathlib, Physlib and QuantumLib revisions in [lake-manifest.json](lake-manifest.json). Run `lake exe cache get` if available. A build from source also works. Use `make build` for this repository. The Makefile adds a temporary `Solution` library and builds every helper, including modules outside the submission's imports. A bare `lake build` follows the pinned `Goal` configuration. Use `lake build Merge.Sphere` to build one import tree.
 
 Start each library file with `module`. Use `public import` for public dependencies and `import` for proof-only dependencies. Mark exported declarations `public` and follow the surrounding files for `@[expose]` where clients unfold a definition. The replay driver loads the private parts of the project modules to check their proof bodies.
 
@@ -71,4 +73,6 @@ Start each library file with `module`. Use `public import` for public dependenci
 | `make full` | `check`, `meshes` and remaining legacy and numerical checks including NumPy and SciPy controls |
 | `make paper` | All notes using pdfLaTeX or Tectonic, with reference checks |
 
-CI runs `make check`, `make replay` and `make meshes`. Run `make full` and `make paper` locally for the complete review. Passing the two meshes checks the same analytic reduction twice. The human proof obligations are described in [AUDIT.md](AUDIT.md).
+CI runs `make check`, `make replay` and `make meshes` on fresh checkouts. A separate job repeats the [spin certificate checks](HONEST.md#certificate-at-one-third-for-the-whole-stabilizer-scan). To reproduce that job, use a Python environment with `igraph==1.0.0` and `texttable==1.7.6` and run `python3 scripts/spin_replay.py` with assertions enabled. The replay needs no numerical optimization.
+
+Run `make full` and `make paper` locally as well. Passing the two meshes checks the same analytic reduction twice. The human proof obligations are described in [AUDIT.md](AUDIT.md).
