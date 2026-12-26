@@ -332,3 +332,7 @@ $$
 The variance is at the fixed label word. For product effects one can see the cancellation directly. Distinct site scores have zero cross moment because their product times $q_a$ is the corresponding mixed derivative of $q_a$ and the sum is constant.
 
 The derivative control is averaged over answers. A single product answer may have squared gradient growing linearly in the length, for instance if each measured direction is perpendicular to the corresponding label. Also, extending the affine formula by increasing $s$ past one fails on a single opposite cap. So a flow that only rescales the first harmonics does not reach entangled strengths. A simultaneous redistribution maintaining the row sum and positivity would need further estimates.
+
+## GHZ rules out the upper part of the spin interval
+
+**Paper.** [The product-sphere score](HONEST.md) shows failure at $t=331/1000$ on six registers and at **every** fixed $t>3\pi/32$ for some length. It uses the first qubit of each register and two of the five spin axes. By the prior reduction this also rules out all-length models with arbitrary hidden quantum states on Bob at those strengths. There is no implication for unrestricted Bell responses. The explicit strength $21/100$ remains open. The same note gives the two-, three- and four-register optimization results.
