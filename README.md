@@ -15,6 +15,8 @@ Each lab chooses a setting from a finite menu and can measure all its copies tog
 
 The [trusted Comparator verdict](https://github.com/bodier123/loc-infinity/actions/runs/51882542479/job/160405081595) covers **`scale` only**. A fixed positive $t$ working for all lengths would solve the Werner case. The [judge](checks/judge/Challenge.lean) calls a refutation in dimension $8\times8$ `n12` (`¬ LocEqSep8`) and one in [any finite dimensions](Merge/AllN/Dimensions.lean) `any` (`¬ LocEqSep`). Both remain open.
 
+**Paper theorem.** If any entangled state stays local at every power, [some Werner state with negative partial transpose admits a hidden quantum state on one side](STEERING.md) at every power. The state and the dimension can change. The proof handles the case where the starting state defeats such models. The existence question remains open.
+
 ## What the spin tests establish
 
 “Honest Bob” uses the Born rule on a hidden quantum state. A Bell strategy can choose answers for a whole measurement without such a state. This difference matters even for the same observed table.
