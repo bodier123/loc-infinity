@@ -87,3 +87,67 @@ $$
 H_S(z_S)= I-\lambda\bigotimes_{i\in S}\frac{I+b Z_i}{1+sb}.
 $$
 They are positive, integrating out any one position against $R_s$ removes that factor, and the final scalar is $1-\lambda<0$. Their normalized limits obey (2)–(5). The same expression on **all** $n$ positions has not been realized as $hI-\sum_a f_a M_a$. The last requirement involves a *single* measurement and its collection of multiaffine scores. Pointwise positivity does not supply it. Thus the smaller tests alone leave a gap at every $s>1$.
+
+## How to test a multiaffine proposal
+
+If $H$ itself is multiaffine, the exact additional condition for a realization, up to a positive overall scale, is a finite decomposition
+$$
+H(z)=\sum_a g_a(z)N_a,\qquad g_a\ge0\ \text{multiaffine},\qquad N_a\succeq0 .
+\tag{6}
+$$
+Indeed $hI=H+\sum_a f_aM_a$ must be multiaffine too. Take $g_a=h-f_a$. Conversely scale the $N_a$ down to a sub-POVM, add its complement and use scores $-g_a$ and zero for the complement.
+
+Write $\Psi_t^{\otimes n}g=\sum_x t^{k(x)}c_x\Gamma_x$ for $g(z)=\sum_x c_x z^x$. Integrating (6) in the original pairing gives $\sum_a\tau(N_a\Psi_t^{\otimes n}g_a)$. A negative value requires a **single** nonnegative $g$ with a negative eigenvalue in its image. Conversely such a $g$ gives a binary measurement with one negative score $-g$ on the corresponding projector and the other score zero. I call the absence of such a failure *scalar positivity*. A general separating tuple of scores can have a maximum that is not multiaffine, as in [the random basis proof](LIMIT.md).
+
+### A sharp coefficient bound
+
+For $0\le u\le1/4$ and nonnegative multiaffine $g$,
+$$
+\|g\|_u^2:=\sum_x u^{k(x)} c_x^2\le (1+u)^n(\mathbb E g)^2 .
+\tag{7}
+$$
+Equality holds for products of $1+v_i\cdot z_i$ with all $v_i$ unit. To prove this write $g=a+z\cdot b$ at one site with the other sites implicit, $m=\mathbb E a$ and $K=(1+u)^{n-1}$. The case of no sites is immediate. The norm is invariant under rotations of the axes. Arrange $\mathbb E b_j=0$ for $2\le j\le5$. Since $a\pm b_j$ are nonnegative, the inductive bound and the parallelogram identity imply
+$$
+\|a\|_u^2+\|b_j\|_u^2\le K m^2 \quad (2\le j\le5).
+$$
+For the first coordinate use the triangle inequality on the half difference of $a+b_1$ and $a-b_1$ to get $\|b_1\|_u\le\sqrt K\,m$. Now
+$$
+\|g\|_u^2\le (1-4u)\|a\|_u^2+5uKm^2\le (1+u)Km^2.
+$$
+
+For any density matrix $\sigma$, the coefficients $v_x=\mathrm{Tr}(\sigma\Gamma_x)$ themselves define a nonnegative multiaffine polynomial of mean one, by testing $\sigma$ against the product of $R(z_i)$. Applying (7) twice and Cauchy–Schwarz gives the sharp estimate
+$$
+\|\Psi_t^{\otimes n}g\|_{\rm op}\le (1+t)^n\,\mathbb E g\qquad (0\le t\le1/4).
+\tag{8}
+$$
+This applies to all lengths and all nonnegative scores. The estimate controls the magnitude. It cannot rule out a small negative eigenvalue.
+
+## Pairing two copies of a putative scalar failure
+
+**Paper.** Suppose scalar positivity at $t$ holds on $2m$ sites. Then it holds on $m+1$ sites with $m$ strengths equal to $t$ and the remaining one equal to **any** $u\in[0,1/\sqrt5]$.
+
+Take a nonnegative score $g(z,y)=a(y)+z\cdot b(y)$ with $m$ sphere points in $y$. Increase $a$ by a positive constant if needed and pass to the limit at the end. Let
+$$
+A=\Psi_t^{\otimes m} a,\qquad B_j=\Psi_t^{\otimes m} b_j,\qquad
+C_j=A^{-1/2} B_j A^{-1/2}.
+$$
+Positivity on $m$ sites follows by padding, so $A$ is positive definite after regularization. The two scores
+$$
+a(y)a(y')\ \pm\sum_j b_j(y)b_j(y')
+$$
+are nonnegative by $a\ge\|b\|_2$. Reflect the second set of sphere points in the coordinates of the imaginary spin matrices, so its images are complex conjugated. Apply the assumed $2m$-site positivity and conjugate by $A^{-1/2}\otimes\overline{A^{-1/2}}$. This gives
+$$
+\left\|\sum_j C_j\otimes\overline{C_j}\right\|_{\rm op}\le 1 .
+$$
+For Hermitian $U_j,V_j$ use
+$$
+\left\|\sum_j U_j\otimes V_j\right\|_{\rm op}^2\le
+\left\|\sum_j U_j\otimes\overline{U_j}\right\|_{\rm op}
+\left\|\sum_j V_j\otimes\overline{V_j}\right\|_{\rm op}.
+\tag{9}
+$$
+In fact, for a unit vector in Schmidt form $\sum_r\sqrt{p_r}\,e_r\otimes f_r$, apply Cauchy–Schwarz to its expectation, with weights $\sqrt{p_rp_s}$ on the matrix entries indexed by $j,r,s$. The two sums of squares are the expectations on $\sum_r\sqrt{p_r}\,e_r\otimes\bar e_r$ and $\sum_r\sqrt{p_r}\,f_r\otimes\bar f_r$ respectively. Taking the supremum proves (9).
+
+With $U_j=\Gamma_j$ the first factor is five by the triangle inequality and the maximally entangled vector. Thus $\|\sum_j\Gamma_j\otimes C_j\|_{\rm op}\le\sqrt5$. Undoing the normalization gives positivity of $I\otimes A+u\sum_j\Gamma_j\otimes B_j$ as claimed.
+
+In particular a first scalar failure with $u=t=21/100$ would force the norm for the $C_j$ in (9) to exceed $1/(5t^2)=2000/441$. The regularization can be small enough to keep the original strict failure. This amplifies the discrepancy relative to $A\otimes\bar A$ but duplicates the remaining sites, including any previously enhanced ones. It provides no induction to raise every strength above $1/5$.
