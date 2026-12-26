@@ -1,6 +1,6 @@
 # Turning a sum of squares into one failing score
 
-**Paper.** The construction uses arbitrary lengths. It gives a binary measurement with scores zero and $-g$, $g\ge0$, above $1/\sqrt{13}=0.277350\ldots$. This is a different obstruction from [the lower upper bound using many answers](LIMIT.md). Here even the image of a **single nonnegative multiaffine function** acquires a negative eigenvalue. The linear construction below has an exact limit of $1/\sqrt{13}$ regardless of how many registers it couples.
+**Paper.** The construction uses arbitrary lengths. It gives a binary measurement with scores zero and $-g$, $g\ge0$, above $1/(1+2\sqrt2)=0.261203\ldots$ by the [complex argument](#complex-coefficients-give-a-stronger-test). This is a different obstruction from [the stronger numerical bound using many answers](LIMIT.md). Here even the image of a **single nonnegative multiaffine function** acquires a negative eigenvalue. The real linear construction below has an exact limit of $1/\sqrt{13}$ regardless of how many registers it couples.
 
 ## Amplification
 
@@ -89,3 +89,37 @@ $$
 For $t\le1/\sqrt{13}$ and $A\succ0$, substitute $u_j=A^{-1/2}x_j$ to see that the row operator with entries $B_j A^{-1/2}$ is contractive. Multiplying by its adjoint gives exactly (1). A singular $A$ can be regularized by adding a constant to $a$.
 
 The argument bounds this choice of $a,b,c$ at arbitrary length. A nonlinear multiaffine $b$ can contain operators overlapping at many sites, and the commutator estimate above uses that the terms from distinct sites commute. The interval immediately above $1/5$ remains open.
+
+## Complex coefficients give a stronger test
+
+**Paper.** The real linear bound above can be beaten by allowing complex intermediate functions. The separating scores remain real. For nonnegative real multiaffine $a,c$ and complex multiaffine $b_j$ with $\sum |b_j|^2\le ac$, all-length scalar positivity forces
+$$
+\sum_j B_j^* A^{-1}B_j\preceq C\qquad(A\succ0).
+\tag{2}
+$$
+Here $\Omega$ is extended complex linearly. In particular for a single $b$ the image of every pointwise positive two-by-two matrix of multiaffine functions must be positive as a block operator, by the Schur complement and regularization of the upper diagonal entry.
+
+To see (2) use exactly the same $h$ and $d_j$ as before, with adjoints inserted in the squares. We need the amplification when the $D_j$ are no longer Hermitian. Let $\beta=\sum_j\|D_jv\|^2>1$ and $q$ be the fixed list size. This time choose an independent sign $\epsilon_w$ for each word $w\in\{1,\ldots,q\}^N$ and consider
+$$
+T(x_1,\ldots,x_N)=\sum_w\epsilon_w\prod_i x_{i,w_i},
+\qquad Y=\sum_w\epsilon_w\bigotimes_i D_{w_i}.
+$$
+Put $X=\|Y v^{\otimes N}\|^2$. Then $\mathbb E X=\beta^N$ and $\mathbb E X^2\le3\beta^{2N}$. Indeed in the fourth moment only matched pairs survive, and each of the three pairings is bounded by the squared sum of the squared vector lengths by Cauchy–Schwarz. Consequently
+$\Pr(X\ge\beta^N/2)\ge1/12$, by bounding the contribution from the complementary event by $\beta^N/2$ and using Cauchy–Schwarz on this event.
+
+With probability tending to one the norm of $T$ on $N$ complex Euclidean unit balls is at most $2N$. At any fixed list of inputs the squared coefficient magnitudes sum to at most one. The sign exponential moment bound $\cosh x\le\exp(x^2/2)$ on the real and imaginary parts gives $\Pr(|T|>N)\le4\exp(-N^2/4)$. Take a $1/(2N)$-net of the unit ball with at most $(1+4N)^{2q}$ points by packing disjoint balls of half that radius. A union bound on the $N$-fold product gives the assertion on the net with threshold $N$. Telescoping one input at a time adds at most half the full norm.
+
+Thus at sufficiently large $N$ there are signs with both properties. The polynomial $T(d(z_1),\ldots,d(z_N))$ has modulus at most $2N\prod_i h(z_i)$, while its image after congruence is $Y$ with norm at least $\beta^{N/2}/\sqrt2$. Either the real or the imaginary part of the polynomial has normalized image of norm at least half this, since $\Omega$ preserves adjoints. Call the chosen real polynomial $f$. One of $2N\prod_i h(z_i)\pm f$ is the required nonnegative function with negative image. This proves (2).
+
+### A single-site input for the amplification
+
+Take
+$$
+a=1+z_5,\qquad c=1-z_5,\qquad b_1=z_1+\mathrm i z_2,\qquad b_2=z_3+\mathrm i z_4 .
+$$
+The scalar inequality is equality on $S^4$. In the frame $(XI,YI,ZX,ZY,ZZ)$ take $v=|11\rangle$. The two $B_jv$ have length $2t$ and lie in the negative eigenspace of $\Gamma_5$ while $v$ is in the positive eigenspace. Hence (2) requires
+$$
+\frac{8t^2}{1-t}\le 1-t,\qquad
+t\le\frac1{1+2\sqrt2}=0.2612038749\ldots .
+$$
+This gives a single-score obstruction at every sufficiently large length above this threshold. It does not use the multi-answer random-basis obstruction.
