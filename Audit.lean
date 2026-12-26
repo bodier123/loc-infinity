@@ -6,7 +6,7 @@ import Solution.SpinSeparation
 import Solution.SpinTail
 import Solution.Matching.Spin
 import Solution.Repetition.Powers
-import Solution.Steering.Negative
+import Solution.Steering.Local
 import Lean.Util.CollectAxioms
 
 /-! Run with `lake env lean Audit.lean` at the project root. -/
@@ -549,3 +549,25 @@ example {H K : Type} [Fintype H] [DecidableEq H] [Fintype K] [DecidableEq K]
     {ρ : MState (H × K)} (s : Repetition.SlowPowers ρ)
     (he : ¬ QIT.IsSeparable.{0,0,0} ρ) : Steering.HasNegative :=
   Steering.negative_of_slow s he
+
+-- Product states are normalized and the table and ensemble index are
+-- chosen after fixing the whole measurement menu.
+open Werner.Steering in
+example {D X A : Type} [Fintype D] [DecidableEq D]
+    [Fintype X] [Nonempty X] [Fintype A] [DecidableEq A] [Nonempty A]
+    {ρ : MState (D × D)} (h : Witness ρ) (n : ℕ) [NeZero n]
+    (M : X → POVM A (Fin n → D)) :
+    ∃ (Ω : Type) (_ : Fintype Ω) (w : Ω → ℝ) (d : Ω → X → A)
+        (R : Ω → Fin n → Probes.density D),
+      Matching.Prob w ∧ ∀ x a, induced (onWords ρ n).m ((M x).effects a) =
+        ∑ j, w j • (if a = d j x then Exclusion.box (fun i => (R j i).val) else 0) :=
+  h.stable.ensemble n M
+
+example : (¬ Merge.LocEqSep) ↔ Steering.HasWerner :=
+  Steering.counterexample_iff_werner
+
+example {H D : Type} [Fintype H] [DecidableEq H] [Fintype D] [DecidableEq D]
+    {ρ : MState (H × H)} (h : Steering.Witness ρ)
+    {U : Matrix D H ℂ} (hu : U.conjTranspose * U = 1) :
+    ∃ σ : MState (D × D), Steering.Witness σ ∧ Steering.swapValue σ.m = Steering.swapValue ρ.m :=
+  h.embed hu

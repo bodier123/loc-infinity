@@ -1,6 +1,6 @@
 # From arbitrary word models to a Werner state with a quantum response
 
-**Paper theorem.** The following three existence statements are equivalent.
+**Lean theorem.** The following three existence statements are equivalent.
 
 1. Some entangled finite-dimensional bipartite state passes the [slow overlap test](REPETITION.md) for every fixed experiment. Both labs may answer from their entire local question words.
 2. Some entangled finite-dimensional bipartite state is Bell local at every tensor power.
@@ -8,7 +8,7 @@
 
 The same strength and dimension work for every power in (3). A model may change with the power and the menu. A counterexample in (1) or (2) could be PPT, in a different dimension, and could fail the hidden-state test at some finite power. The argument **uses** a failure of that test to build a new state in (3).
 
-The [equivalence of 1 and 2](Solution/Repetition/Powers.lean) is proved in Lean. Statement 3 implies 2 directly. The paper argument here proves 2 implies 3. In particular, to prove that every entangled state eventually violates a Bell inequality, it would suffice to prove that every NPT Werner state eventually violates a **steering** inequality. No implication from undistillability to locality is used.
+Lean proves [the equivalence of 1 and 2](Solution/Repetition/Powers.lean) and [the equivalence of 2 and 3](Solution/Steering/Local.lean). The latter uses the original `Merge.LocEqSep` and the QuantumLib NPT predicate. `Stable.ensemble` supplies one weighted list of deterministic tables and product density matrices for each joint menu. In particular, to prove that every entangled state eventually violates a Bell inequality, it would suffice to prove that every NPT Werner state eventually violates a **steering** inequality. No implication from undistillability to locality is used.
 
 ## Conditional matrices and a negative swap
 
@@ -92,13 +92,15 @@ A mixture of local unitary conjugates preserves (1). For a power of the mixture 
 
 **No separable noise is required.** The average is Hermitian of the form $aI+bF$, and the swap expectation $d a+d^2 b$ is unchanged and strictly negative. By (1) at one copy, every product input has nonnegative expectation. Orthogonal vectors give $a\ge0$, and identical vectors give $a+b\ge0$. Thus $b<0$, and the two eigenvalues $a+b$ and $a-b$ are nonnegative. The trace is strictly positive. Normalizing now gives a physical Werner state with exactly the original ratio of swap expectation to trace. The identity $F^\Gamma=|\Omega\rangle\langle\Omega|$ for $\Omega=\sum_i |ii\rangle$ proves NPT. This proves statement 3.
 
-A further consequence is that the dimension can be increased arbitrarily **while keeping the swap expectation fixed**. Embed both labs by the same isometry and twirl again. The input compressions are unital on the embedded space, and the output embeddings preserve product hidden states. Writing $p=-\operatorname{Tr}(F\rho)>0$, the normalized Werner state in dimension $d$ is proportional to
+**Lean.** [Stable.orbit](Solution/Steering/Orbit.lean) handles arbitrary mixtures of common isometries. [Negative.twirl](Solution/Steering/Twirl.lean) applies the QuantumLib Haar twirl. [Negative.physical](Solution/Steering/Swap.lean) proves positivity, and [Negative.state](Solution/Steering/Physical.lean) gives the normalized state. [Pass.assemble](Solution/Steering/Primal.lean) uses separation of a compact finite-dimensional convex hull to recover the primal model. The [converse](Solution/Steering/Local.lean) constructs Bell-local tables by measuring the hidden products.
+
+A further [Lean consequence](Solution/Steering/Physical.lean) is that the dimension can be increased arbitrarily **while keeping the swap expectation fixed** (`Witness.embed`). Embed both labs by the same isometry and twirl again. The input compressions are unital on the embedded space, and the output embeddings preserve product hidden states. Writing $p=-\operatorname{Tr}(F\rho)>0$, the normalized Werner state in dimension $d$ is proportional to
 $$
  I-\alpha_d F,\qquad \alpha_d=(1+dp)/(d+p).
 $$
 In particular $\alpha_d\to p>0$. Dimension growth here is a consequence of a hypothetical solution.
 
-This gives a dimension-independent test. For every $D$ set $\Lambda_{p,D}(X)=\operatorname{Tr}(X)I_D-pX$. For the same $p>0$, every power of this map would have to send **every** positive matrix to a fully separable one in every $D$. Indeed on the embedded Werner state the conditional matrix is proportional to $\Lambda_{\alpha_d,d}(X)$, so (1) gives this conclusion at $\alpha_d$. For $d\ge D$ embed the input matrices and compress each output to $D$ dimensions. Then let $d$ increase and use closedness. In particular, writing $X_S$ for the marginal of an arbitrary multipartite state $X$, the operator
+**Paper consequence.** This gives a dimension-independent test. For every $D$ set $\Lambda_{p,D}(X)=\operatorname{Tr}(X)I_D-pX$. For the same $p>0$, every power of this map would have to send **every** positive matrix to a fully separable one in every $D$. Indeed on the embedded Werner state the conditional matrix is proportional to $\Lambda_{\alpha_d,d}(X)$, so (1) gives this conclusion at $\alpha_d$. For $d\ge D$ embed the input matrices and compress each output to $D$ dimensions. Then let $d$ increase and use closedness. In particular, writing $X_S$ for the marginal of an arbitrary multipartite state $X$, the operator
 $$
  \sum_{S\subseteq [n]} (-p)^{|S|} X_S\otimes I_{S^c}
 $$
