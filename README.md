@@ -35,6 +35,7 @@ The [Werner family](Merge/State.lean) is $W_t=((8+t)I-(1+8t)F)/504$ on $\mathbb 
 
 | Status | Claim | Proof |
 | --- | --- | --- |
+| Paper + integer certificate | [Filtered realignment](REALIGNMENT.md) cannot detect $W$ at **any** length, even with different joint filters in the two labs. This rules out one test for Bell violations. | [Proof](REALIGNMENT.md), [exact input check](scripts/check_reversed.py) |
 | Lean | All measurements through 119. For each Bell score, at least $g_n/(55\cdot1448^n)>3/400$ of the reference gap remains. | [Joint POVMs and raw matrices](Merge/Pairs/Locality.lean), [proof](paper/pairs.tex) |
 | Lean | All measurements through 50. For $N\ge 1$, the orders $j\ge\lceil N/50\rceil$ stay local about the reference with arbitrary simultaneous multipliers in $[-2,2]$. | [Joint menus](Merge/Masked.lean), [proof](paper/Alignment.tex) |
 | Lean | All measurements through 30. One positive response per Alice POVM works for every Bob test and retains at least $2/401$ of the normalized positive part of the signed row. | [Sphere](Merge/Sphere.lean), [finite proof §§13–15](paper/main.tex) |
