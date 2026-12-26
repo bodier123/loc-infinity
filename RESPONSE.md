@@ -160,3 +160,68 @@ $$
 (L_e+\textstyle\sum_j u_j L_{ej})/m.
 $$
 The product of these maps on the input is positive. It passes through the final memory and the maps $R_e$ in reverse order. Testing their output with Alice's probes gives nonnegative entries with all the required slice relations. The history's table factors linearly through the real space of Hermitian matrices at the intermediate cut after the last $L_e$, of dimension $d_e^2$ for a memory of size $d_e$. Thus $\sum p_e d_e^2\ge b^n$. A bounded or even uniformly subexponential memory cannot suffice in that scheme. This proof needs the probe relations within each history. A general response chosen for the actual menu can violate them in every hidden draw.
+
+## How much of the four-dimensional space must survive
+
+**Paper.** I tried revealing some coordinates of the label, compressing the remaining measurement to qubits and solving the problem on the qubits all at once. There is a general obstruction. It applies even to compressions of rank **three** with arbitrary joint measurement rules after compression.
+
+Here is the precise bound. A branch has a finite-dimensional intermediate space $H$, labels $\omega$, and a vector $v(\omega)\in\mathbb R^5$ of length at most one, the label that will go to Bob. Let $L$ be linear on the real span of $1,v_1,\ldots,v_5$, Hermitian valued and unital. The hypothesis on the intermediate problem is only that for all $N$, $L^{\otimes N}$ takes every pointwise nonnegative function in the tensor span to a positive matrix. Any exact rule for arbitrary joint measurements on $H^{\otimes N}$ suffices. Indeed a negative eigenvalue would give a contradiction by measuring its projector and scoring that answer by the nonnegative function. The rule can depend on the entire measurement and the length. Neither the prior on labels nor any symmetry of the branch is needed for the bound.
+
+Write $D_i=L(v_i)$. For every matrix $K:H\to\mathbb C^4$ we have
+$$
+\sum_i\operatorname{Tr}(\Gamma_i K D_i K^*)\le
+\begin{cases}
+\operatorname{Tr}(KK^*) & \operatorname{rank}K\le 3,\\[2mm]
+\dfrac{5}{1+2\sqrt2}\operatorname{Tr}(KK^*) & \text{always}.
+\end{cases} \tag{7}
+$$
+Thus suppose a model first uses compressions $M_a\mapsto K_e^* M_a K_e$ of Alice's measurement, then intermediate responses as above. The branch can use its own space and its own $L_e$. Absorb weights in $K_e$. Even allowing a general sum of such contributions, the single-site identities
+$$
+\sum_e K_e K_e^*=I_4,\qquad
+\sum_e K_e D_{ei}K_e^*=t\Gamma_i
+$$
+force $t\le1/5$ if the compressions all have rank at most three. At $t=21/100$ the total weight $\sum_{\operatorname{rank}K_e=4}\operatorname{Tr}(K_e K_e^*)/4$ must be at least
+$$
+\frac{1/20}{5/(1+2\sqrt2)-1}>0.16.
+$$
+This follows by multiplying the identities by the spin matrices and summing (7). Integrals of branches give the same conclusion. Non-unital constant moments can be absorbed into $K_e$ by a square root on the support. In that case the other moments vanish off the support by positivity of $1\pm v_i$ and the unitalized maps still have the required positivity on powers by congruence.
+
+### Proof of (7)
+
+Use the [complex sum of squares inequality](SQUARES.md#complex-coefficients-give-a-stronger-test) for $L$. Its amplification proof uses only the stated positivity on tensor powers and works on the present label space. In particular whenever $a,c\ge 0$ and $|b_1|^2+|b_2|^2\le ac$ in the pointwise sense, with the entries in the complexified function space, the following matrix is positive after applying $L$ to its entries.
+$$
+\begin{pmatrix}
+ a&0&b_1\\
+ 0&a&b_2\\
+ \overline{b_1}&\overline{b_2}&c
+\end{pmatrix} \tag{8}
+$$
+Use the Schur complement, adding a positive constant to $a$ and taking a limit if necessary. This also works for $L'(f)=L(f)^T$ since transposing the whole output preserves positivity.
+
+Consider
+$$
+W=I_4\otimes I_H-\sum_i\Gamma_i\otimes D_i^T .
+$$
+We claim that **every compression to a hyperplane on the first factor is positive**. Let $e$ be a unit normal to the hyperplane and put $u_i=e^*\Gamma_i e$. Then $\|u\|=1$ by the [ququart identity](FILTERS.md#why-filters-acting-on-separate-registers-have-a-floor), so $G=u\cdot\Gamma$ fixes $e$. The two eigenspaces of $G$ have dimension two. The hyperplane is the whole negative eigenspace together with one unit vector $e'$ from the positive eigenspace. With the negative space listed first, compress $I-v\cdot\Gamma$ to the hyperplane. It takes the form (8) with $a=1+u\cdot v,\ c=1-u\cdot v$. In fact $(v-(u\cdot v)u)\cdot\Gamma$ exchanges the two eigenspaces by anticommutation. Its action on $e'$ gives the off-diagonal column up to sign, with squared length $\|v\|^2-(u\cdot v)^2\le ac$. Applying $L'$ proves the claim. The vector with coordinates $K_{ij}$ in the product basis lies in such a hyperplane tensored with $H$ if $K$ has rank at most three. Its quadratic form against $W$ gives the first bound.
+
+For arbitrary $K$, fix a unit $u$ and use both dimensions of the positive eigenspace. In these coordinates
+$$
+W=\begin{pmatrix} I_2\otimes A&B\\ B^*&I_2\otimes C\end{pmatrix},
+\qquad A=I+(u\cdot D)^T,\quad C=I-(u\cdot D)^T.
+$$
+For each of the two block columns $B_j$ of $B$ the preceding hyperplane bound gives
+$B_j^*(I_2\otimes(A+\delta I))^{-1} B_j\preceq C$ for every $\delta>0$. Using the squared norm bound for the sum of two vectors gives the same inequality for $B$ with right side $2I_2\otimes C$. Thus replacing $B$ by $B/\sqrt2$ and the opposite block by its adjoint makes $W$ positive, by the Schur complement and passage to the limit. In the original basis this leaves the longitudinal term in direction $u$ unchanged and multiplies the four transverse terms by $1/\sqrt2$. Average over the five coordinate choices of $u$ to obtain
+$$
+I_4\otimes I_H-\frac{1+2\sqrt2}{5}\sum_i\Gamma_i\otimes D_i^T\succeq 0 .
+$$
+Testing on the vector of entries of $K$ proves the second bound.
+
+### Example of the loss
+
+For independent sign labels divided by $\sqrt5$ the five desired unscaled sign moments have coefficient $\eta=\sqrt5\,t$. A natural shortcut first reads two signs with the four effects $(I+\eta(s_1\Gamma_1+s_2\Gamma_2))/4$ and uses the square roots of those effects as filters. Each transverse generator anticommutes with $s_1\Gamma_1+s_2\Gamma_2$. Summing its four conjugations by the square roots multiplies it by $\sqrt{1-2\eta^2}$. Keeping only the remaining triple and its spectator sectors would require a qubit rule with sign coefficient
+$$
+\frac{\eta}{\sqrt{1-2\eta^2}}=\sqrt{\frac{441}{1118}}=0.628\ldots .
+$$
+The ceiling for three signs on a qubit is $1/\sqrt3$. To see this apply the one-column version of (8) to $I-\sum_{j=1}^3 s_j\sigma_j^T/\sqrt3$, pointwise positive by the Pauli relations. If the signs are sent to $\lambda\sigma_j$ the expectation on a maximally entangled vector after substitution is $1-\sqrt3\,\lambda$. The ceiling is attained by the linear positive readout. The shortcut fails, even with an arbitrary joint rule on the remaining qubits.
+
+The obstruction in (7) concerns a fixed compression followed by a rule valid for **every** intermediate POVM. The last-site qubit argument earlier in this note asks for one noisy auxiliary qubit alongside all the other ququarts. It does not compress every site. The result also leaves open a compression selected using the actual measurement, or one which only needs to work on the particular image of that measurement.
